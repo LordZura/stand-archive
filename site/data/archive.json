@@ -1,5 +1,5 @@
 {
- "rev": 1796072398148,
+ "rev": 1796081114149,
  "stands": [
   {
    "appearance": "Claymore is a muscular humanoid Stand with an imposing, sculptural appearance. Its body resembles dark terracotta covered with hardened ivory ceramic armor plates, accented by bronze details.\n\nIts design features thick shoulders, powerful forearms, and intricate spiral patterns resembling hand-shaped clay. Its forearms are wrapped in material resembling traditional boxing hand wraps.\n\nDespite its muscular build, parts of its body can soften, deform, and reshape like clay before hardening again.",
@@ -235,6 +235,28 @@
    },
    "updated": 1796071028659,
    "art": "art/user-full-name-mx3prmup.webp"
+  },
+  {
+   "id": "luka-japaridze",
+   "no": 2,
+   "name": "Luka Japaridze",
+   "jp": "",
+   "stand": "parallax",
+   "height": "176 cm",
+   "age": "16",
+   "gender": "Male",
+   "appearance": "TBA",
+   "personality": "Luka is observant, composed, and analytical. He naturally pays attention to people's micro-expressions and how they treat others, often observing a situation before deciding how to respond. Despite sometimes appearing aggressive, he describes himself as calm and easygoing.\n\nHe enjoys physical activities, particularly long-distance running, martial arts, and boxing. He values discipline, physical improvement, and learning useful skills. He is also interested in fighting styles, nature, and understanding the world around him.\n\nIn challenging situations, Luka tends to observe, evaluate, and adapt. He prefers testing different approaches, identifying weaknesses, and finding practical solutions rather than blindly following a plan. ",
+   "params": {
+    "strength": "B",
+    "speed": "B",
+    "iq": "B",
+    "endurance": "B",
+    "charm": "A"
+   },
+   "look": {},
+   "art": "",
+   "updated": 1796081114149
   }
  ]
 }

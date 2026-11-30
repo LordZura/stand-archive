@@ -1,5 +1,5 @@
 {
- "rev": 1796081539346,
+ "rev": 1796081946101,
  "stands": [
   {
    "appearance": "Claymore is a muscular humanoid Stand with an imposing, sculptural appearance. Its body resembles dark terracotta covered with hardened ivory ceramic armor plates, accented by bronze details.\n\nIts design features thick shoulders, powerful forearms, and intricate spiral patterns resembling hand-shaped clay. Its forearms are wrapped in material resembling traditional boxing hand wraps.\n\nDespite its muscular build, parts of its body can soften, deform, and reshape like clay before hardening again.",
@@ -76,7 +76,7 @@
     "power": "C",
     "precision": "A",
     "range": "C",
-    "speed": "B"
+    "speed": "C"
    },
    "overall": "An exceptionally versatile Stand specializing in material manipulation, creative construction, and supernatural functional optimization.\n\nIts greatest strength is not raw power, but its ability to turn ordinary materials into extraordinary solutions.",
    "extra": [],
@@ -102,7 +102,7 @@
     "cut": "yes"
    },
    "no": 2,
-   "updated": 1796071953152,
+   "updated": 1796081946100,
    "art": "art/evolution-mx3qv8jk.webp"
   },
   {

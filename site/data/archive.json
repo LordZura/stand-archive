@@ -1,5 +1,5 @@
 {
- "rev": 1796068079921,
+ "rev": 1796068231319,
  "stands": [
   {
    "appearance": "Claymore is a muscular humanoid Stand with an imposing, sculptural appearance. Its body resembles dark terracotta covered with hardened ivory ceramic armor plates, accented by bronze details.\n\nIts design features thick shoulders, powerful forearms, and intricate spiral patterns resembling hand-shaped clay. Its forearms are wrapped in material resembling traditional boxing hand wraps.\n\nDespite its muscular build, parts of its body can soften, deform, and reshape like clay before hardening again.",
@@ -161,27 +161,27 @@
    "name": "CROSSFADE",
    "jp": "",
    "type": "Nonhumanoid / Property Manipulation",
-   "appearance": "CROSSFADE takes the form of a floating mechanical sculpture composed of six independently moving plates arranged around a small, dark central core.\n\nIts silhouette resembles an intricate kinetic ornament, with elements that rotate, fold, separate, and rearrange themselves in seemingly impossible configurations. It has no head, face, arms, or legs.\n\nThe plates feature a combination of midnight-blue enamel, pale porcelain-like surfaces, vivid vermilion markings, and thin polished silver details. Fine patterns are etched into their surfaces, following elegant curves and geometric shapes.\n\nEach plate moves independently, occasionally aligning with the others to form symmetrical arrangements before shifting into entirely different configurations.\n\nTwo of its plates can detach and move independently, allowing CROSSFADE to physically touch objects without moving its entire structure.\n\nDespite its unusual appearance, its movements are remarkably controlled and deliberate.",
+   "appearance": "CROSSFADE takes the form of a floating mechanical sculpture composed of six independently moving plates arranged around a small, dark central core.\n\nIts plates feature midnight-blue enamel, pale porcelain-like surfaces, vivid vermilion markings, and polished silver details. They rotate, fold, and rearrange themselves in intricate configurations, occasionally separating from the central structure.\n\nTwo of its plates can detach and move independently, allowing CROSSFADE to touch objects without moving its entire body.",
    "main": {
     "title": "Property Exchange",
-    "body": "CROSSFADE can exchange any physical property between two marked nonliving objects.\n\nThe exchange is reciprocal: the first object receives the selected property of the second, while the second receives the original property's value from the first.\n\nFor example:\n\n- **Temperature:** A hot object and a cold object exchange their temperatures.\n- **Sharpness:** A sharp blade and a blunt object exchange their sharpness.\n- **Weight:** A heavy object and a light object exchange their mass.\n- **Hardness:** A hard material and a soft material exchange their hardness.\n- **Flexibility:** A rigid object and a flexible object exchange their flexibility.\n- **Transparency:** An opaque object and a transparent object exchange their transparency.\n- **Shape:** Two objects exchange their physical shapes.\n- **Color:** Two objects exchange their colors.\n\nThe ability is not restricted to these examples. CROSSFADE can exchange any physical property, provided that the selected property can meaningfully apply to both objects.\n\nIt does not create or destroy properties. It simply transfers their existing values between the two targets.\n\n**Property Exchange Limitations:**\n\n- CROSSFADE can maintain a maximum of two marked objects simultaneously.\n- Both objects must be physically touched by one of its plates before an exchange can occur.\n- The marks remain active for approximately 60 seconds.\n- The two marked objects must be within approximately 20 metres of each other when the exchange occurs.\n- Only one property can be exchanged per activation.\n- Both objects must possess the selected type of physical property.\n- The exchange is reciprocal and cannot create or destroy a property.\n- The ability affects nonliving objects, not living organisms.\n- Abstract concepts and nonphysical attributes cannot be exchanged.\n- Both marks disappear immediately after an exchange or when their duration expires.\n- The exchange can be activated remotely after both objects have been marked."
+    "body": "CROSSFADE can exchange any physical property between two marked nonliving objects.\n\nThe exchange is reciprocal: both objects trade the selected property's values.\n\nFor example, a hot object can exchange its temperature with a cold one, or a sharp blade can exchange its sharpness with a blunt object.\n\nOther possible properties include weight, hardness, flexibility, transparency, texture, and many others.\n\nTo mark an object, CROSSFADE must physically touch it with one of its plates. A small geometric symbol appears at the point of contact, invisible to ordinary people.\n\nOnce two objects are marked, CROSSFADE can remotely activate the exchange.\n\n**Property Exchange Limitations:**\n\n- Maximum of two marked objects simultaneously.\n- Both objects must be physically touched to be marked.\n- Marks last approximately 60 seconds.\n- Both objects must remain within approximately 20 metres of each other.\n- Only one property can be exchanged per activation.\n- Both objects must possess the selected type of property.\n- The ability cannot affect living organisms or abstract concepts.\n- Both marks disappear after an exchange or when their duration expires."
    },
    "secondary": [
     {
      "title": "Property Perception",
-     "body": "CROSSFADE allows its user to perceive the physical properties of objects with extraordinary clarity.\n\nWhen observing an object, the user can focus on a particular property and perceive its relative characteristics through subtle visual patterns surrounding its surface.\n\nFor example, focusing on temperature reveals differences in heat, while focusing on hardness allows the user to distinguish between rigid and soft materials.\n\nThis ability makes it easier to recognize useful combinations of objects and identify opportunities for Property Exchange.\n\nIt does not reveal an object's purpose, history, composition, or hidden information. It only provides insight into its physical properties."
+     "body": "CROSSFADE allows its user to perceive the physical properties of objects with extraordinary clarity.\n\nThis makes it easier to identify differences between objects and recognize useful opportunities for Property Exchange.\n\nThe ability does not reveal hidden information or determine how a property should be used."
     }
    ],
-   "limitations": "- Only one physical property can be examined at a time.\n- The user must be able to visually observe the object.\n- It cannot inspect living organisms.\n- It reveals relative characteristics rather than providing exact numerical measurements.\n- It cannot reveal abstract information, intentions, or hidden properties that have no observable physical manifestation.\n- It does not automatically identify the most advantageous property to exchange; the user must interpret the information.",
+   "limitations": "- Only one property can be examined at a time.\n- The object must be within the user's field of vision.\n- It cannot reveal exact numerical measurements.\n- It does not reveal an object's purpose, history, or composition.",
    "params": {
     "power": "C",
-    "speed": "C",
+    "speed": "B",
     "range": "A",
     "persist": "C",
     "precision": "A",
     "potential": "A"
    },
-   "overall": "A highly versatile and tactically oriented Stand specializing in the exchange and perception of physical properties.\n\nCROSSFADE's greatest strength lies in its ability to turn the properties of its surroundings into strategic advantages. It can transform an opponent's equipment, alter the characteristics of nearby objects, and create unexpected situations by exchanging properties that would normally be unrelated.\n\nIts secondary ability helps its user recognize these opportunities, while Property Exchange provides the means to exploit them.\n\nRather than directly overpowering its opponents, CROSSFADE rewards preparation, experimentation, adaptability, and the ability to recognize unconventional solutions. Its effectiveness depends heavily on how intelligently its user chooses targets and which properties to exchange.",
+   "overall": "A versatile and tactical Stand specializing in the exchange of physical properties.\n\nRather than relying on direct strength, CROSSFADE uses its surroundings to create unexpected advantages. Its effectiveness depends on preparation, adaptability, and its user's ability to recognize opportunities others might overlook.",
    "extra": [],
    "look": {
     "cry": "muda",
@@ -204,7 +204,7 @@
     "g2": "#bc8e24"
    },
    "no": 4,
-   "updated": 1796068079921,
+   "updated": 1796068231319,
    "art": ""
   }
  ],

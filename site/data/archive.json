@@ -1,5 +1,5 @@
 {
- "rev": 1796071953152,
+ "rev": 1796072017543,
  "stands": [
   {
    "appearance": "Claymore is a muscular humanoid Stand with an imposing, sculptural appearance. Its body resembles dark terracotta covered with hardened ivory ceramic armor plates, accented by bronze details.\n\nIts design features thick shoulders, powerful forearms, and intricate spiral patterns resembling hand-shaped clay. Its forearms are wrapped in material resembling traditional boxing hand wraps.\n\nDespite its muscular build, parts of its body can soften, deform, and reshape like clay before hardening again.",
@@ -106,38 +106,22 @@
    "art": "art/evolution-mx3qv8jk.webp"
   },
   {
-   "appearance": "PARALLAX is a tall, lean humanoid Stand with an unusually elegant, almost sculptural appearance. Its body features smooth pearl-like ivory armor plating, dark mechanical joints, translucent jade-green panels, and intricate golden details.\n\nIts face resembles a smooth ceremonial mask, with offset, lens-like eyes that appear to shift depending on the viewing angle.\n\nTwo incomplete oval rings float around its upper body. One is emerald-green, while the other is pale gold. They rotate independently, occasionally aligning to form the shape of an enormous optical lens.\n\nIts hands feature elongated fingers, with small glass-like and golden rings integrated into their joints. Its movements are exceptionally deliberate and precise.",
-   "extra": [],
+   "id": "parallax",
+   "name": "PARALLAX",
    "jp": "",
-   "limitations": "- Only one moving subject can be tracked at a time.\n- The luminous trace disappears when the subject stops moving.\n- Sudden changes in direction can make the trace unreliable.\n- Deliberate feints can mislead the user.\n- It cannot reveal thoughts, intentions, or future decisions.",
-   "look": {
-    "accent": "#1f9a58",
-    "arms": "claws",
-    "back": "rings",
-    "base": "#f4e6c8",
-    "body": "muscle",
-    "cut": "yes",
-    "emblem": "plane",
-    "face": "stencil",
-    "frame": "machine",
-    "g1": "#153166",
-    "g2": "#1d319a",
-    "gear": "crest",
-    "glow": "#e6b422",
-    "ground": "burst",
-    "head": "mask",
-    "layout": "totem",
-    "plate": "#2aa97c",
-    "salt": 648794,
-    "surface": "gear"
-   },
+   "type": "Humanoid / Close-Range",
+   "appearance": "PARALLAX is a tall, lean humanoid Stand with an unusually elegant, almost sculptural appearance. Its body features smooth pearl-like ivory armor plating, dark mechanical joints, translucent jade-green panels, and intricate golden details.\n\nIts face resembles a smooth ceremonial mask, with offset, lens-like eyes that appear to shift depending on the viewing angle.\n\nTwo incomplete oval rings float around its upper body. One is emerald-green, while the other is pale gold. They rotate independently, occasionally aligning to form the shape of an enormous optical lens.\n\nIts hands feature elongated fingers, with small glass-like and golden rings integrated into their joints. Its movements are exceptionally deliberate and precise.",
    "main": {
     "body": "PARALLAX can create thin, transparent supernatural planes across the openings of its floating rings, allowing it to redirect the movement of objects passing through them.\n\nThe orientation of each ring determines the direction in which movement will be redirected.\n\nFor example, an object travelling directly towards PARALLAX could pass through a tilted ring and emerge travelling sideways.\n\nThe ability does not function as a portal. It does not teleport objects or transport them elsewhere. Instead, it simply alters their trajectory while preserving their existing speed and force.\n\n**Refraction Limitations:**\n\n- Maximum of two active refraction planes simultaneously.\n- Each plane must be positioned within approximately 5 metres of PARALLAX.\n- A target must physically pass through the opening of a ring to be affected.\n- Passing beside the ring or striking its outer rim has no effect.\n- Each plane can redirect only one moving target before collapsing.\n- An unused plane disappears after approximately 5 seconds.\n- The ability changes direction, not speed or force.\n- PARALLAX cannot accelerate, stop, or generate additional movement.\n- Stationary objects cannot be affected.\n- Larger objects are considerably more difficult to redirect.",
     "title": "Refraction"
    },
-   "name": "PARALLAX",
-   "no": 3,
-   "overall": "A highly precise and adaptable Stand specializing in trajectory manipulation, movement observation, and tactical positioning.\n\nIts greatest strength is not overwhelming physical power, but its ability to understand and redirect existing movement. By combining extraordinary perception with precise manipulation, PARALLAX can turn an opponent's own momentum and movements against them.",
+   "secondary": [
+    {
+     "body": "PARALLAX can perceive the trajectory of something that has already started moving.\n\nWhen observing a moving object or person, it sees a faint, luminous trace extending along their current direction of movement.\n\nThis ability does not provide future sight. It cannot reveal decisions that have not been made or movements that have not started.\n\nInstead, it allows PARALLAX to observe existing movement patterns with extraordinary clarity.\n\nThis makes it particularly effective when combined with Refraction, allowing its user to position and orient the rings according to an observed trajectory.",
+     "title": "Afterline"
+    }
+   ],
+   "limitations": "- Only one moving subject can be tracked at a time.\n- The luminous trace disappears when the subject stops moving.\n- Sudden changes in direction can make the trace unreliable.\n- Deliberate feints can mislead the user.\n- It cannot reveal thoughts, intentions, or future decisions.",
    "params": {
     "persist": "C",
     "potential": "A",
@@ -146,16 +130,33 @@
     "range": "C",
     "speed": "B"
    },
-   "secondary": [
-    {
-     "body": "PARALLAX can perceive the trajectory of something that has already started moving.\n\nWhen observing a moving object or person, it sees a faint, luminous trace extending along their current direction of movement.\n\nThis ability does not provide future sight. It cannot reveal decisions that have not been made or movements that have not started.\n\nInstead, it allows PARALLAX to observe existing movement patterns with extraordinary clarity.\n\nThis makes it particularly effective when combined with Refraction, allowing its user to position and orient the rings according to an observed trajectory.",
-     "title": "Afterline"
-    }
-   ],
-   "type": "Humanoid / Close-Range",
-   "updated": 1796032870023,
-   "id": "parallax",
-   "art": "art/parallax-167964cec.webp"
+   "overall": "A highly precise and adaptable Stand specializing in trajectory manipulation, movement observation, and tactical positioning.\n\nIts greatest strength is not overwhelming physical power, but its ability to understand and redirect existing movement. By combining extraordinary perception with precise manipulation, PARALLAX can turn an opponent's own momentum and movements against them.",
+   "extra": [],
+   "look": {
+    "cry": "muda",
+    "head": "mask",
+    "body": "muscle",
+    "arms": "claws",
+    "back": "rings",
+    "gear": "crest",
+    "surface": "gear",
+    "ground": "burst",
+    "emblem": "plane",
+    "face": "stencil",
+    "frame": "machine",
+    "layout": "totem",
+    "base": "#f4e6c8",
+    "plate": "#2aa97c",
+    "accent": "#1f9a58",
+    "glow": "#e6b422",
+    "g1": "#153166",
+    "g2": "#1d319a",
+    "cut": "yes",
+    "salt": 648794
+   },
+   "no": 3,
+   "updated": 1796072017543,
+   "art": "art/parallax-mx3qwm87.webp"
   },
   {
    "id": "crossfade",

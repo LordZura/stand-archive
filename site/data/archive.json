@@ -1,5 +1,5 @@
 {
- "rev": 1796081114149,
+ "rev": 1796081346037,
  "stands": [
   {
    "appearance": "Claymore is a muscular humanoid Stand with an imposing, sculptural appearance. Its body resembles dark terracotta covered with hardened ivory ceramic armor plates, accented by bronze details.\n\nIts design features thick shoulders, powerful forearms, and intricate spiral patterns resembling hand-shaped clay. Its forearms are wrapped in material resembling traditional boxing hand wraps.\n\nDespite its muscular build, parts of its body can soften, deform, and reshape like clay before hardening again.",
@@ -257,6 +257,28 @@
    "look": {},
    "art": "",
    "updated": 1796081114149
+  },
+  {
+   "id": "nika-mushkudiani",
+   "no": 3,
+   "name": "Nika Mushkudiani",
+   "jp": "",
+   "stand": "claymore",
+   "height": "178 cm",
+   "age": "16",
+   "gender": "Male",
+   "appearance": "TBA",
+   "personality": "Nika is laid-back and playful, with a humorous and somewhat mischievous side that contrasts with his description of himself as unexpectedly dark beneath an innocent appearance. He enjoys boxing, sparring, physical training, and making things out of clay. He also has a strong interest in JoJo's Bizarre Adventure and enjoys discussing it.\n\nHe values responsibility and discipline, believing in showing up and doing what needs to be done. When organizing activities, he prefers hearing people's suggestions before choosing the best option. Although he sometimes leaves unfamiliar tasks until the last minute, he recognizes the importance of fulfilling his commitments.\n\nIn a fight, Nika's experience with boxing and sparring gives him a practical foundation. He is interested in physical improvement and appears to value persistence and the willingness to keep showing up.",
+   "params": {
+    "strength": "C",
+    "speed": "B",
+    "iq": "B",
+    "endurance": "B",
+    "charm": "C"
+   },
+   "look": {},
+   "art": "",
+   "updated": 1796081346037
   }
  ]
 }

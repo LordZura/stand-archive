@@ -1,0 +1,13 @@
+# Stand Archive
+
+Illustrated encyclopedia of original Stands and the people behind them. No server: the site is static, and the archive itself is `site/data/` in this repository.
+
+**Visitors** read the newest archive from GitHub. **The owner** presses Owner at the bottom of the page and signs in with a GitHub key (fine-grained token, this repository only, Contents: read and write). Adding, editing, deleting and uploading pictures then become commits here.
+
+**Hosting:** connect this repository to Netlify; `netlify.toml` does the rest. Or drop the `site` folder on Netlify by hand. New Stands appear without a new deploy either way.
+
+- `site/data/archive.json`, `site/data/art/`  every Stand, user and picture
+- `src/`  the page: `art.js` drawn figures, `model.js` profile format, `store.js` GitHub reading and saving, `users.js` Stand Users, `app.js`, `stage.js` interaction, `fx.js` motion, `snd.js` sound, `style.css`
+- `python3 build.py`  makes `site/index.html` from `src/`
+
+Unofficial, non-commercial fan project. JoJo audio and music belong to their respective owners.

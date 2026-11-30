@@ -1,0 +1,161 @@
+{
+ "rev": 1796058686437,
+ "stands": [
+  {
+   "appearance": "Claymore is a muscular humanoid Stand with an imposing, sculptural appearance. Its body resembles dark terracotta covered with hardened ivory ceramic armor plates, accented by bronze details.\n\nIts design features thick shoulders, powerful forearms, and intricate spiral patterns resembling hand-shaped clay. Its forearms are wrapped in material resembling traditional boxing hand wraps.\n\nDespite its muscular build, parts of its body can soften, deform, and reshape like clay before hardening again.",
+   "extra": [],
+   "jp": "クレイモア",
+   "limitations": "- Can store a maximum of three ordinary impact charges.\n- Stored energy lasts approximately 10 seconds.\n- Cannot release more force than it has absorbed.\n- Can only reshape its own body, not external materials.\n- Excessive force can overload its storage capacity and crack its hardened exterior.\n- Its abilities are primarily effective at close range.",
+   "look": {
+    "accent": "#c98f32",
+    "arms": "guard",
+    "back": "halo",
+    "base": "#b4512d",
+    "body": "plate",
+    "cut": "yes",
+    "emblem": "fist",
+    "face": "slab",
+    "frame": "stone",
+    "g1": "#0c6b68",
+    "g2": "#13968b",
+    "gear": "none",
+    "glow": "#7ff0e0",
+    "ground": "burst",
+    "head": "hero",
+    "layout": "duel",
+    "lip": "#8a3a22",
+    "plate": "#f4e6c8",
+    "surface": "spiral"
+   },
+   "main": {
+    "body": "Claymore can absorb and temporarily store physical impact within its own body.\n\nWhen struck, the affected area compresses and deforms, absorbing a portion of the incoming force. Claymore can subsequently release that stored energy through its own movements, turning incoming attacks into powerful counterattacks.\n\nThe harder the impact, the more energy it can potentially store.",
+    "title": "Pressure Storage"
+   },
+   "name": "CLAYMORE",
+   "no": 1,
+   "overall": "A close-range Stand specializing in impact absorption, physical adaptation, and powerful counterattacks. Its greatest strength is turning an opponent's aggression against them, combining endurance and physical versatility with carefully timed retaliation.",
+   "params": {
+    "persist": "B",
+    "potential": "B",
+    "power": "B",
+    "precision": "C",
+    "range": "D",
+    "speed": "B"
+   },
+   "secondary": [
+    {
+     "body": "Claymore can freely reshape its own clay-like body, allowing it to adapt its physical structure to different situations.\n\nIt can:\n- Reshape its fists and forearms into different striking forms.\n- Create additional protective layers.\n- Alter the proportions of its limbs.\n- Form curved surfaces to redirect incoming impacts.\n- Redistribute its material to reinforce particular body sections.\n\nUnlike its Pressure Storage ability, Molding does not require incoming attacks.",
+     "title": "Molding"
+    }
+   ],
+   "type": "Humanoid / Close-Range",
+   "updated": 1796031127499,
+   "id": "claymore",
+   "art": "art/claymore-1677bb620.webp"
+  },
+  {
+   "appearance": "Evolution is a humanoid Stand composed of numerous independently floating armor segments. Its body features an unusual combination of ivory plating, dark mechanical joints, bronze details, and subtle oxidized teal accents.\n\nIts limbs can disassemble into smaller components, allowing its hands and fingers to move independently, extend, and manipulate objects with extraordinary precision.\n\nA small mechanical clock is embedded in its chest. Whenever Evolution creates something, the clock begins counting down, representing the creation's remaining lifespan.",
+   "extra": [],
+   "jp": "",
+   "limitations": "- Each creation can undergo Functional Evolution only once.\n- Its first meaningful use determines its specialization.\n- The improvement is specific to the demonstrated function.\n- Evolution cannot exceed the inherent limitations of its available materials.\n- Evolution does not reset the 90-second countdown.",
+   "look": {
+    "accent": "#139a94",
+    "arms": "claws",
+    "back": "gears",
+    "base": "#f4e6c8",
+    "body": "frame",
+    "cut": "yes",
+    "emblem": "clock",
+    "face": "stencil",
+    "frame": "machine",
+    "g1": "#171566",
+    "g2": "#3b1d9a",
+    "gear": "none",
+    "glow": "#ffe14a",
+    "ground": "burst",
+    "head": "mech",
+    "layout": "duel",
+    "plate": "#b07a35",
+    "surface": "gear"
+   },
+   "main": {
+    "body": "Evolution can manipulate the physical structure of existing, nonliving materials, allowing it to reshape, separate, combine, and assemble objects into temporary functional creations.\n\nIt does not need conventional tools, glue, or fasteners. Its supernatural energy connects and holds the materials together.\n\nHowever, it cannot create matter, freely change a material's fundamental properties, or produce components that aren't available.\n\n**Creation Limitations:**\n- Maximum of three separate source objects per creation.\n- Only one active creation at a time.\n- Maximum manipulation radius of approximately 5 metres.\n- The user must understand the basic function of what they're attempting to create.\n- Each creation lasts 90 seconds.",
+    "title": "Material Reconfiguration"
+   },
+   "name": "EVOLUTION",
+   "no": 2,
+   "overall": "An exceptionally versatile Stand specializing in material manipulation, creative construction, and supernatural functional optimization.\n\nIts greatest strength is not raw power, but its ability to turn ordinary materials into extraordinary solutions.",
+   "params": {
+    "persist": "C",
+    "potential": "A",
+    "power": "C",
+    "precision": "A",
+    "range": "C",
+    "speed": "B"
+   },
+   "secondary": [
+    {
+     "body": "Every creation begins as a prototype. Once it is used for its intended function in a real situation, Evolution's supernatural energy recognizes that function.\n\nThe creation then autonomously transforms, rearranging and restructuring its components into a more effective form.\n\nIts effectiveness in that particular function increases approximately threefold.\n\nFor example, a simple baseball bat could transform into a specialized striking implement after its first meaningful use. A rope could restructure itself to become considerably more effective at securing objects.\n\nThe transformation requires no further intervention from the user.",
+     "title": "Functional Evolution"
+    }
+   ],
+   "type": "Humanoid / Material Manipulation",
+   "updated": 1796031892569,
+   "id": "evolution",
+   "art": "art/evolution-16787621c.webp"
+  },
+  {
+   "appearance": "PARALLAX is a tall, lean humanoid Stand with an unusually elegant, almost sculptural appearance. Its body features smooth pearl-like ivory armor plating, dark mechanical joints, translucent jade-green panels, and intricate golden details.\n\nIts face resembles a smooth ceremonial mask, with offset, lens-like eyes that appear to shift depending on the viewing angle.\n\nTwo incomplete oval rings float around its upper body. One is emerald-green, while the other is pale gold. They rotate independently, occasionally aligning to form the shape of an enormous optical lens.\n\nIts hands feature elongated fingers, with small glass-like and golden rings integrated into their joints. Its movements are exceptionally deliberate and precise.",
+   "extra": [],
+   "jp": "",
+   "limitations": "- Only one moving subject can be tracked at a time.\n- The luminous trace disappears when the subject stops moving.\n- Sudden changes in direction can make the trace unreliable.\n- Deliberate feints can mislead the user.\n- It cannot reveal thoughts, intentions, or future decisions.",
+   "look": {
+    "accent": "#1f9a58",
+    "arms": "claws",
+    "back": "rings",
+    "base": "#f4e6c8",
+    "body": "muscle",
+    "cut": "yes",
+    "emblem": "plane",
+    "face": "stencil",
+    "frame": "machine",
+    "g1": "#153166",
+    "g2": "#1d319a",
+    "gear": "crest",
+    "glow": "#e6b422",
+    "ground": "burst",
+    "head": "mask",
+    "layout": "totem",
+    "plate": "#2aa97c",
+    "salt": 648794,
+    "surface": "gear"
+   },
+   "main": {
+    "body": "PARALLAX can create thin, transparent supernatural planes across the openings of its floating rings, allowing it to redirect the movement of objects passing through them.\n\nThe orientation of each ring determines the direction in which movement will be redirected.\n\nFor example, an object travelling directly towards PARALLAX could pass through a tilted ring and emerge travelling sideways.\n\nThe ability does not function as a portal. It does not teleport objects or transport them elsewhere. Instead, it simply alters their trajectory while preserving their existing speed and force.\n\n**Refraction Limitations:**\n\n- Maximum of two active refraction planes simultaneously.\n- Each plane must be positioned within approximately 5 metres of PARALLAX.\n- A target must physically pass through the opening of a ring to be affected.\n- Passing beside the ring or striking its outer rim has no effect.\n- Each plane can redirect only one moving target before collapsing.\n- An unused plane disappears after approximately 5 seconds.\n- The ability changes direction, not speed or force.\n- PARALLAX cannot accelerate, stop, or generate additional movement.\n- Stationary objects cannot be affected.\n- Larger objects are considerably more difficult to redirect.",
+    "title": "Refraction"
+   },
+   "name": "PARALLAX",
+   "no": 3,
+   "overall": "A highly precise and adaptable Stand specializing in trajectory manipulation, movement observation, and tactical positioning.\n\nIts greatest strength is not overwhelming physical power, but its ability to understand and redirect existing movement. By combining extraordinary perception with precise manipulation, PARALLAX can turn an opponent's own momentum and movements against them.",
+   "params": {
+    "persist": "C",
+    "potential": "A",
+    "power": "C",
+    "precision": "A",
+    "range": "C",
+    "speed": "B"
+   },
+   "secondary": [
+    {
+     "body": "PARALLAX can perceive the trajectory of something that has already started moving.\n\nWhen observing a moving object or person, it sees a faint, luminous trace extending along their current direction of movement.\n\nThis ability does not provide future sight. It cannot reveal decisions that have not been made or movements that have not started.\n\nInstead, it allows PARALLAX to observe existing movement patterns with extraordinary clarity.\n\nThis makes it particularly effective when combined with Refraction, allowing its user to position and orient the rings according to an observed trajectory.",
+     "title": "Afterline"
+    }
+   ],
+   "type": "Humanoid / Close-Range",
+   "updated": 1796032870023,
+   "id": "parallax",
+   "art": "art/parallax-167964cec.webp"
+  }
+ ],
+ "users": []
+}

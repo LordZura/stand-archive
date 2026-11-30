@@ -17,7 +17,7 @@ async function loadStore(){
   const far=(async()=>{if(own){await own;if(store.owner)try{return good(await(await gh(`/contents/${REPO.dir}archive.json?ref=${REPO.branch}`,{headers:{Accept:'application/vnd.github.raw+json'}})).json())}catch{}}
     return getJson(RAW+'archive.json?'+Math.floor(Date.now()/60000)).catch(()=>null)})();
   const take=d=>{if(d&&(d.rev>store.data.rev||!store.ready)){store.data=d;store.ready=true;opened();refresh()}};
-  const a=local.then(d=>{if(d){for(const x of[...d.stands,...d.users])if(x.art)store.near.add(x.art);take(d)}}),b=far.then(take);
+  const a=local.then(d=>{if(d){for(const x of[...d.stands,...d.users])if(x.art)store.near.add(x.art);return Promise.race([far,new Promise(r=>setTimeout(r,own?2200:1000))]).then(()=>take(d))}}),b=far.then(take);
   await Promise.all([a,b]);if(own)await own;
   if(!store.ready&&window.SHIPPED){store.data=window.SHIPPED;store.ready=true}
   opened();refresh()}

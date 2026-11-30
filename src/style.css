@@ -514,3 +514,4 @@ body.drag::after{content:"Drop to file";position:fixed;inset:0;z-index:99;displa
  .ucard,.ug.n1 .ucard,.ug.n2 .ucard{grid-column:1/-1!important}.uh{min-height:0;display:block;padding-top:8px}.ufig,.ufig.photo{position:relative;left:auto;top:auto;bottom:auto;width:auto;height:430px;margin:0 14px}.ufig:not(.photo):not(.shade){overflow:hidden}.utx{margin:-70px 0 0;padding:0 16px 50px}.uhk{top:150px;left:6px}.ust{padding-right:130px}.uf{gap:5px}.uf div{padding:12px 8px 8px 16px}.upe{padding:28px 26px 34px}.keyc{padding:28px 24px 32px}
  .rushb{right:10px;bottom:212px;font-size:1.05rem}.hits{top:150px}.tape{height:46px;margin-block:-23px}.tape>div{font-size:1.3rem}.mact .hint{display:none}#snd{bottom:4px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.owner .mact .hint{display:none}

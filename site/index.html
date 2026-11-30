@@ -519,6 +519,7 @@ body.drag::after{content:"Drop to file";position:fixed;inset:0;z-index:99;displa
  .ucard,.ug.n1 .ucard,.ug.n2 .ucard{grid-column:1/-1!important}.uh{min-height:0;display:block;padding-top:8px}.ufig,.ufig.photo{position:relative;left:auto;top:auto;bottom:auto;width:auto;height:430px;margin:0 14px}.ufig:not(.photo):not(.shade){overflow:hidden}.utx{margin:-70px 0 0;padding:0 16px 50px}.uhk{top:150px;left:6px}.ust{padding-right:130px}.uf{gap:5px}.uf div{padding:12px 8px 8px 16px}.upe{padding:28px 26px 34px}.keyc{padding:28px 24px 32px}
  .rushb{right:10px;bottom:212px;font-size:1.05rem}.hits{top:150px}.tape{height:46px;margin-block:-23px}.tape>div{font-size:1.3rem}.mact .hint{display:none}#snd{bottom:4px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.owner .mact .hint{display:none}
 </style>
 <div id="bgs" aria-hidden="true"><canvas></canvas><canvas></canvas></div>
 <div id="app"></div><div id="boot" aria-hidden="true"><svg viewBox="0 0 100 94"><path d="M50 0L61 36L98 35L68 57L79 93L50 71L21 93L32 57L2 35L39 36Z" fill="#ff2e88" stroke="#120a18" stroke-width="3"/></svg></div>
@@ -1257,7 +1258,7 @@ async function loadStore(){
   const far=(async()=>{if(own){await own;if(store.owner)try{return good(await(await gh(`/contents/${REPO.dir}archive.json?ref=${REPO.branch}`,{headers:{Accept:'application/vnd.github.raw+json'}})).json())}catch{}}
     return getJson(RAW+'archive.json?'+Math.floor(Date.now()/60000)).catch(()=>null)})();
   const take=d=>{if(d&&(d.rev>store.data.rev||!store.ready)){store.data=d;store.ready=true;opened();refresh()}};
-  const a=local.then(d=>{if(d){for(const x of[...d.stands,...d.users])if(x.art)store.near.add(x.art);take(d)}}),b=far.then(take);
+  const a=local.then(d=>{if(d){for(const x of[...d.stands,...d.users])if(x.art)store.near.add(x.art);return Promise.race([far,new Promise(r=>setTimeout(r,own?2200:1000))]).then(()=>take(d))}}),b=far.then(take);
   await Promise.all([a,b]);if(own)await own;
   if(!store.ready&&window.SHIPPED){store.data=window.SHIPPED;store.ready=true}
   opened();refresh()}
@@ -1539,7 +1540,7 @@ function renderArchive(){
    <div class="cut n${pr.length}">${(()=>{const used=[];return pr.map((x,i)=>{const f=x.kind==='user'?x.look.field:fieldRank(x.look).find(c=>!used.includes(c))||fieldOf(x.look);used.push(f);return coverPanel(x,i,f)}).join('')})()}</div>
    <span class="mjp" aria-hidden="true">幽波紋大図鑑</span><span class="go g1" aria-hidden="true">ゴ</span><span class="go g2" aria-hidden="true">ゴ</span><span class="go g3" aria-hidden="true">ゴ</span>
    <div class="mt"><h1 aria-label="Stand Archive"><span class="w1" aria-hidden="true">${letters('Stand')}</span><span class="w2" aria-hidden="true">${letters('Archive')}</span></h1><p><b>${n}</b> ${n===1?'Stand':'Stands'} and <b>${m}</b> ${m===1?'user':'users'} on file.</p></div>
-   <div class="mact">${store.owner?`<a class="slab big" href="#${isU?'newuser':'new'}">${isU?'Add a Stand User':'Manifest a Stand'}</a>`:''}${list.length>1?`<button class="slab ${store.owner?'plain':'big'}" id="draw">${store.owner?'Draw one at random':'Draw a '+(isU?'user':'Stand')}</button>`:''}<span class="hint">Best with sound on</span></div>
+   <div class="mact">${store.owner?`<a class="slab big" href="#${isU?'newuser':'new'}">${isU?'Add a Stand User':'Manifest a Stand'}</a>`:''}${list.length>1?`<button class="slab ${store.owner?'plain':'big'}" id="draw">${store.owner?'Draw one at random':'Draw a '+(isU?'user':'Stand')}</button>`:''}${store.owner?'':'<span class="hint">Best with sound on</span>'}</div>
   </header>
   <form class="arrow" role="search"><span class="ash"><label class="vh" for="q">Search the archive</label><input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="${isU?'Name, Stand, personality…':'Name, ability, weakness…'}" value="${esc(ui.q)}"><output id="cnt" for="q" aria-live="polite"></output></span>
    <svg class="afl" viewBox="0 0 200 150" aria-hidden="true">${fletch()}</svg><span class="abind b1" aria-hidden="true"></span><svg class="ah" viewBox="-6 -8 262 206" aria-hidden="true">${arrowHead()}</svg></form>

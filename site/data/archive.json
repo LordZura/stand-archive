@@ -1,5 +1,5 @@
 {
- "rev": 1796081346037,
+ "rev": 1796081539346,
  "stands": [
   {
    "appearance": "Claymore is a muscular humanoid Stand with an imposing, sculptural appearance. Its body resembles dark terracotta covered with hardened ivory ceramic armor plates, accented by bronze details.\n\nIts design features thick shoulders, powerful forearms, and intricate spiral patterns resembling hand-shaped clay. Its forearms are wrapped in material resembling traditional boxing hand wraps.\n\nDespite its muscular build, parts of its body can soften, deform, and reshape like clay before hardening again.",
@@ -279,6 +279,28 @@
    "look": {},
    "art": "",
    "updated": 1796081346037
+  },
+  {
+   "id": "nika-udesiani",
+   "no": 4,
+   "name": "Nika Udesiani",
+   "jp": "",
+   "stand": "crossfade",
+   "height": "178 cm",
+   "age": "16",
+   "gender": "Male",
+   "appearance": "TBA",
+   "personality": "Nika is competitive, adaptable, and curious, with a strong interest in sports and learning new skills. He enjoys football, judo, skiing, basketball, video games, and anime, particularly analyzing strategy, technique, characters, and unexpected developments. He is especially motivated by the desire to improve and surpass people who are better than him.\n\nHe tends to approach unfamiliar challenges by learning the fundamentals, experimenting, and gradually improving. He is observant of other people's behavior and interests, and generally tries to understand their situation before deciding how to approach them. He also values helping others, particularly through physical activities and sports.\n\nIn competitive situations, Nika enjoys finding ways to outsmart opponents rather than relying entirely on physical ability. He can be intensely driven by the desire to win, but also appreciates the process of improving and developing his skills.",
+   "params": {
+    "strength": "D",
+    "speed": "C",
+    "iq": "C",
+    "endurance": "C",
+    "charm": "C"
+   },
+   "look": {},
+   "art": "",
+   "updated": 1796081539346
   }
  ]
 }

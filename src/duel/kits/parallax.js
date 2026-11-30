@@ -1,0 +1,74 @@
+/* ===== PARALLAX: nothing has to arrive where it was going ===== */
+(D=>{
+const{begin,ready,spend,bump,check,ev,gapTo,threat,len,norm,turn}=D;
+const R=5,RR=1.12,LIFE=300;
+/* a ring on the line the thing is travelling, turned so that what leaves heads the given way */
+function ring(S,f,x,y,ix,iy,ex,ey,why){const k=f.k;if(k.rings.length>=2)return null;const d=len(x-f.sx,y-f.sy);if(d>R){x=f.sx+(x-f.sx)*R/d*.999;y=f.sy+(y-f.sy)*R/d*.999}
+ const e=turn(ex,ey,(S.rand()+S.rand()-1)*f.err*.8);let nx=ix+e[0],ny=iy+e[1];if(nx*nx+ny*ny<.25){nx=ix;ny=iy}const n=norm(nx,ny);
+ const r={id:++S.nid,x,y,nx:n[0],ny:n[1],ex:e[0],ey:e[1],t:LIFE,r:RR,why,born:S.t};k.rings.push(r);spend(f,9);f.cd.ring=f.awake>0?48:96;bump(f,'ring');bump(f,'ring:'+why);
+ check(S,k.rings.length<=2,'three planes');check(S,len(x-f.sx,y-f.sy)<=R+.01,'plane past 5 m');ev(S,{e:'ring',i:f.i,x,y,nx:n[0],ny:n[1],ex:e[0],ey:e[1],why});return r}
+const pop=(S,f,r,why)=>{f.k.rings=f.k.rings.filter(q=>q!==r);ev(S,{e:'ringEnd',i:f.i,x:r.x,y:r.y,why})};
+/* where to send it: at the other one, if it can get there */
+function toward(S,f,x,y,o,sp){const t=len(o.x-x,o.y-y)/Math.max(5,sp);const d=norm(o.x+o.vx*t*.7-x,o.y+o.vy*t*.7-y-.5*D.G*t*t);return d}
+function cross(S,f,r,b,x0,y0,x1,y1,size,mover){
+ const s0=(x0-r.x)*r.nx+(y0-r.y)*r.ny,s1=(x1-r.x)*r.nx+(y1-r.y)*r.ny;if(s0*s1>0||s0===s1)return;const t=s0/(s0-s1),px=x0+(x1-x0)*t,py=y0+(y1-y0)*t,off=Math.abs((px-r.x)*-r.ny+(py-r.y)*r.nx);
+ if(off>r.r)return;const v0=len(b.vx,b.vy);if(v0<1.2)return; // it has to be moving
+ if(off+size*.55>r.r*1.12){ev(S,{e:'rim',i:f.i,x:px,y:py});bump(f,'rim');return}
+ if(S.rand()<Math.max(0,size/r.r-.42)*.85){ev(S,{e:'tooBig',i:f.i,x:px,y:py});bump(f,'tooBig');pop(S,f,r,'strain');return}
+ b.vx=r.ex*v0;b.vy=r.ey*v0;b.x=px+r.ex*.05;b.y=py+r.ey*.05;check(S,Math.abs(len(b.vx,b.vy)-v0)<1e-6*Math.max(1,v0),'refraction changed speed');
+ if(mover==='thing'){D.verts(b);b.owner=f.i;b.ownT=S.t-6;b.fly=0;b.refr=S.t}
+ else{b.hang=0;b.refr=S.t}
+ bump(f,'refract');bump(f,'refract:'+mover);ev(S,{e:'refract',i:f.i,x:px,y:py,ex:r.ex,ey:r.ey,nx:r.nx,ny:r.ny,what:mover==='thing'?b.type:mover,v:v0});pop(S,f,r,'used')}
+D.kit('parallax',{id:'parallax',
+ init(S,f){f.k={rings:[],line:null,px:new Map(),lost:0}},
+ step(S,f,o){const k=f.k;for(const r of[...k.rings]){r.t--;check(S,r.t>=0,'plane age');if(r.t<=0)pop(S,f,r,'time')}
+  /* Afterline: one moving subject at a time, and only while it really moves */
+  const L=k.line;if(L){const b=L.foe?o:S.obs.find(q=>q.id===L.id),v=b?len(b.vx,b.vy):0;if(!b||b.dead||b.held>=0||v<1.5||--L.t<=0){k.line=null;k.lost=20;ev(S,{e:'lineEnd',i:f.i})}
+   else{const n=norm(b.vx,b.vy),c=n[0]*L.dx+n[1]*L.dy;if(c<.62){L.sure=0;k.lost=12;ev(S,{e:'lineLost',i:f.i,x:b.x,y:b.y});bump(f,'lineLost')}else L.sure=Math.min(1,L.sure+.06);L.dx=n[0];L.dy=n[1];L.x=b.x;L.y=b.y;L.v=v}}
+  if(k.lost>0)k.lost--;
+  if(!k.line&&k.lost<=0&&!S.over&&f.stun<=0){const t=threat(S,f);if(t)k.line={id:t.b.id,foe:false,x:t.b.x,y:t.b.y,dx:t.b.vx/t.v,dy:t.b.vy/t.v,v:t.v,t:120,sure:.4};
+   else if(len(o.vx,o.vy)>4){const n=norm(o.vx,o.vy);k.line={foe:true,id:-1,x:o.x,y:o.y,dx:n[0],dy:n[1],v:len(o.vx,o.vy),t:90,sure:.1}}
+   if(k.line){bump(f,'line');ev(S,{e:'line',i:f.i,foe:k.line.foe})}}
+  else if(k.line&&k.line.foe){const t=threat(S,f);if(t)k.line={id:t.b.id,foe:false,x:t.b.x,y:t.b.y,dx:t.b.vx/t.v,dy:t.b.vy/t.v,v:t.v,t:120,sure:.4}}},
+ /* after everything has moved: what went through a ring? */
+ after(S,f,o){const k=f.k;if(k.rings.length){for(const r of[...k.rings]){if(!k.rings.includes(r))continue;
+   for(const b of S.obs){if(b.dead||b.fix||b.held>=0||b.stuck>0||b.sleep||b.rope)continue;const p=k.px.get(b.id);if(p&&k.rings.includes(r))cross(S,f,r,b,p[0],p[1],b.x,b.y,b.br,'thing')}
+   const p=k.px.get('foe');if(p&&k.rings.includes(r)&&!(o.act&&o.act.n==='clash'))cross(S,f,r,o,p[0],p[1],o.x,o.y,o.r,'foe')}}
+  k.px.clear();if(k.rings.length||k.line){for(const b of S.obs)if(!b.sleep)k.px.set(b.id,[b.x,b.y]);k.px.set('foe',[o.x,o.y])}},
+ /* a single punch can be sent back out of the ring */
+ parry(S,f,o,a){const k=f.k,pr=a._ring;if(!pr||!k.rings.includes(pr))return false;pop(S,f,pr,'used');const d=norm(o.x-f.x,o.y-f.y);bump(f,'refract');bump(f,'refract:fist');ev(S,{e:'refract',i:f.i,x:pr.x,y:pr.y,ex:d[0],ey:d[1],nx:pr.nx,ny:pr.ny,what:'fist',v:10});
+  o.lastBy=f.i;D.hurt(S,o,a.dmg*.9,{by:f.i,kind:'ownfist',x:o.x-d[0]*.6,y:o.y-d[1]*.6,dx:d[0],dy:d[1],stun:a.stun??11,launch:a.launch||0,force:.5});return true},
+ awaken(S,f){f.cd.ring=0},
+ acts:{
+  ringshot:{start(S,f,a){f.cd.throw=125;f.cd.ringshot=230;spend(f,9);const b=a.b;b.held=f.i;b.sleep=false;b.stuck=0;a.hx=b.x;a.hy=b.y;ev(S,{e:'grab',i:f.i,x:b.x,y:b.y,type:b.type});ev(S,{e:'call',i:f.i,ab:0,x:f.sx,y:f.sy})},
+   step(S,f,a){const b=a.b,o=D.foe(S,f);if(b.dead||b.held!==f.i)return true;const k=Math.min(1,a.t/10);b.x=a.hx+(f.x-f.face*.3-a.hx)*k;b.y=a.hy+(f.y-1.45-a.hy)*k;b.a+=.1;D.verts(b);f.tx=b.x-f.face*.4;f.ty=b.y+.4;f.sk=700;
+    if(a.t===20){D.confine(S,b);const sp=D.throwSpeed(f,b),d0=norm(o.x-f.x,o.y-f.y);let s=(o.y<f.y)?-1:1;if(f.y<3)s=1;else if(f.y>D.H-3)s=-1;let d=turn(d0[0],d0[1],s*f.face*(.75+S.rand()*.35));let L=3+S.rand()*.6,x=b.x+d[0]*L,y=b.y+d[1]*L;if(y<1||y>D.H-1){d=turn(d0[0],d0[1],-s*f.face*.6);x=b.x+d[0]*L;y=b.y+d[1]*L}
+     x=D.clamp(x,S.L+1,S.R-1);y=D.clamp(y,.9,D.H-.9);d=norm(x-b.x,y-b.y);L=len(x-b.x,y-b.y);const tt=L/sp,drop=.5*D.G*tt*tt,e=toward(S,f,x,y,o,sp);
+     ring(S,f,x,y,d[0],d[1],e[0],e[1],'shot');const dd=norm(x-b.x,y-b.y-drop);D.launch(S,f,b,dd[0],dd[1],sp);bump(f,'throws');ev(S,{e:'throw',i:f.i,x:b.x,y:b.y,type:b.type,dx:dd[0],dy:dd[1],v:sp,m:b.m})}
+    return a.t>34},end(S,f,a){if(a.b.held===f.i){a.b.held=-1;D.verts(a.b)}}}},
+ rules:[
+  {id:'deflect',reflex:1,p:.8,w(S,f,o){const k=f.k,L=k.line;if(!L||L.foe||!ready(f,'ring')||k.rings.length>1||f.energy<9||L.sure<.45)return 0;const b=S.obs.find(q=>q.id===L.id);if(!b||b.br>RR*1.05)return 0;const t=threat(S,f);return t&&t.b===b&&t.t>.1?6:0},
+   do(S,f,o){const L=f.k.line,b=S.obs.find(q=>q.id===L.id),t=threat(S,f),q=Math.max(.06,t.t*.45),x=b.x+b.vx*q,y=b.y+b.vy*q+.5*D.G*q*q,e=toward(S,f,x,y,o,L.v),d=norm(b.vx,b.vy+D.G*q);if(len(x-f.x,y-f.y)<.5)return;ev(S,{e:'call',i:f.i,ab:0,soft:1,x,y});ring(S,f,x,y,d[0],d[1],e[0],e[1],'deflect')}},
+  {id:'fist',reflex:1,p:.5,w(S,f,o){const a=o.act;return a&&a.n==='punch'&&!a._ring&&!a.obj&&a.t>=Math.min(f.react,o.wind-2)&&a.t<a.w&&ready(f,'ring')&&f.k.rings.length<2&&f.energy>=9&&gapTo(o,f)<a.reach+.3?4:0},
+   do(S,f,o){const d=norm(f.x-o.x,f.y-o.y),x=f.x-d[0]*1.15,y=f.y-d[1]*1.15,r=ring(S,f,x,y,d[0],d[1],-d[0],-d[1],'fist');if(r)o.act._ring=r}},
+  {id:'ringshot',w(S,f,o){if(!ready(f,'ringshot')||!ready(f,'throw')||!ready(f,'ring')||f.energy<20||f.k.rings.length>1||D.dist(f,o)<3.2)return 0;f._b=D.pickThrow(S,f,o);if(!f._b||f._b.b.br>.8)return 0;return 3.2+(o.guard>0?2:0)},do:(S,f)=>begin(S,f,'ringshot',{b:f._b.b})},
+  /* send the other one somewhere they did not mean to go */
+  {id:'divert',w(S,f,o){const L=f.k.line;if(!L||!L.foe||L.sure<.8||!ready(f,'ring')||!ready(f,'divert')||f.k.rings.length>1||f.energy<16)return 0;const v=len(o.vx,o.vy);return v>5.2&&len(o.x-f.sx,o.y-f.sy)<R&&gapTo(f,o)<4.2&&(o.launched>0||(o.x-f.x)*o.vx+(o.y-f.y)*o.vy<0)?(o.launched>0?4.4:2):0},
+   do(S,f,o){f.cd.divert=200;const n=norm(o.vx,o.vy),q=.2,x=o.x+o.vx*q,y=o.y+o.vy*q;
+    /* at the nastiest thing near, else straight into the floor */
+    let ex=n[0]*.25,ey=1;let best=0;for(const b of S.obs){if(b.dead||b.held>=0)continue;const s=(b.sharp*2+Math.abs(b.heat)*1.5+(b.fix?1:0)+(b.m>8?1:0))/(1+len(b.x-x,b.y-y)*.3);if(s>best&&len(b.x-x,b.y-y)<6){best=s;ex=b.x-x;ey=b.y-y}}
+    const e=norm(ex,ey);ring(S,f,x,y,n[0],n[1],e[0],e[1],'divert')}}]});
+})(DuelSim);
+/*SHOW*/
+(globalThis.DuelLook=globalThis.DuelLook||{}).parallax={text:'1wtlqu1',faces:1,face:[.557,.095,.19],calls:['Refraction','Afterline'],kj:['屈折','残線'],frames:['lens','split','strip'],fist:['#fbf1d8','#e9d9ad'],hint:{x:0,y:0,w:311,h:596},
+ hud(x,f,w,h,t){const A=DuelArt;for(let i=0;i<2;i++){const r=f.k.rings[i],X=26+i*52;x.save();x.translate(X,h/2);x.rotate(i?.4:-.4);for(const[c,lw]of[[A.K,11],[r?(i?'#2aa97c':'#e6b422'):'#6b5a7c',5]]){x.strokeStyle=c;x.lineWidth=lw;x.beginPath();x.ellipse(0,0,18,12,0,0,A.TAU);x.stroke()}if(r){x.fillStyle='rgba(127,255,190,'+(.25+.2*Math.sin(t*8))+')';x.beginPath();x.ellipse(0,0,15,9,0,0,A.TAU);x.fill();x.rotate(i?-.4:.4);x.strokeStyle='#fdf4e1';x.lineWidth=3;x.beginPath();x.arc(0,0,21,-Math.PI/2,-Math.PI/2+A.TAU*r.t/300);x.stroke()}x.restore()}
+  const L=f.k.line;x.lineCap='round';for(const[c,lw]of[[A.K,9],[L?(L.foe?'#8fffc8':'#ffe14a'):'#6b5a7c',4]]){x.strokeStyle=c;x.lineWidth=lw;x.setLineDash(c===A.K?[]:[9,7]);x.beginPath();x.moveTo(116,h/2);x.lineTo(152,h/2);x.stroke();x.setLineDash([])}},
+ over(){},front(){},
+ world(x,f,t,S){const A=DuelArt,L=f.k.line;
+  if(L){const n=L.foe?4.2:6.5;x.save();x.globalAlpha=(L.foe?.35:.85)*(.35+.65*L.sure);const al=x.globalAlpha;x.translate(L.x,L.y);x.rotate(Math.atan2(L.dy,L.dx));for(let q=(t*6)%.72;q<n;q+=.72){const k=q/n;x.globalAlpha=al*(1-k);x.fillStyle=k<.2?'#ffffff':'#8fffc8';x.fillRect(q,-.055,.5,.11)}x.restore()}
+  f.k.rings.forEach((r,i)=>{const age=(S.t-r.born)/60,k=Math.min(1,age*7),e=1-Math.pow(1-k,3),sq=.36,ang=Math.atan2(r.ny,r.nx);x.save();x.translate(r.x,r.y);
+   x.globalAlpha=r.t<40?r.t/40:1;x.save();x.rotate(ang);x.scale(sq,1);
+   x.fillStyle='rgba(110,255,190,.26)';x.beginPath();x.arc(0,0,r.r*e,0,A.TAU);x.fill();x.strokeStyle='rgba(230,255,240,.75)';x.lineWidth=.04;x.beginPath();for(let q=-2;q<3;q++){x.moveTo(-r.r*.7*e,q*.28+Math.sin(t*5+q)*.07);x.quadraticCurveTo(0,q*.28-.14,r.r*.7*e,q*.28+Math.cos(t*4+q)*.07)}x.stroke();
+   for(const[c,w]of[[A.K,.3],[i?'#1f9a58':'#e6b422',.2],[i?'#a6ffd2':'#fff3b0',.06]]){x.strokeStyle=c;x.lineWidth=w;x.beginPath();x.arc(0,0,r.r*e,0,A.TAU);x.stroke()}x.restore();
+   /* which way it will leave */
+   const a2=Math.atan2(r.ey,r.ex);x.rotate(a2);x.globalAlpha*=.5+.4*Math.sin(t*10);x.fillStyle='#ffe14a';for(let q=0;q<3;q++){const X=.5+q*.36+(t*1.2%.36);A.poly2(x,[[X,-.14],[X+.2,0],[X,.14],[X+.07,0]]);x.fill()}x.restore()})}};

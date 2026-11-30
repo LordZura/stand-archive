@@ -16,13 +16,13 @@ const gradeNum=(s,k)=>{const g=gradeOf(s,k);return g==='∞'?6:GRADE_VAL[g]||0};
 let turning=false;
 function wipe(to,then){
   const w=$('#wipe'),s=to,c=s?palOf(s):pal,st=w.style;['--w1','--w2','--w3','--w4'].forEach((v,i)=>st.setProperty(v,[c[3],c[2],'#120a18',c[1]][i]));
-  const t=$('#wipe b');t.textContent=s?(s.jp||(s.kind==='user'?'使い手':'幽波紋')):/^(new|edit)/.test(location.hash.slice(1))?'発現':'図鑑';t.style.fontSize=Math.min(26,84/Math.max(2,[...t.textContent].length))+'vw';
+  const t=$('#wipe b');t.textContent=s?(s.jp||(s.kind==='user'?'使い手':'幽波紋')):/^(new|edit)/.test(location.hash.slice(1))?'発現':/^duel/.test(location.hash.slice(1))?'決闘':'図鑑';t.style.fontSize=Math.min(26,84/Math.max(2,[...t.textContent].length))+'vw';
   turning=true;w.classList.remove('run');void w.offsetWidth;w.classList.add('run');Snd.syn.whoosh(s?1:-1);
   setTimeout(()=>{turning=false;then()},410);setTimeout(()=>{if(!turning)w.classList.remove('run')},980)}
 
 /* ---- what each screen does when it arrives ---- */
 function arrive(){
-  hush();stir();const n=view.name;
+  hush();stir();const n=view.name;if(n==='duel')return;
   if(n==='archive'){Snd.mood('full');
     for(let i=0;i<5;i++)beat(160+i*85,()=>Snd.syn.tap());
     $$('.mp').forEach((m,i)=>beat(420+i*130,()=>{Snd.syn.thud();shake(5,200,$('.mast'));FX.burst(mid(m),9,420)}));beat(900,()=>Snd.syn.beam());
@@ -47,6 +47,7 @@ function loose(){Snd.syn.strike();const a=$('.ah');if(!a||still())return;const p
 /* ---- painted ground follows the page, and takes on the colours of whatever Stand you point at ---- */
 function ground(n,instant){
   if(n==='stand'||n==='user'){const s=who();if(s)pal=palOf(s);$('#bgs').style.visibility='hidden';return}
+  if(n==='duel'){$('#bgs').style.visibility='hidden';return}
   $('#bgs').style.visibility='';
   if(/form/.test(n))Ground.set(C_FORGE,14,3,instant);else if(ui.tab==='users')Ground.set(C_USERS,6,1,instant);else Ground.set(C_HOME,4,0,instant)}
 let dwell=0;

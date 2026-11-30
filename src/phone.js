@@ -6,6 +6,7 @@ const PHI={back:'<path d="M14 2L2 14l12 12v-7h12V9H14Z"/>',
  add:'<path d="M11 2h7l-.8 9.200H26l-.6 6h-8.700L16 26H9l.8-8.800H1.600l.6-6h8Z"/>',
  pages:'<path d="M2 4.500C6 2.600 10 3 13 5v19.500C10 22.600 6 22.400 2 24ZM26 4.500C22 2.600 18 3 15 5v19.500c3-1.900 7-2.100 11-.5Z"/>',
  more:'<path d="M5 8l5 6-5 6-5-6ZM14 8l5 6-5 6-5-6ZM23 8l5 6-5 6-5-6Z"/>',
+ swap:'<path d="M9 2L1 9l8 7v-4.500h13V6.500H9ZM19 12l8 7-8 7v-4.500H6v-5h13Z"/>',
  eye:'<path d="M0 14C5 6 9 4 14 4s9 2 14 10c-5 8-9 10-14 10S5 22 0 14Z"/><circle cx="14" cy="14" r="5.600" fill="var(--ink)"/><circle cx="14" cy="14" r="2.200"/>'};
 const phNav=navigator;let hap=true;try{hap=localStorage.getItem('stand-haptics')!=='off'}catch{}
 const buzz=p=>{if(!hap||!phone()||still()||!phNav.vibrate||!phNav.userActivation?.hasBeenActive)return;try{phNav.vibrate(p)}catch{}};
@@ -40,9 +41,10 @@ function phRoute(){if(!phone()){$('#dock')?.remove();$('#pbar')?.remove();$('#sh
     d.innerHTML=dk('stands','Stands',{href:'archive',on:!u})+dk('users','Users',{href:'users',on:u})+core(seek?'Close':'Search',`<svg class="ca" viewBox="-6 -8 262 206" aria-hidden="true">${arrowHead()}</svg>`,seek?'x':'')+(add?dk('add','Add',{href:u?'newuser':'new'}):dk('draw','Draw'))+'<b class="slot">Sound</b>'}
   else if(n==='stand')d.innerHTML=dk('back','Back')+dk('pages','Pages')+core('Hold',burst+em(x,'var(--ink)','var(--dc)',46),'hold')+dk('more','More')+'<b class="slot">Sound</b>';
   else if(n==='user'){const st=find(x?.stand);d.innerHTML=dk('back','Back')+dk('pages','Pages')+core(st?'Summon':'Poke',burst+em(x,'var(--ink)','var(--dc)',46),'')+dk('more','More')+'<b class="slot">Sound</b>'}
+  else if(n==='duel')d.innerHTML=dk('back','Back')+dk('swap','Swap')+core('Fight',burst+'<b class="dkj" aria-hidden="true">決</b>','vsc')+dk('draw','Random')+'<b class="slot">Sound</b>';
   else d.innerHTML=dk('back','Back')+dk('pages','Parts')+core('Save',`<svg class="ca" viewBox="-6 -8 262 206" aria-hidden="true">${arrowHead()}</svg>`,'')+dk('eye','Preview')+'<b class="slot">Sound</b>';
   if(!/^(stand|user)$/.test(n)||!x)$('#pbar')?.remove();
-  barColour(n==='archive'||/form/.test(n)?(ui.tab==='users'?C_USERS:C_HOME)[0]:x?x.look.g1:INK);
+  barColour(n==='duel'?INK:n==='archive'||/form/.test(n)?(ui.tab==='users'?C_USERS:C_HOME)[0]:x?x.look.g1:INK);
   document.body.classList.remove('low')}
 /* the browser's own bar takes the colour of whatever is on screen */
 function barColour(c){let m=$('meta[name=theme-color]');if(!m){m=document.createElement('meta');m.name='theme-color';document.head.append(m)}if(m.content!==c)m.content=c}
@@ -63,6 +65,7 @@ function dockEvents(d){let t=0,charged=false,down=false,skip=-999;
   d.addEventListener('click',e=>{const c=e.target.closest('[data-d]');if(!c)return;const k=c.dataset.d;
     if(layers.length&&k!=='core'&&!document.body.classList.contains('seek')){e.preventDefault();history.back();if(k==='pages'||k==='more'||k==='eye')return;}
     if(k==='back')return setTimeout(phBack,layers.length?60:0);
+    if(view.name==='duel'){if(k==='draw')($('#vrand')||$('.ve-b a:nth-child(3)'))?.click();if(k==='swap')($('#vswap')||$('.ve-b a:nth-child(2)'))?.click();if(k==='core')($('#vgo')||$('#vagain'))?.click();return}
     if(k==='draw')return drawOne();
     if(k==='stands'||k==='users'){if(c.classList.contains('on')&&!document.body.classList.contains('seek')){e.preventDefault();scrollTo({top:0,behavior:'smooth'});Snd.syn.whoosh(-1)}return}
     if(k==='pages')return phPages();
@@ -173,4 +176,4 @@ function phForm(){if(!phone())return;
 let jNow=-1;function phJump(){const j=$('.jump');if(!j)return;const fs=$$('.forge .fs:not([hidden])');let c=0;fs.forEach((f,i)=>{if(f.getBoundingClientRect().top<130)c=i});[...j.children].forEach((b,i)=>b.classList.toggle('on',i===c));if(c!==jNow){jNow=c;const b=j.children[c];b&&j.scrollTo({left:b.offsetLeft-innerWidth/2+b.offsetWidth/2,behavior:'smooth'})}}
 document.addEventListener('focusin',e=>{if(phone()&&e.target.matches?.('input:not([type=range]):not([type=color]):not([type=radio]):not([type=file]),textarea'))document.body.classList.add('typing')});
 document.addEventListener('focusout',()=>document.body.classList.remove('typing'));
-PHQ.addEventListener?.('change',()=>{if(view.name){layers.length=0;document.body.classList.remove('seek','sheeted');route(true);if(!phone())phRoute()}});
+PHQ.addEventListener?.('change',()=>{if(view.name==='duel'){phRoute();return}if(view.name){layers.length=0;document.body.classList.remove('seek','sheeted');route(true);if(!phone())phRoute()}});

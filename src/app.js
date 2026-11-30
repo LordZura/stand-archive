@@ -116,7 +116,7 @@ function renderArchive(){
   </header>
   <form class="arrow" role="search"><span class="ash"><label class="vh" for="q">Search the archive</label><input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="${isU?'Name, Stand, personality…':'Name, ability, weakness…'}" value="${esc(ui.q)}"><output id="cnt" for="q" aria-live="polite"></output></span>
    <svg class="afl" viewBox="0 0 200 150" aria-hidden="true">${fletch()}</svg><span class="abind b1" aria-hidden="true"></span><svg class="ah" viewBox="-6 -8 262 206" aria-hidden="true">${arrowHead()}</svg></form>
-  <nav class="doors" aria-label="Archive sections">${door('stands','Stands','スタンド',n)}${door('users','Stand Users','スタンド使い',m)}</nav>
+  <nav class="doors" aria-label="Archive sections">${door('stands','Stands','スタンド',n)}${door('users','Stand Users','スタンド使い',m)}<a class="door d-duel" href="#duel"><span class="dj" aria-hidden="true">決闘</span><span class="dt">Duel</span></a></nav>
   <nav class="bar" aria-label="Filter and sort"><div class="chips"><button class="chip ${ui.kind?'':'on'}" data-k="">All <b>${list.length}</b></button>${chips.map(([k,n])=>`<button class="chip ${ui.kind===k?'on':''}" data-k="${esc(k)}">${esc(k)} <b>${n}</b></button>`).join('')}</div>
    <label class="sort"><span>Order</span><select id="sort">${sorts.map(x=>`<option value="${x[0]}" ${ui.sort===x[0]?'selected':''}>${x[1]}</option>`).join('')}</select></label></nav>
   <main class="grid" id="grid"></main>
@@ -177,7 +177,7 @@ function renderStand(id){
   const nl=nameLines(s),nameHtml=c=>`<span class="hn face-${L.face} ${c}" data-fit ${c==='ghost'?'aria-hidden="true"':''}>${nl.map(l=>`<span><span class="ln">${c==='ghost'?esc(l):letters(l)}</span></span>`).join('')}</span>`;
   document.title=s.name+' · Stand Archive';
   app.innerHTML=`<article class="prof fr-${L.frame} lay-${L.layout} fc-${L.face}" style="${vars(s)}">
-  <nav class="ptop" aria-label="Profile"><a class="slab back" href="#archive">Archive</a><span class="pbtn">${store.owner?`<label class="slab plain upl">${s.art?'Change image':'Upload image'}<input type="file" id="pimg" accept="image/*"></label>${s.art?'<button class="slab plain" id="noimg">Remove image</button>':''}`:''}<button class="slab plain" id="copy">Copy profile</button><button class="slab plain" id="dl">Download</button>${store.owner?`<a class="slab plain" href="#edit-${esc(s.id)}">Edit</a><button class="slab plain" id="del">Delete</button>`:''}</span></nav>
+  <nav class="ptop" aria-label="Profile"><a class="slab back" href="#archive">Archive</a><span class="pbtn">${store.owner?`<label class="slab plain upl">${s.art?'Change image':'Upload image'}<input type="file" id="pimg" accept="image/*"></label>${s.art?'<button class="slab plain" id="noimg">Remove image</button>':''}`:''}${Duel.ready(s)?`<a class="slab plain" href="#duel/${esc(s.id)}">Challenge</a>`:''}<button class="slab plain" id="copy">Copy profile</button><button class="slab plain" id="dl">Download</button>${store.owner?`<a class="slab plain" href="#edit-${esc(s.id)}">Edit</a><button class="slab plain" id="del">Delete</button>`:''}</span></nav>
   <header class="hero"><div class="hg"></div><canvas class="hp" aria-hidden="true"></canvas><div class="hh"></div><div class="hsl" aria-hidden="true"></div>
    <span class="hno" aria-hidden="true">${pad(s.no)}</span>
    ${nameHtml('ghost')}
@@ -340,14 +340,15 @@ addEventListener('pointerdown',e=>{last=[e.clientX,e.clientY]},true);
 try{history.scrollRestoration='manual'}catch{}
 function route(quiet){const was=view.name;
   if(was==='archive'&&!quiet&&!turning)keepY=scrollY;
-  const go=tab=>{const h=decodeURIComponent(location.hash.slice(1));let m;app.oninput=app.onclick=app.onpaste=null;if(rush){rushEnd()}
+  const go=tab=>{const h=decodeURIComponent(location.hash.slice(1));let m;Duel.stop();document.body.classList.remove('vsdone');app.oninput=app.onclick=app.onpaste=null;if(rush){rushEnd()}
     document.body.classList.toggle('q',!!quiet);document.body.classList.toggle('tabin',tab===true);
     if(m=h.match(/^stand-(.+)$/)){view.name='stand';view.id=m[1];renderStand(m[1])}
     else if(m=h.match(/^user-(.+)$/)){view.name='user';view.id=m[1];renderUser(m[1])}
+    else if(m=h.match(/^duel(\/.*)?$/)){view.name='duel';view.id='';Duel.route(m[1])}
     else if((h==='newuser'||(m=h.match(/^edituser-(.+)$/)))&&store.owner){view.name='uform';view.id=m?m[1]:'';renderUserForm(view.id)}
     else if((h==='new'||(m=h.match(/^edit-(.+)$/)))&&store.owner){view.name='form';view.id=m?m[1]:'';renderForm(view.id)}
     else{const t=h==='users'||h==='newuser'?'users':'stands';if(t!==ui.tab){ui.tab=t;ui.kind='';ui.q=''}view.name='archive';view.id='';document.title='Stand Archive';renderArchive()}
-    shown=/form/.test(view.name)?'':sig();if(!quiet)scrollTo(0,view.name==='archive'?keepY:0);document.body.dataset.view=view.name;if(view.name!=='stand'){io?.disconnect();weakIO?.disconnect()}
+    shown=/form|duel/.test(view.name)?'':sig();if(!quiet)scrollTo(0,view.name==='archive'?keepY:0);document.body.dataset.view=view.name;if(view.name!=='stand'){io?.disconnect();weakIO?.disconnect()}
     ground(view.name,!quiet);phRoute();if(!quiet){born=Date.now();arrive()}};
   if(quiet||!was||calm.matches)return go();
   if(was==='archive'&&/^#?(archive|users)?$/.test(location.hash)&&!turning)return swapTab(go);
@@ -357,6 +358,7 @@ addEventListener('hashchange',()=>route());
 let rz=0;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>fitAll(),120)});
 document.fonts?.addEventListener?.('loadingdone',()=>fitAll());
 //STAGE//
+//DUEL//
 //PHONE//
 /* the archive opens once its Stands are in, so nobody watches it assemble twice */
 let isOpen=false;

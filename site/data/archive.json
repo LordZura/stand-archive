@@ -1,5 +1,5 @@
 {
- "rev": 1796071028659,
+ "rev": 1796071953152,
  "stands": [
   {
    "appearance": "Claymore is a muscular humanoid Stand with an imposing, sculptural appearance. Its body resembles dark terracotta covered with hardened ivory ceramic armor plates, accented by bronze details.\n\nIts design features thick shoulders, powerful forearms, and intricate spiral patterns resembling hand-shaped clay. Its forearms are wrapped in material resembling traditional boxing hand wraps.\n\nDespite its muscular build, parts of its body can soften, deform, and reshape like clay before hardening again.",
@@ -54,37 +54,22 @@
    "art": "art/claymore-1677bb620.webp"
   },
   {
-   "appearance": "Evolution is a humanoid Stand composed of numerous independently floating armor segments. Its body features an unusual combination of ivory plating, dark mechanical joints, bronze details, and subtle oxidized teal accents.\n\nIts limbs can disassemble into smaller components, allowing its hands and fingers to move independently, extend, and manipulate objects with extraordinary precision.\n\nA small mechanical clock is embedded in its chest. Whenever Evolution creates something, the clock begins counting down, representing the creation's remaining lifespan.",
-   "extra": [],
+   "id": "evolution",
+   "name": "EVOLUTION",
    "jp": "",
-   "limitations": "- Each creation can undergo Functional Evolution only once.\n- Its first meaningful use determines its specialization.\n- The improvement is specific to the demonstrated function.\n- Evolution cannot exceed the inherent limitations of its available materials.\n- Evolution does not reset the 90-second countdown.",
-   "look": {
-    "accent": "#139a94",
-    "arms": "claws",
-    "back": "gears",
-    "base": "#f4e6c8",
-    "body": "frame",
-    "cut": "yes",
-    "emblem": "clock",
-    "face": "stencil",
-    "frame": "machine",
-    "g1": "#171566",
-    "g2": "#3b1d9a",
-    "gear": "none",
-    "glow": "#ffe14a",
-    "ground": "burst",
-    "head": "mech",
-    "layout": "duel",
-    "plate": "#b07a35",
-    "surface": "gear"
-   },
+   "type": "Humanoid / Material Manipulation",
+   "appearance": "Evolution is a humanoid Stand composed of numerous independently floating armor segments. Its body features an unusual combination of ivory plating, dark mechanical joints, bronze details, and subtle oxidized teal accents.\n\nIts limbs can disassemble into smaller components, allowing its hands and fingers to move independently, extend, and manipulate objects with extraordinary precision.\n\nA small mechanical clock is embedded in its chest. Whenever Evolution creates something, the clock begins counting down, representing the creation's remaining lifespan.",
    "main": {
     "body": "Evolution can manipulate the physical structure of existing, nonliving materials, allowing it to reshape, separate, combine, and assemble objects into temporary functional creations.\n\nIt does not need conventional tools, glue, or fasteners. Its supernatural energy connects and holds the materials together.\n\nHowever, it cannot create matter, freely change a material's fundamental properties, or produce components that aren't available.\n\n**Creation Limitations:**\n- Maximum of three separate source objects per creation.\n- Only one active creation at a time.\n- Maximum manipulation radius of approximately 5 metres.\n- The user must understand the basic function of what they're attempting to create.\n- Each creation lasts 90 seconds.",
     "title": "Material Reconfiguration"
    },
-   "name": "EVOLUTION",
-   "no": 2,
-   "overall": "An exceptionally versatile Stand specializing in material manipulation, creative construction, and supernatural functional optimization.\n\nIts greatest strength is not raw power, but its ability to turn ordinary materials into extraordinary solutions.",
+   "secondary": [
+    {
+     "body": "Every creation begins as a prototype. Once it is used for its intended function in a real situation, Evolution's supernatural energy recognizes that function.\n\nThe creation then autonomously transforms, rearranging and restructuring its components into a more effective form.\n\nIts effectiveness in that particular function increases approximately threefold.\n\nFor example, a simple baseball bat could transform into a specialized striking implement after its first meaningful use. A rope could restructure itself to become considerably more effective at securing objects.\n\nThe transformation requires no further intervention from the user.",
+     "title": "Functional Evolution"
+    }
+   ],
+   "limitations": "- Each creation can undergo Functional Evolution only once.\n- Its first meaningful use determines its specialization.\n- The improvement is specific to the demonstrated function.\n- Evolution cannot exceed the inherent limitations of its available materials.\n- Evolution does not reset the 90-second countdown.",
    "params": {
     "persist": "C",
     "potential": "A",
@@ -93,16 +78,32 @@
     "range": "C",
     "speed": "B"
    },
-   "secondary": [
-    {
-     "body": "Every creation begins as a prototype. Once it is used for its intended function in a real situation, Evolution's supernatural energy recognizes that function.\n\nThe creation then autonomously transforms, rearranging and restructuring its components into a more effective form.\n\nIts effectiveness in that particular function increases approximately threefold.\n\nFor example, a simple baseball bat could transform into a specialized striking implement after its first meaningful use. A rope could restructure itself to become considerably more effective at securing objects.\n\nThe transformation requires no further intervention from the user.",
-     "title": "Functional Evolution"
-    }
-   ],
-   "type": "Humanoid / Material Manipulation",
-   "updated": 1796031892569,
-   "id": "evolution",
-   "art": "art/evolution-16787621c.webp"
+   "overall": "An exceptionally versatile Stand specializing in material manipulation, creative construction, and supernatural functional optimization.\n\nIts greatest strength is not raw power, but its ability to turn ordinary materials into extraordinary solutions.",
+   "extra": [],
+   "look": {
+    "cry": "muda",
+    "head": "mech",
+    "body": "frame",
+    "arms": "claws",
+    "back": "gears",
+    "gear": "none",
+    "surface": "gear",
+    "ground": "burst",
+    "emblem": "clock",
+    "face": "stencil",
+    "frame": "machine",
+    "layout": "duel",
+    "base": "#f4e6c8",
+    "plate": "#b07a35",
+    "accent": "#139a94",
+    "glow": "#ffe14a",
+    "g1": "#171566",
+    "g2": "#3b1d9a",
+    "cut": "yes"
+   },
+   "no": 2,
+   "updated": 1796071953152,
+   "art": "art/evolution-mx3qv8jk.webp"
   },
   {
    "appearance": "PARALLAX is a tall, lean humanoid Stand with an unusually elegant, almost sculptural appearance. Its body features smooth pearl-like ivory armor plating, dark mechanical joints, translucent jade-green panels, and intricate golden details.\n\nIts face resembles a smooth ceremonial mask, with offset, lens-like eyes that appear to shift depending on the viewing angle.\n\nTwo incomplete oval rings float around its upper body. One is emerald-green, while the other is pale gold. They rotate independently, occasionally aligning to form the shape of an enormous optical lens.\n\nIts hands feature elongated fingers, with small glass-like and golden rings integrated into their joints. Its movements are exceptionally deliberate and precise.",

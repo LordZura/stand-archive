@@ -74,29 +74,29 @@ const CRIES={ora:['oras','オラ'],muda:['muda','無駄'],dora:['dora','ドラ']
 const weapon=s=>s.look.arms==='blades'||/\b(sword|blade|katana|scythe|sabre|saber|axe|knives|knife)s?\b/i.test(s.appearance+' '+s.type)?'cut':s.look.arms==='claws'?'claw':'fist';
 let rush=null;
 function rushStart(s,at,auto){
-  if(rush||turning)return;const art=$('.hart')||$('.oart');if(!art)return;
+  if(rush||turning)return;const art=phone()?phRush(s):$('.hart')||$('.oart');if(!art)return;const SX=phone()?120:210,hall=()=>phone()?phStage():$('.hero');
   const sp=gradeNum(s,'speed'),po=gradeNum(s,'power'),cry=CRIES[s.look.cry]||CRIES.ora,wp=weapon(s);
   const r=rush={s,hits:0,at,on:true,t0:performance.now(),step:[130,170,140,112,88,68,52][sp],amp:3+po*1.5,wp,cry};
   Snd.duck(.25,4.5);if(cry[0])Snd.voice(cry[0],{gap:0,duck:.2});
-  const box=document.createElement('div');box.className='hits';box.innerHTML='<b>0</b><span>hits</span>';($('.hero')||document.body).append(box);r.box=box;
+  const box=document.createElement('div');box.className='hits';if(phone())box.style.cssText=vars(s);box.innerHTML='<b>0</b><span>hits</span>';(phone()?document.body:$('.hero')||document.body).append(box);r.box=box;r.hall=hall;
   document.body.classList.add('rushing');const img=$('img',art);
-  (function hit(){if(!r.on)return;r.hits++;const p={x:r.at.x+rand(-210,210),y:r.at.y+rand(-150,150)},c=standPal(s);
+  (function hit(){if(!r.on)return;r.hits++;const p={x:r.at.x+rand(-SX,SX),y:r.at.y+rand(-150,150)},c=standPal(s);
     if(wp==='fist')FX.fist(p,[c[3],r.s.look.accent,c[2]][r.hits%3],rand(52,78)+po*5);else if(wp==='cut')FX.cut(p,[c[2],c[3]][r.hits%2],rand(150,300));else{const a=rand(-1,1);for(let i=-1;i<2;i++)FX.cut({x:p.x+i*28*Math.sin(a),y:p.y+i*28*Math.cos(a)},c[2],150,a)}
     if(wp==='fist'){if(r.hits%2)Snd.play('punch'+(r.hits%3+1),{g:.42,rate:rand(.9,1.2)+sp*.03,gap:0})}else Snd.syn.cut();
-    if(r.hits%3===0)shake(r.amp,120,$('.hero'));
+    if(r.hits%3===0)shake(r.amp,120,hall());
     if(r.hits%5===0)FX.kana({x:p.x,y:p.y},cry[1],1,60);
     if(!still()&&img)img.animate([{translate:rand(-16,16)+'px '+rand(-10,10)+'px',scale:1.04},{translate:'0 0',scale:1}],{duration:r.step*1.2});
     box.firstChild.textContent=r.hits;if(!still())box.firstChild.animate([{scale:1.35},{scale:1}],{duration:90});
     if(performance.now()-r.t0>(auto||3800))return rushEnd();r.tm=setTimeout(hit,r.step)})()}
 function rushEnd(){const r=rush;if(!r||!r.on)return;r.on=false;clearTimeout(r.tm);document.body.classList.remove('rushing');
   const c=standPal(r.s),po=gradeNum(r.s,'power'),short=r.hits<4;rush=null;
-  if(short){Snd.hushVoice();Snd.play('punch1',{g:.9});Snd.syn.thud();FX.burst(r.at,18,600);shake(7,220,$('.hero'))}
-  else{setTimeout(()=>{Snd.hushVoice();Snd.syn.crack();Snd.play('kaboom',{g:.35+po*.12,gap:0,duck:.2});Snd.play('punch1',{rate:.7,gap:0});Snd.syn.thud();FX.fist(r.at,c[3],200+po*18);FX.burst(r.at,50,1150);FX.lines(r.at,760,c[2]);FX.lines(r.at,520,INK);shake(8+po*3,520,$('.hero'))},130)}
-  r.box.classList.add('end');setTimeout(()=>r.box.remove(),still()?900:1700)}
+  if(short){Snd.hushVoice();Snd.play('punch1',{g:.9});Snd.syn.thud();FX.burst(r.at,18,600);shake(7,220,r.hall())}
+  else{setTimeout(()=>{Snd.hushVoice();Snd.syn.crack();Snd.play('kaboom',{g:.35+po*.12,gap:0,duck:.2});Snd.play('punch1',{rate:.7,gap:0});Snd.syn.thud();FX.fist(r.at,c[3],200+po*18);FX.burst(r.at,50,1150);FX.lines(r.at,760,c[2]);FX.lines(r.at,520,INK);shake(8+po*3,520,r.hall())},130)}
+  r.box.classList.add('end');if(phone())phRushEnd();setTimeout(()=>r.box.remove(),still()?900:1700)}
 document.addEventListener('pointerdown',e=>{if(e.button||view.name!=='stand'||!e.target.closest?.('.hero .hart,.oart'))return;const s=here();if(!s)return;const x=e.clientX,y=e.clientY;
   if(e.pointerType==='touch'){clearTimeout(rushT);rushT=setTimeout(()=>rushStart(s,{x,y}),160)}else rushStart(s,{x,y})});
 let rushT=0;
-addEventListener('pointermove',e=>{if(rush)rush.at={x:e.clientX,y:e.clientY}},{passive:true});
+addEventListener('pointermove',e=>{if(rush&&!rush.pin)rush.at={x:e.clientX,y:e.clientY}},{passive:true});
 for(const ev of['pointerup','pointercancel','blur'])addEventListener(ev,()=>{clearTimeout(rushT);if(rush&&!rush.auto)rushEnd()});
 document.addEventListener('contextmenu',e=>{if(e.target.closest?.('.hero .hart'))e.preventDefault()});
 document.addEventListener('dragstart',e=>{if(e.target.closest?.('.hart,.oart,.mp,.ufig'))e.preventDefault()});

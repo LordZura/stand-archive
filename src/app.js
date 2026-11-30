@@ -83,7 +83,7 @@ function matches(){const isU=ui.tab==='users',t=ui.q.toLowerCase().split(/\s+/).
 /* panels are set in rows of two and three like a manga page, with gutters that lean a different way each time */
 function rows(n){const r=[];let k=0;while(n>0){let take=[2,3,3,2,3][k%5];if(n===1)take=1;if(n===4&&take===3)take=2;if(n-take===1&&take===2&&n===3)take=3;take=Math.min(take,n);if(n-take===1)take=take===3?2:3;take=Math.min(take,n);r.push(take);n-=take;k++}return r}
 const SPANS={1:[[12]],2:[[7,5],[5,7],[6,6]],3:[[4,4,4],[5,3,4],[3,4,5]]},SLANT=[20,-26,16,-18,28,-14,22];
-function gridHtml(list){let i=0,o='',used={1:0,2:0,3:0};
+function gridHtml(list){if(phone())return phGrid(list,card);let i=0,o='',used={1:0,2:0,3:0};
   rows(list.length).forEach((n,ri)=>{const sp=SPANS[n][used[n]++%SPANS[n].length];
     for(let j=0;j<n;j++){const s=list[i++],l=j?SLANT[(ri*3+j)%7]:0,r=j<n-1?SLANT[(ri*3+j+1)%7]:0;
       o+=card(s,{cls:`${sp[j]>=6?'wide':'tall'} span${sp[j]} ${j?'hasl':''} ${j<n-1?'hasr':''} row${n}`,style:`--span:${sp[j]};--l:${l}px;--r:${r}px;--i:${i}`})}});
@@ -102,6 +102,7 @@ function parade(list){const r=rng(hash(new Date().toISOString().slice(0,10))),l=
 /* the cover is cut into panels, one for each, and every one of them is alive */
 const coverPanel=(x,i,f)=>{const u=x.kind==='user';return`<a class="mp ${cutOf(x)?'':'photo'} ${x.art?'own':''} ${u&&!x.art?'shade':''}" href="#${u?'user':'stand'}-${esc(x.id)}" data-id="${esc(x.id)}" data-kind="${u?'user':'stand'}" style="${u?uvars(x):vars(x)};--fd:${f};--i:${i}" aria-label="${esc(x.name)}"><span class="mpi"><span class="mpg"></span><span class="mpf"></span><span class="mpr"></span><span class="mpd"></span><span class="mpa"><img src="${figOf(x)}" alt="" onload="this.parentNode.classList.toggle('long',this.naturalHeight>this.naturalWidth*1.5)"></span><span class="mpk">ゴゴゴ</span></span><span class="mpn"><b class="face-${x.look.face}">${esc(showName(x))}</b></span></a>`};
 function renderArchive(){
+  phPre();
   const isU=ui.tab==='users',list=isU?users():all(),ks={};if(isU)for(const u of list){const k=find(u.stand)?'With a Stand on file':'Stand unknown';ks[k]=(ks[k]||0)+1}else for(const s of list)for(const k of kinds(s))ks[k]=(ks[k]||0)+1;
   if(ui.kind&&!Object.keys(ks).some(k=>k.toLowerCase()===ui.kind.toLowerCase()))ui.kind='';
   const chips=Object.entries(ks).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])),pr=parade(list),sorts=isU?USORTS:SORTS;if(!sorts.some(x=>x[0]===ui.sort))ui.sort='no';
@@ -125,18 +126,18 @@ function renderArchive(){
   $$('.chip').forEach(b=>b.onclick=()=>{ui.kind=b.dataset.k;$$('.chip').forEach(x=>x.classList.toggle('on',x===b));paintGrid()});
   $('#sort').onchange=e=>{ui.sort=e.target.value;paintGrid()};
   if($('#draw'))$('#draw').onclick=()=>{const l=matches();if(l.length)location.hash=(isU?'user-':'stand-')+l[Math.floor(Math.random()*l.length)].id};
-  $('#ownb').onclick=keyPanel;
+  $('#ownb').onclick=keyPanel;if(phone())phArchive();
 }
 let gridIds='';
-function paintGrid(first){const l=matches(),g=$('#grid'),ids=l.map(s=>s.id).join(),was=!first&&!still()?Object.fromEntries($$('.card',g).map(c=>[c.dataset.id,c.getBoundingClientRect()])):null;
+function paintGrid(first){const l=matches(),g=$('#grid'),ids=l.map(s=>s.id).join(),was=!first&&!still()&&!phone()?Object.fromEntries($$('.card',g).map(c=>[c.dataset.id,c.getBoundingClientRect()])):null;
   if(first||ids!==gridIds||!l.length){if(!first&&ids!==gridIds&&!l.length){Snd.voice('muda');FX.kana(centre(),'無駄',6,220);shake(6)}else if(!first&&ids!==gridIds)Snd.syn.paper();gridIds=ids;if(!first)tint(null);
   const isU=ui.tab==='users',tot=(isU?users():all()).length;g.className='grid n'+Math.min(l.length,3)+(isU?' ug':'');
-  g.innerHTML=l.length?(isU?l.map((u,i)=>ucard(u,{style:`--i:${i+1}`})).join(''):gridHtml(l)):`<div class="empty"><span class="ejp" aria-hidden="true">？</span><h2>${tot?(isU?'Nobody answers to that':'No Stand answers to that'):isU?'No users on file yet':'The archive is waiting'}</h2><p>${tot?'Try a shorter word, or clear the search.':isU?'Every Stand belongs to someone.':'The first profile has yet to be filed.'}</p>${tot?'<button class="slab plain" id="clr">Clear search</button>':store.owner?`<a class="slab" href="#${isU?'newuser':'new'}">${isU?'Add a Stand User':'Manifest a Stand'}</a>`:''}</div>`;
+  g.innerHTML=l.length?(isU?phone()?phGrid(l,ucard):l.map((u,i)=>ucard(u,{style:`--i:${i+1}`})).join(''):gridHtml(l)):`<div class="empty"><span class="ejp" aria-hidden="true">？</span><h2>${tot?(isU?'Nobody answers to that':'No Stand answers to that'):isU?'No users on file yet':'The archive is waiting'}</h2><p>${tot?'Try a shorter word, or clear the search.':isU?'Every Stand belongs to someone.':'The first profile has yet to be filed.'}</p>${tot?'<button class="slab plain" id="clr">Clear search</button>':store.owner?`<a class="slab" href="#${isU?'newuser':'new'}">${isU?'Add a Stand User':'Manifest a Stand'}</a>`:''}</div>`;
   if(was)$$('.card',g).forEach((c,i)=>{const o=was[c.dataset.id],n=c.getBoundingClientRect();c.animate(o?[{transform:`translate(${o.x-n.x}px,${o.y-n.y}px) scale(${o.width/n.width},${o.height/n.height})`,transformOrigin:'0 0'},{transform:'none',transformOrigin:'0 0'}]:[{scale:.8,opacity:0},{}],{duration:420,delay:o?0:i*40,easing:'cubic-bezier(.2,1.2,.35,1)',fill:'backwards'})});
   }
   $('#cnt').textContent=ui.q||ui.kind?`${l.length} found`:'';
   if($('#clr'))$('#clr').onclick=()=>{ui.q='';ui.kind='';renderArchive()};
-  if(!g.dataset.fit||first||g.dataset.fit!==ids){g.dataset.fit=ids;fitAll(g);tilt(g)}}
+  if(!g.dataset.fit||first||g.dataset.fit!==ids){g.dataset.fit=ids;fitAll(g);tilt(g);phLit()}}
 function tilt(g){if(!matchMedia('(hover:hover)').matches||calm.matches)return;$$('.card',g).forEach(c=>{let f=0;c.onpointermove=e=>{if(f)return;f=requestAnimationFrame(()=>{f=0;const b=c.getBoundingClientRect();c.style.setProperty('--mx',((e.clientX-b.left)/b.width-.5).toFixed(3));c.style.setProperty('--my',((e.clientY-b.top)/b.height-.5).toFixed(3))})};c.onpointerleave=()=>{c.style.setProperty('--mx',0);c.style.setProperty('--my',0)}})}
 /* set each line of a name as large as its box allows */
 function fitAll(root=document){const els=$$('[data-fit]',root);const jobs=els.map(el=>{const w=el.clientWidth,cs=getComputedStyle(el),max=parseFloat(cs.getPropertyValue('--max'))||400,hmax=parseFloat(cs.getPropertyValue('--hmax'))||9999;const ls=$$('.ln',el).map(l=>{l.style.fontSize='100px';return l});return{el,w,max,hmax,ls}});
@@ -206,9 +207,9 @@ function renderStand(id){
   if(store.owner){$('#pimg').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)setImage('stand',s.id,f)};if($('#noimg'))$('#noimg').onclick=e=>ask(e.currentTarget,'Remove it?',()=>setImage('stand',s.id,null));
    $('#del').onclick=e=>ask(e.currentTarget,`Delete ${s.name}?`,async()=>{toast('Deleting…');await dropItem('stand',s.id,s.name);boom();location.hash='archive';toast(s.name+' deleted')})}
   $$('.plist .pi').forEach(li=>{const on=v=>$$('.dnode').forEach(n=>n.classList.toggle('hot',v&&n.dataset.p===li.dataset.p));li.onpointerenter=li.onfocus=()=>on(true);li.onpointerleave=li.onblur=()=>on(false)});
-  watch();
+  phProfile(s);watch();
 }
-let io;function watch(){io?.disconnect();if(calm.matches||!('IntersectionObserver'in window))return;io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('play');secIn(e.target);io.unobserve(e.target)}}),{threshold:.18});$$('.sec').forEach(s=>io.observe(s))}
+let io;function watch(){io?.disconnect();if(calm.matches||!('IntersectionObserver'in window))return;io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('play');secIn(e.target);io.unobserve(e.target)}}),phone()?{rootMargin:'0px 0px -12% 0px'}:{threshold:.18});$$('.sec').forEach(s=>io.observe(s))}
 
 /* ---------- MANIFEST: create and edit ---------- */
 let draft=null;
@@ -284,12 +285,12 @@ function renderForm(id){
     if(!store.owner){m.textContent='Sign in as the owner first.';keyPanel();return}
     const id0=draft.id0;let id=slug(draft.name);if(id!==id0){let b=id,n=2;while(find(id))id=b+'-'+n++}
     const v={name:draft.name,jp:draft.jp||'',type:draft.type.trim(),appearance:draft.appearance,main:draft.main,secondary:draft.secondary.filter(x=>x.title||x.body),limitations:draft.limitations,params:draft.params,overall:draft.overall,extra:draft.extra||[],look:{...withLook(draft)},no:editing?editing.no:draft.no&&!all().some(x=>x.no===draft.no)?draft.no:Math.max(0,...all().map(x=>x.no))+1,updated:Date.now()};
-    const hit=strike($('#save'));$('#save').disabled=true;m.textContent='Saving to GitHub…';
+    const hit=strike(phone()&&$('#dock .core')||$('#save'));$('#save').disabled=true;m.textContent='Saving to GitHub…';
     try{await putItem('stand',id,v,{art:draft.art===draft.art0?undefined:draft.art,from:id0||undefined});
       try{localStorage.removeItem(draftKey)}catch{}await hit;if(!editing)fresh=id;cache=null;urls.clear();location.hash='stand-'+id;toast(editing?'Changes saved':v.name+' is on file')}
     catch(err){Snd.voice('omg');$('#save').disabled=false;m.textContent='That did not save ('+(err?.message||err?.code||'unknown error')+'). Copy your text before leaving this page.'}};
   app.onpaste=async e=>{if(view.name!=='form')return;const f=[...(e.clipboardData?.files||[])].find(f=>f.type.startsWith('image/'));if(f){e.preventDefault();await useImage(f,prev)}};
-  subs();prev();
+  subs();prev();phForm();
 }
 /* shrink an uploaded picture so it stores and loads quickly; a transparent one is trimmed and treated as a cut-out */
 async function readImage(file){
@@ -347,7 +348,7 @@ function route(quiet){const was=view.name;
     else if((h==='new'||(m=h.match(/^edit-(.+)$/)))&&store.owner){view.name='form';view.id=m?m[1]:'';renderForm(view.id)}
     else{const t=h==='users'||h==='newuser'?'users':'stands';if(t!==ui.tab){ui.tab=t;ui.kind='';ui.q=''}view.name='archive';view.id='';document.title='Stand Archive';renderArchive()}
     shown=/form/.test(view.name)?'':sig();if(!quiet)scrollTo(0,view.name==='archive'?keepY:0);document.body.dataset.view=view.name;if(view.name!=='stand'){io?.disconnect();weakIO?.disconnect()}
-    ground(view.name,!quiet);if(!quiet){born=Date.now();arrive()}};
+    ground(view.name,!quiet);phRoute();if(!quiet){born=Date.now();arrive()}};
   if(quiet||!was||calm.matches)return go();
   if(was==='archive'&&/^#?(archive|users)?$/.test(location.hash)&&!turning)return swapTab(go);
   if(turning)return;wipe(dest(),go)}
@@ -356,6 +357,7 @@ addEventListener('hashchange',()=>route());
 let rz=0;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>fitAll(),120)});
 document.fonts?.addEventListener?.('loadingdone',()=>fitAll());
 //STAGE//
+//PHONE//
 /* the archive opens once its Stands are in, so nobody watches it assemble twice */
 let isOpen=false;
 function opened(){if(isOpen)return;isOpen=true;cache=null;const b=$('#boot');

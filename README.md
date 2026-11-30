@@ -7,7 +7,7 @@ Illustrated encyclopedia of original Stands and the people behind them. No serve
 **Hosting:** connect this repository to Netlify; `netlify.toml` does the rest. Or drop the `site` folder on Netlify by hand. New Stands appear without a new deploy either way.
 
 - `site/data/archive.json`, `site/data/art/`  every Stand, user and picture
-- `src/`  the page: `art.js` drawn figures, `model.js` profile format, `store.js` GitHub reading and saving, `users.js` Stand Users, `app.js`, `stage.js` interaction, `fx.js` motion, `snd.js` sound, `style.css`
+- `src/`  the page: `art.js` drawn figures, `model.js` profile format, `store.js` GitHub reading and saving, `users.js` Stand Users, `app.js`, `stage.js` interaction, `fx.js` motion, `snd.js` sound, `style.css`; `phone.css` and `phone.js` are the phone layout, used at 700px and narrower
 - `python3 build.py`  makes `site/index.html` from `src/`
 
 Unofficial, non-commercial fan project. JoJo audio and music belong to their respective owners.

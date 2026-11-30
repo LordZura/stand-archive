@@ -80,7 +80,7 @@ function renderUser(id){const u=findUser(id);
   fitAll();heroInk(u);$('#copy').onclick=e=>copyText(userMd(u),e.currentTarget);
   if(store.owner){$('#pimg').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)setImage('user',id,f)};if($('#noimg'))$('#noimg').onclick=e=>ask(e.currentTarget,'Remove it?',()=>setImage('user',id,null));
    $('#del').onclick=e=>ask(e.currentTarget,`Delete ${u.name}?`,async()=>{await dropItem('user',id,u.name);boom();location.hash='users';toast(u.name+' deleted')})}
-  watch()}
+  phProfile(u);watch()}
 
 /* ---- add and edit ---- */
 let ud=null;const UDRAFT='stand-user-draft';
@@ -120,8 +120,8 @@ function renderUserForm(id){const editing=id?findUser(id):null;if(id&&!editing)r
     if(!store.owner){m.textContent='Sign in as the owner first.';keyPanel();return}
     let nid=slug(ud.name);if(nid!==ud.id0){let b=nid,n=2;while(findUser(nid))nid=b+'-'+n++}
     const{id0,art0,art,kind,artPath,...v}=ud;for(const k of['height','age','gender','jp'])v[k]=(v[k]||'').trim();
-    const hit=strike($('#save'));$('#save').disabled=true;m.textContent='Saving to GitHub…';
+    const hit=strike(phone()&&$('#dock .core')||$('#save'));$('#save').disabled=true;m.textContent='Saving to GitHub…';
     try{await putItem('user',nid,v,{art:art===art0?undefined:art,from:id0||undefined});try{localStorage.removeItem(UDRAFT)}catch{}await hit;if(!id0)fresh=nid;urls.clear();location.hash='user-'+nid;toast(id0?'Changes saved':v.name+' is on file')}
     catch(e){Snd.voice('omg');$('#save').disabled=false;m.textContent='That did not save: '+e.message+'. Your text is still here.'}};
-  prev()}
+  prev();phForm()}
 let useUserImage=null;

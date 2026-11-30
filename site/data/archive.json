@@ -1,5 +1,5 @@
 {
- "rev": 1796068231319,
+ "rev": 1796070105457,
  "stands": [
   {
    "appearance": "Claymore is a muscular humanoid Stand with an imposing, sculptural appearance. Its body resembles dark terracotta covered with hardened ivory ceramic armor plates, accented by bronze details.\n\nIts design features thick shoulders, powerful forearms, and intricate spiral patterns resembling hand-shaped clay. Its forearms are wrapped in material resembling traditional boxing hand wraps.\n\nDespite its muscular build, parts of its body can soften, deform, and reshape like clay before hardening again.",
@@ -208,5 +208,30 @@
    "art": ""
   }
  ],
- "users": []
+ "users": [
+  {
+   "id": "full-name",
+   "no": 1,
+   "name": "[Full Name]",
+   "jp": "",
+   "stand": "evolution",
+   "height": "175 cm",
+   "age": "17",
+   "gender": "Male",
+   "appearance": "He has thick, dark curly hair that falls loosely around his forehead, and a lean but defined athletic build. He wears a fitted light-gray hoodie with a black hood, loose gray trousers, black gloves, and dark sneakers. His overall appearance is casual and understated, with a slightly relaxed expression.",
+   "personality": "He is highly adaptable, curious, and enthusiastic about creating things and sharing them with others. He enjoys talking about practically any subject and takes particular satisfaction in seeing people's reactions to his work. He learns quickly, usually preferring to research, understand the fundamentals, and experiment before improving through practice.\n\nAlthough he can appear immature or unserious, he is capable of taking responsibility and becoming surprisingly mature when necessary. In a fight, he would likely adapt to changing circumstances, abandon approaches that aren't working, and attempt to catch opponents off guard rather than rely on a single strategy.",
+   "params": {
+    "strength": "C",
+    "speed": "C",
+    "iq": "C",
+    "endurance": "D",
+    "charm": "E"
+   },
+   "look": {
+    "cut": "yes"
+   },
+   "art": "art/user-full-name-mx3prmup.webp",
+   "updated": 1796070105457
+  }
+ ]
 }

@@ -479,16 +479,26 @@ body.drag::after{content:"Drop to file";position:fixed;inset:0;z-index:99;displa
 }
 @keyframes mpin{from{translate:0 -110%}}@keyframes mpin2{from{translate:0 110%}}@keyframes mpspin{to{rotate:360deg}}@keyframes glint{0%{background-position:-160px 0}22%,100%{background-position:200px 0}}
 
+/* ---------- cut-outs: the picture stands on the bottom edge of its panel, its hidden part below it ---------- */
+.kc .kci{width:100%;height:100%;object-fit:contain;object-position:50% 100%}
+.tall .cart.kc{left:-6%;right:-6%;top:3%;bottom:var(--pb,46%);height:auto;width:auto;aspect-ratio:auto}.tall.span3 .cart.kc{left:-12%;right:-12%}.wide .cart.kc{top:3%;bottom:-16px;height:auto}
+.ucard .cart.kc{left:-4%;right:-4%;top:6%;bottom:var(--pb,34%);height:auto}
+.hero .hart.own.kc{translate:none!important;top:5%;bottom:-20px;height:auto}@media (min-width:701px){.lay-totem .hero .hart.own.kc{translate:-50% 0!important}}
+.ufig.kc:not(.photo):not(.shade){top:8%;bottom:-20px}.ufig.kc:not(.photo):not(.shade) img{height:100%;object-position:50% 100%}
+.mpa.kc{inset:9% 0 -14px}.mpa.kc img.kci{width:100%;height:100%;filter:drop-shadow(9px 8px 0 rgba(18,10,24,.8))}
+.oart.kc{bottom:-14px;height:calc(100% + 2px);top:auto}.limart.kc{bottom:-10px;height:calc(100% - 26px);right:1%}.limart.kc img{object-position:100% 100%}
+.cropf{display:grid;gap:6px}.cropf[hidden]{display:none}.cropf b{font-weight:800}.cropf .slab{justify-self:start;font-size:1.1rem}
+
 /* ---------- smaller screens ---------- */
 @media (min-width:701px) and (max-width:1080px){
  .card{grid-column:span 6!important;height:540px!important;margin:0!important;--tl:0px!important;--bl:0px!important;--tr:100%!important;--br:100%!important}
  .card.row1,.card.row3.tall:nth-child(3n):last-child{grid-column:1/-1!important}
- .card .cpl{width:auto!important;right:0!important;padding:58px 22px 16px!important}.card .cpl::before{clip-path:polygon(0 96px,100% 34px,100% 100%,0 100%)!important}.card .cart.photo{inset:0!important;width:100%!important;clip-path:none!important}.card .cart:not(.photo){left:-6%!important;right:-6%!important;top:-1%!important;height:90%!important;width:auto!important}
+ .card .cpl{width:auto!important;right:0!important;padding:58px 22px 16px!important}.card .cpl::before{clip-path:polygon(0 96px,100% 34px,100% 100%,0 100%)!important}.card .cart.photo{inset:0!important;width:100%!important;clip-path:none!important}.card .cart:not(.photo){left:-6%!important;right:-6%!important;top:-1%!important;height:90%!important;width:auto!important}.card .cart.kc:not(.photo){top:2%!important;bottom:var(--pb,40%)!important;height:auto!important}
  .card .nm{--max:130!important;--hmax:150!important}.card .cab{-webkit-line-clamp:2!important}.card .cno{left:16px!important}.card .cem{right:20px!important}.card .cjp{right:24px!important;top:112px!important}.card .cdeco{left:0!important;right:0!important}.card.fr-ornate .cdeco{left:14px!important;right:14px!important}
  .fgrid{grid-template-columns:minmax(0,1fr)}.fside{position:static;height:auto;max-height:none;display:block}.fside>*+*{margin-top:18px}.look{overflow:visible}.fprev .card{height:520px!important}.fprev .card{max-width:470px;margin:0 auto!important}
  .app .wrap,.main .wrap,.prm.sec .wrap{grid-template-columns:minmax(0,1fr)}.ovr .wrap{padding-right:34%}.hst .grades>span{width:40px}
  .mt{width:80vw}
 }
-@media (min-width:701px) and (max-width:1080px){.ucard,.ug.n1 .ucard,.ug.n2 .ucard{grid-column:span 6!important}.ucard .cart:not(.photo){height:104%!important}.ucard .cpl{padding:40px 22px 22px 30px!important}.usec .wrap{grid-template-columns:minmax(0,1fr)}.cut{left:34%}.card{--cp:polygon(0 0,100% 0,100% 100%,0 100%)}}
+@media (min-width:701px) and (max-width:1080px){.ucard,.ug.n1 .ucard,.ug.n2 .ucard{grid-column:span 6!important}.ucard .cart:not(.photo){height:104%!important}.ucard .cart.kc:not(.photo){height:auto!important;top:5%!important}.ucard .cpl{padding:40px 22px 22px 30px!important}.usec .wrap{grid-template-columns:minmax(0,1fr)}.cut{left:34%}.card{--cp:polygon(0 0,100% 0,100% 100%,0 100%)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .owner .mact .hint{display:none}

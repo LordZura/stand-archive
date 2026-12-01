@@ -19,7 +19,7 @@ Two Stand Users, each with their Stand behind them, fight on their own in a room
 
 Add `kits/<id>.js` with `DuelSim.kit(id, {...})`: `init`, `step` (count down, and `check()` every limit the profile states), `struck` (being hit), `release` (extra force for a blow), `after` (once everything has moved), `acts` (things it does over time), `rules` (if this, then that, with a weight). `fists: false` for a Stand that doesn't punch, which also takes its barrage away. Then `DuelLook[id]`: which way the picture faces, where the face is (`[x, y, size]` as parts of the visible cut picture), call-out names, fist colours, `hud` (220×56), `over`, `front`, `world`, `guard` (its guard shape, else plain slabs). A fist drawing goes in `FIST` in `draw.js`. Until a kit exists the Stand is sealed on the challenge screen.
 
-The bottom 30% of the visible picture is cut; a kit can set its own `cut`. Pictures are only ever mirrored, never turned.
+The bottom 38% of the visible picture is cut; a kit can set its own `cut`. Pictures are only ever mirrored, never turned.
 
 ## A new user
 

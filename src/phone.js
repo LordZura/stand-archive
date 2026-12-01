@@ -122,7 +122,7 @@ function scope(box,s){const im=$('.scf',box),l=$('.scl',box),g=$('i',l),Z=3.1;le
   for(const ev of['pointerup','pointercancel'])l.addEventListener(ev,()=>{hold=false;l.classList.remove('on');free=performance.now()+2600})}
 /* where you are in the file, along the top like a story */
 const CHN=e=>e.matches('.hero,.uh')?['Cover','表紙']:e.matches('.app')?['Appearance','外見']:e.matches('.main')?['Main Ability','能力']:e.matches('.sub')?[$('.sn',e)?.textContent||'Secondary Ability','副能力']:e.matches('.lim')?['Limitations','弱点']:e.matches('.prm,.usec')?['Parameters','測定']:e.matches('.ovr')?['Overall','総評']:e.matches('.utwo')?['The person','人物']:e.matches('.ext')?[$('.sk',e)?.textContent||'More','記録']:['More','記録'];
-function phHero(){const h=$('.hero .hid');if(h&&phone())$('.hero').style.setProperty('--hb',h.offsetHeight+'px')}
+function phHero(){const h=$('.hero .hid');if(h&&phone()){const H=$('.hero');H.style.setProperty('--hb',h.offsetHeight+'px');H.style.setProperty('--hk',H.getBoundingClientRect().bottom-h.getBoundingClientRect().top+'px')}}
 addEventListener('resize',()=>setTimeout(phHero,160));document.fonts?.addEventListener?.('loadingdone',phHero);
 let parts=[],partNow=-1;
 function phBar(){parts=$$('.hero,.uh,.sec',app);partNow=-1;let b=$('#pbar');if(!b){b=document.createElement('div');b.id='pbar';b.setAttribute('aria-hidden','true');document.body.append(b)}b.innerHTML=parts.map(()=>'<i><b></b></i>').join('');const x=who();b.style.cssText=x.kind==='user'?uvars(x):vars(x);phScroll()}

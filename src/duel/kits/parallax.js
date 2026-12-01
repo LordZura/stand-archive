@@ -72,7 +72,7 @@ D.kit('parallax',{id:'parallax',temper:.05,
     const e=norm(ex,ey);ring(S,f,x,y,n[0],n[1],e[0],e[1],'divert')}}]});
 })(DuelSim);
 /*SHOW*/
-(globalThis.DuelLook=globalThis.DuelLook||{}).parallax={text:'1wtlqu1',faces:1,face:[.557,0.0841,0.1683],calls:['Refraction','Afterline'],kj:['屈折','残線'],frames:['lens','split','strip'],fist:['#fbf1d8','#e9d9ad'],hint:{x:0,y:0,w:311,h:596},
+(globalThis.DuelLook=globalThis.DuelLook||{}).parallax={text:'1wtlqu1',faces:1,face:[.557,.095,.19],calls:['Refraction','Afterline'],kj:['屈折','残線'],frames:['lens','split','strip'],fist:['#fbf1d8','#e9d9ad'],hint:{x:0,y:0,w:311,h:596},
  hud(x,f,w,h,t){const A=DuelArt,Y=21;for(let i=0;i<2;i++){const r=f.k.rings[i],X=26+i*48;x.save();x.translate(X,Y);x.rotate(i?.4:-.4);for(const[c,lw]of[[A.K,11],[r?(i?'#2aa97c':'#e6b422'):'#6b5a7c',5]]){x.strokeStyle=c;x.lineWidth=lw;x.beginPath();x.ellipse(0,0,17,11,0,0,A.TAU);x.stroke()}if(r){x.fillStyle='rgba(127,255,190,'+(.25+.2*Math.sin(t*8))+')';x.beginPath();x.ellipse(0,0,14,8,0,0,A.TAU);x.fill();x.rotate(i?-.4:.4);x.strokeStyle='#fdf4e1';x.lineWidth=3;x.beginPath();x.arc(0,0,19,-Math.PI/2,-Math.PI/2+A.TAU*r.t/300);x.stroke()}x.restore()}
   DuelCap(x,'RINGS',20,48);
   /* Afterline: an eye, and what it is watching */

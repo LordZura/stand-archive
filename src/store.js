@@ -58,7 +58,7 @@ const dropItem=(kind,id,name)=>commit('Remove '+name,(d,f)=>{const l=d[KIND[kind
 /* give someone a picture (or take it away) straight from their page */
 async function setImage(kind,id,file){if(!store.owner)return;const s=(kind==='user'?findUser:find)(id);if(!s)return;
   let im=null;if(file){toast('Reading the image…');im=await readImage(file);if(!im)return}
-  const look={...s.look};delete look.cut;delete look.fy;if(im?.cut)look.cut='yes';toast('Saving to GitHub…');
+  const look={...s.look};delete look.cut;delete look.fy;delete look.crop;if(im?.cut)look.cut='yes';toast('Saving to GitHub…');
   try{await putItem(kind,id,{...s,look},{art:im?im.src:'',from:id});route(true);toast(im?'Image saved':'Image removed');
     if(im){Snd.voice('dojyan');Snd.play('aura');if(/^(stand|user)$/.test(view.name)){FX.burst(centre(),40,900);FX.lines(centre(),600,pal[2]);shake(10,320,$('.hero,.uh'))}}else Snd.play('hand')}
   catch(e){toast('The image could not be saved: '+e.message)}}

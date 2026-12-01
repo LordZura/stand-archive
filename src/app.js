@@ -59,7 +59,7 @@ function card(s,o={}){
   <span class="cin"><span class="cg"></span><span class="ch"></span>
    <span class="cgo" aria-hidden="true"><i>ゴ</i><i>ゴ</i><i>ゴ</i></span>
    <span class="cno" aria-hidden="true">${pad(s.no)}</span>
-   <span class="cart ${isCut(s)?'':'photo'}"><img src="${artSrc(s)}" alt="" decoding="async"></span>
+   <span class="cart ${isCut(s)?'':'photo'}${kcls(s)}">${cutImg(s)}</span>
    <span class="cdeco" aria-hidden="true"></span>
    <span class="cem" aria-hidden="true">${em(s,'var(--ink)','var(--gl)',52)}</span>
    ${s.jp?`<span class="cjp" style="--jl:${[...s.jp].length}" aria-hidden="true">${esc(s.jp)}</span>`:''}
@@ -100,7 +100,7 @@ const arrowHead=()=>{const half=f=>`<g${f?' transform="matrix(1 0 0 -1 0 190)"':
 const fletch=()=>{const v=f=>`<g${f?' transform="matrix(1 0 0 -1 0 150)"':''}><path d="M52 64L8 8H66L84 26L90 12H140L196 64Z" fill="${f?'#8d93a6':'#c9cede'}"/><path d="M52 64L8 8H30L84 64Z" fill="${f?'#737a90':'#eef1f8'}"/><path d="M70 64L34 14M92 64L62 20M114 64L92 28M136 64L112 24M158 64L134 28" fill="none" stroke="var(--ink)" stroke-width="3.5"/><path d="M52 64L8 8H66L84 26L90 12H140L196 64Z" fill="none" stroke="var(--ink)" stroke-width="7" stroke-linejoin="round"/></g>`;return v(0)+v(1)};
 function parade(list){const r=rng(hash(new Date().toISOString().slice(0,10))),l=[...list].sort((a,b)=>!!b.art-!!a.art||a.no-b.no);if(l.length<=3)return l;const pool=l.filter(x=>!!x.art).length>=3?l.filter(x=>x.art):l,c=[];while(c.length<3&&pool.length)c.push(pool.splice(Math.floor(r()*pool.length),1)[0]);return c}
 /* the cover is cut into panels, one for each, and every one of them is alive */
-const coverPanel=(x,i,f)=>{const u=x.kind==='user';return`<a class="mp ${cutOf(x)?'':'photo'} ${x.art?'own':''} ${u&&!x.art?'shade':''}" href="#${u?'user':'stand'}-${esc(x.id)}" data-id="${esc(x.id)}" data-kind="${u?'user':'stand'}" style="${u?uvars(x):vars(x)};--fd:${f};--i:${i}" aria-label="${esc(x.name)}"><span class="mpi"><span class="mpg"></span><span class="mpf"></span><span class="mpr"></span><span class="mpd"></span><span class="mpa"><img src="${figOf(x)}" alt="" onload="this.parentNode.classList.toggle('long',this.naturalHeight>this.naturalWidth*1.5)"></span><span class="mpk">ゴゴゴ</span></span><span class="mpn"><b class="face-${x.look.face}">${esc(showName(x))}</b></span></a>`};
+const coverPanel=(x,i,f)=>{const u=x.kind==='user';return`<a class="mp ${cutOf(x)?'':'photo'} ${x.art?'own':''} ${u&&!x.art?'shade':''}" href="#${u?'user':'stand'}-${esc(x.id)}" data-id="${esc(x.id)}" data-kind="${u?'user':'stand'}" style="${u?uvars(x):vars(x)};--fd:${f};--i:${i}" aria-label="${esc(x.name)}"><span class="mpi"><span class="mpg"></span><span class="mpf"></span><span class="mpr"></span><span class="mpd"></span><span class="mpa${kcls(x)}">${cutImg(x,'',isOwn(x)?'':`onload="this.parentNode.classList.toggle('long',this.naturalHeight>this.naturalWidth*1.5)"`)}</span><span class="mpk">ゴゴゴ</span></span><span class="mpn"><b class="face-${x.look.face}">${esc(showName(x))}</b></span></a>`};
 function renderArchive(){
   phPre();
   const isU=ui.tab==='users',list=isU?users():all(),ks={};if(isU)for(const u of list){const k=find(u.stand)?'With a Stand on file':'Stand unknown';ks[k]=(ks[k]||0)+1}else for(const s of list)for(const k of kinds(s))ks[k]=(ks[k]||0)+1;
@@ -140,7 +140,10 @@ function paintGrid(first){const l=matches(),g=$('#grid'),ids=l.map(s=>s.id).join
   if(!g.dataset.fit||first||g.dataset.fit!==ids){g.dataset.fit=ids;fitAll(g);tilt(g);phLit()}}
 function tilt(g){if(!matchMedia('(hover:hover)').matches||calm.matches)return;$$('.card',g).forEach(c=>{let f=0;c.onpointermove=e=>{if(f)return;f=requestAnimationFrame(()=>{f=0;const b=c.getBoundingClientRect();c.style.setProperty('--mx',((e.clientX-b.left)/b.width-.5).toFixed(3));c.style.setProperty('--my',((e.clientY-b.top)/b.height-.5).toFixed(3))})};c.onpointerleave=()=>{c.style.setProperty('--mx',0);c.style.setProperty('--my',0)}})}
 /* set each line of a name as large as its box allows */
-function fitAll(root=document){const els=$$('[data-fit]',root);const jobs=els.map(el=>{const w=el.clientWidth,cs=getComputedStyle(el),max=parseFloat(cs.getPropertyValue('--max'))||400,hmax=parseFloat(cs.getPropertyValue('--hmax'))||9999;const ls=$$('.ln',el).map(l=>{l.style.fontSize='100px';return l});return{el,w,max,hmax,ls}});
+const CROPFLD=`<div class="fld cropf" id="cropl"><label for="crop"><span>Hide from the bottom <b id="cropv"></b></span></label><input type="range" id="crop" min="0" max="75" step="1"><button class="slab plain" type="button" id="crop0">Back to 30%</button></div>`;
+function cropForm(L){const on=L.cut==='yes',v=L.crop??CROP;$('#cropl').hidden=!on;$('#crop').value=v;$('#cropv').textContent=v+'%';$('#crop0').hidden=L.crop===undefined||L.crop===CROP}
+function fitAll(root=document){fitText(root);seat(root)}
+function fitText(root){const els=$$('[data-fit]',root);const jobs=els.map(el=>{const w=el.clientWidth,cs=getComputedStyle(el),max=parseFloat(cs.getPropertyValue('--max'))||400,hmax=parseFloat(cs.getPropertyValue('--hmax'))||9999;const ls=$$('.ln',el).map(l=>{l.style.fontSize='100px';return l});return{el,w,max,hmax,ls}});
   for(const j of jobs)j.ws=j.ls.map(l=>l.getBoundingClientRect().width/(l.closest('.tw')?1:1));
   for(const j of jobs){let sz=j.ws.map(w=>Math.min(j.max,100*j.w/Math.max(w,1)*.985));if(sz.length>1){const mn=Math.min(...sz);sz=sz.map(x=>Math.min(x,mn*1.9))}const tot=sz.reduce((a,b)=>a+b*.86,0);const k=tot>j.hmax?j.hmax/tot:1;j.ls.forEach((l,i)=>l.style.fontSize=(sz[i]*k).toFixed(1)+'px')}}
 
@@ -181,7 +184,7 @@ function renderStand(id){
   <header class="hero"><div class="hg"></div><canvas class="hp" aria-hidden="true"></canvas><div class="hh"></div><div class="hsl" aria-hidden="true"></div>
    <span class="hno" aria-hidden="true">${pad(s.no)}</span>
    ${nameHtml('ghost')}
-   <div class="hart ${isCut(s)?'':'photo'} ${s.art?'own':''}"><img src="${artSrc(s)}" alt="Artwork of ${esc(s.name)}"></div>
+   <div class="hart ${isCut(s)?'':'photo'} ${s.art?'own':''}${kcls(s)}">${cutImg(s,'Artwork of '+esc(s.name))}</div>
    <h1 aria-label="${esc(s.name)}">${nameHtml('front').replace('<span ','<span aria-hidden="true" ')}</h1>
    <span class="hjp" aria-hidden="true">${esc(s.jp||'幽波紋')}</span>
    <span class="hgo" aria-hidden="true"><i>ゴ</i><i>ゴ</i><i>ゴ</i><i>ゴ</i></span>
@@ -196,9 +199,9 @@ function renderStand(id){
   ${s.main?.body||s.main?.title?`<section class="sec main"><div class="mgd" aria-hidden="true"></div><span class="mclip" aria-hidden="true"><svg class="mbu" viewBox="-500 -500 1000 1000" aria-hidden="true">${Array.from({length:44},(_,k)=>`<path d="${wedge(0,0,250+(k*37%90),500,k*Math.PI/22,.004,.02+(k%3)*.014)}" fill="var(--${k%2?'ac':'g2'})"/>`).join('')}</svg></span><div class="wrap">${secTitle('Main Ability',s.main.title,L.face)}<div class="mtx">${bodyHtml(s.main.body)}</div><div class="mring">${ring(s,s.main.title||s.name)}</div><span class="vj" aria-hidden="true">${kanji(JPW.main)}</span></div></section>`:''}
   ${(s.secondary||[]).map((x,k)=>`<section class="sec sub ${k%2?'alt':''}"><div class="sgd" aria-hidden="true"></div><div class="sem" aria-hidden="true">${em(s,'var(--pale)','var(--g1)',600)}</div><div class="wrap">${secTitle('Secondary Ability',x.title,L.face)}<div class="stx">${bodyHtml(x.body)}</div><span class="vj" aria-hidden="true">${kanji(JPW.secondary)}</span></div></section>`).join('')}
   ${(s.extra||[]).map(x=>`<section class="sec ext"><div class="wrap">${secTitle(x.title,'',L.face)}<div class="etx">${bodyHtml(x.body)}</div><span class="vj" aria-hidden="true">${kanji(JPW.extra)}</span></div></section>`).join('')}
-  ${s.limitations?`<section class="sec lim"><div class="limart ${isCut(s)?'':'photo'}" aria-hidden="true"><img src="${artSrc(s)}" alt=""></div><div class="limtone" aria-hidden="true"></div><div class="wrap"><h2 class="lh"><span>Limitations</span></h2><div class="lbody">${limText.map(b=>`<p class="lp">${inl(b.p)}</p>`).join('')}<ul class="ll">${limItems.map((t,j)=>`<li style="--j:${j}"><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M8 2L30 22L54 4L40 30L58 54L30 40L6 58L20 30Z" fill="var(--lx)"/></svg><span>${inl(t)}</span></li>`).join('')}</ul></div><span class="vj" aria-hidden="true">${kanji(JPW.limits)}</span></div></section>`:''}
+  ${s.limitations?`<section class="sec lim"><div class="limart ${isCut(s)?'':'photo'}${kcls(s)}" aria-hidden="true">${cutImg(s)}</div><div class="limtone" aria-hidden="true"></div><div class="wrap"><h2 class="lh"><span>Limitations</span></h2><div class="lbody">${limText.map(b=>`<p class="lp">${inl(b.p)}</p>`).join('')}<ul class="ll">${limItems.map((t,j)=>`<li style="--j:${j}"><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M8 2L30 22L54 4L40 30L58 54L30 40L6 58L20 30Z" fill="var(--lx)"/></svg><span>${inl(t)}</span></li>`).join('')}</ul></div><span class="vj" aria-hidden="true">${kanji(JPW.limits)}</span></div></section>`:''}
   <section class="sec prm"><div class="pgd" aria-hidden="true"></div><div class="wrap">${secTitle('Stand Parameters','',L.face)}<div class="pdial">${dial(s)}<p class="phint">Press a grade to see it proven</p></div><div class="plist" role="group" aria-label="Parameters">${PARAMS.map((p,j)=>{const g=gradeOf(s,p[0]),v=GRADE_VAL[g];return`<div class="pi" data-p="${p[0]}" tabindex="0" role="button" style="--j:${j}"><span class="pg">${g}</span><span class="pn">${p[1]}<i aria-hidden="true">${p[2]}</i></span><span class="pb" aria-hidden="true">${[1,2,3,4,5].map(n=>`<i class="${v>=n?'on':''}"></i>`).join('')}${v>5?'<i class="on inf"></i>':''}</span><span class="pw">${GRADE_WORD[g]||''}</span></div>`}).join('')}</div><span class="vj" aria-hidden="true">${kanji(JPW.params)}</span></div></section>
-  ${s.overall?`<section class="sec ovr"><div class="ogd" aria-hidden="true"></div><div class="wrap"><h2 class="ok">Overall Characteristics</h2><blockquote>${blocks(s.overall).map(b=>b.p?`<p>${/[<*_`]/.test(b.p)?inl(b.p):words(b.p)}</p>`:`<ul>${b.list.map(x=>`<li>${inl(x)}</li>`).join('')}</ul>`).join('')}</blockquote><div class="oart ${isCut(s)?'':'photo'}" aria-hidden="true"><img src="${artSrc(s)}" alt=""></div></div></section>`:''}
+  ${s.overall?`<section class="sec ovr"><div class="ogd" aria-hidden="true"></div><div class="wrap"><h2 class="ok">Overall Characteristics</h2><blockquote>${blocks(s.overall).map(b=>b.p?`<p>${/[<*_`]/.test(b.p)?inl(b.p):words(b.p)}</p>`:`<ul>${b.list.map(x=>`<li>${inl(x)}</li>`).join('')}</ul>`).join('')}</blockquote><div class="oart ${isCut(s)?'':'photo'}${kcls(s)}" aria-hidden="true">${cutImg(s)}</div></div></section>`:''}
   ${list.length>1?`<nav class="nextn two" aria-label="More Stands"><a class="tprev" href="#stand-${esc(prev.id)}" style="${vars(prev)}"><span>Previous</span><b class="face-${prev.look.face}">${esc(showName(prev))}</b></a><a class="tnext" href="#stand-${esc(next.id)}" style="${vars(next)}"><img class="${isCut(next)?'':'photo'}" src="${artSrc(next)}" alt=""><span>Next Stand</span><b class="face-${next.look.face}">${esc(showName(next))}</b></a></nav>`:''}
   </article>`;
   fitAll();heroInk(s);moods();
@@ -232,7 +235,7 @@ function renderForm(id){
   <div class="fgrid"><div class="fcol">
    <section class="fs paste"><label class="fl" for="paste">${editing?'Paste a new version':'Paste the profile'}</label><textarea id="paste" rows="${editing?4:6}" spellcheck="false" placeholder="# CLAYMORE&#10;*Stand Profile*&#10;&#10;**Stand Type:** Humanoid / Close-Range&#10;&#10;## Appearance …"></textarea><div class="prow"><output id="pmsg" aria-live="polite">Markdown or plain text both work.</output><button class="slab plain" type="button" id="tpl">Start from a blank template</button></div></section>
    <section class="fs img"><h2>Image</h2><div class="dzr"><label class="dz" id="dz"><input id="artf" type="file" accept="image/*"><span class="dzp" id="dzp"></span><span class="dzt"><b id="dzb">Upload an image</b><span>Click to choose one, drop it here, or paste it. PNG, JPG, WebP, GIF and SVG work. A transparent PNG stands free of its panel.</span></span></label>
-    <div class="dzo" id="dzo" hidden><label class="fld" id="fyl"><span>Move the picture up or down</span><input type="range" id="fy" min="0" max="100" step="1"></label><button class="slab plain" type="button" id="noart">Remove image</button></div></div></section>
+    <div class="dzo" id="dzo" hidden><label class="fld" id="fyl"><span>Move the picture up or down</span><input type="range" id="fy" min="0" max="100" step="1"></label>${CROPFLD}<button class="slab plain" type="button" id="noart">Remove image</button></div></div></section>
    <section class="fs"><h2>Identity</h2><div class="f2">${F2('name','Name',draft.name)}${F2('type','Stand type',draft.type)}${F2('jp','Name in Japanese (optional)',draft.jp)}</div></section>
    <section class="fs"><h2>Appearance</h2>${T2('appearance','Description',draft.appearance,7)}</section>
    <section class="fs"><h2>Abilities</h2><div class="abil">${F2('main.title','Main ability',draft.main.title)}${T2('main.body','What it does',draft.main.body,6)}</div><div id="subs"></div><button class="slab plain" type="button" id="addsub">Add a secondary ability</button></section>
@@ -256,13 +259,13 @@ function renderForm(id){
   let pt=0;const prev=()=>{clearTimeout(pt);pt=setTimeout(()=>{if(!$('#prev'))return;const s={...draft,id:'preview',no:editing?editing.no:Math.max(0,...all().map(x=>x.no))+1,look:withLook({...draft}),name:draft.name||'Unnamed'};s.look.cut=draft.look.cut;s.look.fy=draft.look.fy;
      $('#prev').innerHTML=card(s,{cls:'tall',dead:true});for(const[k,u]of[...urls]){if(k[0]==='a'&&urls.size>90){URL.revokeObjectURL(u);urls.delete(k)}}fitAll($('#prev'));
      for(const e of $$('[data-c]'))e.value=s.look[e.dataset.c];for(const e of $$('[data-l]'))e.value=s.look[e.dataset.l];for(const e of $$('[data-e]'))e.classList.toggle('on',e.dataset.e===s.look.emblem);
-     const own=!!draft.art;$('#dzo').hidden=!own;$('#fyl').hidden=draft.look.cut==='yes';$('#fy').value=draft.look.fy??20;$('#dzb').textContent=own?'Change the image':'Upload an image';$('#dzp').style.backgroundImage=own?`url("${draft.art}")`:'';$('#dzp').style.backgroundPosition=`50% ${draft.look.fy??20}%`;saveDraft()},60)};
+     const own=!!draft.art;$('#dzo').hidden=!own;$('#fyl').hidden=draft.look.cut==='yes';$('#fy').value=draft.look.fy??20;cropForm(draft.look);$('#dzb').textContent=own?'Change the image':'Upload an image';$('#dzp').style.backgroundImage=own?`url("${draft.art}")`:'';$('#dzp').style.backgroundPosition=`50% ${draft.look.fy??20}%`;saveDraft()},60)};
   app.oninput=e=>{const t=e.target;if(view.name!=='form')return;
     if(t.dataset.f){const k=t.dataset.f.split('.');if(k[1])draft[k[0]][k[1]]=t.value;else draft[k[0]]=t.value}
     else if(t.dataset.si!==undefined)draft.secondary[t.dataset.si][t.dataset.sk]=t.value;
     else if(t.dataset.xi!==undefined)draft.extra[t.dataset.xi][t.dataset.sk]=t.value;
     else if(t.name?.startsWith('g-'))draft.params[t.name.slice(2)]=t.value;
-    else if(t.id==='fy')draft.look.fy=+t.value;
+    else if(t.id==='fy')draft.look.fy=+t.value;else if(t.id==='crop')draft.look.crop=+t.value;
     else if(t.dataset.c)draft.look[t.dataset.c]=t.value;
     else if(t.dataset.l)draft.look[t.dataset.l]=t.value;
     else if(t.id==='paste'){if(t.value.trim().length<8)return;const p=parseProfile(t.value);if(p.found.length&&p.found.length!==+t.dataset.n){t.dataset.n=p.found.length;readBeats(p.found.length)}const keep={id0:draft.id0,art:draft.art,no:draft.no};
@@ -276,11 +279,11 @@ function renderForm(id){
     else if(d.st){const ks=Object.keys(LABEL[d.st]),c=withLook(draft)[d.st];draft.look[d.st]=ks[(ks.indexOf(c)+ +d.d+ks.length)%ks.length];prev()}};
   $('#addsub').onclick=()=>{draft.secondary.push({title:'',body:''});subs();$('#s-t'+(draft.secondary.length-1)).focus();prev()};
   $('#tpl').onclick=()=>{const p=$('#paste');p.value=TEMPLATE;p.focus();p.setSelectionRange(2,12);p.dispatchEvent(new Event('input',{bubbles:true}))};
-  const keepImg=()=>Object.fromEntries(['cut','fy'].filter(k=>draft.look[k]!==undefined).map(k=>[k,draft.look[k]]));
+  const keepImg=()=>Object.fromEntries(['cut','fy','crop'].filter(k=>draft.look[k]!==undefined).map(k=>[k,draft.look[k]]));
   $('#shuf').onclick=()=>{draft.look={salt:1+Math.floor(Math.random()*1e6),...keepImg()};prev()};
   $('#auto').onclick=()=>{draft.look=keepImg();prev()};
   $('#artf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)await useImage(f,prev)};
-  $('#noart').onclick=()=>{draft.art='';delete draft.look.cut;delete draft.look.fy;prev()};
+  $('#noart').onclick=()=>{draft.art='';delete draft.look.cut;delete draft.look.fy;delete draft.look.crop;prev()};$('#crop0').onclick=()=>{delete draft.look.crop;prev()};
   $('#save').onclick=async()=>{const m=$('#smsg');draft.name=draft.name.trim();if(!draft.name){m.textContent='Give it a name first.';Snd.voice('muda');shake(6,260,$('.fside'));FX.kana(mid(m),'無駄',5,150);$('#f-name').focus();return}
     if(!store.owner){m.textContent='Sign in as the owner first.';keyPanel();return}
     const id0=draft.id0;let id=slug(draft.name);if(id!==id0){let b=id,n=2;while(find(id))id=b+'-'+n++}
@@ -308,7 +311,7 @@ async function readImage(file){
     let q=.9,src=enc(q),g=0;while(src.length>760000&&g++<12){if(q>.62)q-=.14;else{const t=document.createElement('canvas');t.width=Math.round(c.width*.8);t.height=Math.round(c.height*.8);t.getContext('2d').drawImage(c,0,0,t.width,t.height);c=t}src=enc(q)}
     return{src,cut:isC}}
   catch{toast('That file could not be read as an image. Try PNG, JPG or WebP');return null}}
-async function useImage(file,done){const im=await readImage(file);if(!im)return;draft.art=im.src;delete draft.look.fy;if(im.cut)draft.look.cut='yes';else delete draft.look.cut;done();Snd.voice('dojyan');Snd.play('aura',{g:.7});setTimeout(()=>{const p=$('#prev');p&&FX.burst(mid(p),30,760)},120)}
+async function useImage(file,done){const im=await readImage(file);if(!im)return;draft.art=im.src;delete draft.look.fy;delete draft.look.crop;if(im.cut)draft.look.cut='yes';else delete draft.look.cut;done();Snd.voice('dojyan');Snd.play('aura',{g:.7});setTimeout(()=>{const p=$('#prev');p&&FX.burst(mid(p),30,760)},120)}
 
 /* ---------- small helpers ---------- */
 let tt=0;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');if(/not|blocked|can look/.test(m))Snd.voice('omg');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}

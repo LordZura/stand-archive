@@ -22,7 +22,7 @@ async function pieces(key,src,o){const k='P'+key+'|'+src+'|'+(o.ppm||PPM)+o.glow
  /* the soft edge goes to whichever piece is nearest */
  return Promise.all(big.map(id=>{const m=cv(w,h),y=m.getContext('2d'),d=y.createImageData(w,h);for(let i=0;i<w*h;i++){let on=lab[i]===id;if(!on&&!lab[i])for(const q of[i-1,i+1,i-w,i+w,i-w-1,i-w+1,i+w-1,i+w+1])if(lab[q]===id){on=true;break}if(on)d.data[i*4+3]=255}y.putImageData(d,0,0);return cut(m)}))})().catch(()=>{figs.delete(k);return null}));return figs.get(k)}
 async function make(src,o){
- const im=o.im||await loadImg(src),b=bounds(im,o.hint),cut=b.solid?.12:o.cut??.3,sh=b.h*(1-cut),ppm=o.ppm||PPM;
+ const im=o.im||await loadImg(src),b=bounds(im,o.hint),cut=b.solid?.12:o.cut??.38,sh=b.h*(1-cut),ppm=o.ppm||PPM;
  /* equal presence: same visible area, but nobody wider than the cap */
  let h=o.h,w=h*b.w/sh;if(o.area){const s=Math.sqrt(o.area/(w*h));h*=s;w*=s}if(o.maxw&&w>o.maxw){h*=o.maxw/w;w=o.maxw}if(o.maxh&&h>o.maxh){w*=o.maxh/h;h=o.maxh}
  const pad=Math.ceil(ppm*.12),pw=Math.round(w*ppm),ph=Math.round(h*ppm),c=cv(pw+pad*2,ph+pad*2),x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(im,b.x,b.y,b.w,sh,pad,pad,pw,ph);

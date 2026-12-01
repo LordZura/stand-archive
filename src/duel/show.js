@@ -30,10 +30,10 @@ const spec=p=>({stand:{id:p.s.id,...p.s.params},user:{id:p.u.id,...p.u.params}})
 const stamp=(a,b)=>D.RULES+(hash(JSON.stringify([spec(a),spec(b)]))%46656).toString(36).padStart(3,'0');
 const link=(a,b,pl,seed)=>`duel/${a.s.id}~${a.u.id}/${b.s.id}~${b.u.id}/${pl}/${(seed>>>0).toString(36)}.${stamp(a,b)}`;
 const tone2=(p,alt)=>{const L=p.s.look;return{g:alt?mix(L.g1,'#ff2e88',.35):L.g1,f:fieldOf(L),gl:alt?'#ff5aa6':L.glow,ba:L.base,ac:L.accent,pl:L.plate}};
-const sfig=(p,ppm,alt)=>{const k=LOOK(p.s.id);return A.figure('s'+p.s.id,ssrc(p.s),{cut:k.cut??.3,faces:k.faces,glow:alt?'#ff5aa6':p.s.look.glow,rim:alt?'#ff5aa6':p.s.look.glow,h:3.4,area:7,maxw:4,maxh:3.9,ppm,hint:k.hint,alt})};
+const sfig=(p,ppm,alt)=>{const k=LOOK(p.s.id);return A.figure('s'+p.s.id,ssrc(p.s),{cut:k.cut??.38,faces:k.faces,glow:alt?'#ff5aa6':p.s.look.glow,rim:alt?'#ff5aa6':p.s.look.glow,h:3.2,area:6.5,maxw:3.95,maxh:3.65,ppm,hint:k.hint,alt})};
 const spieces=(p,ppm,alt)=>LOOK(p.s.id).parts?A.pieces('s'+p.s.id,ssrc(p.s),{faces:1,glow:alt?'#ff5aa6':p.s.look.glow,rim:alt?'#ff5aa6':p.s.look.glow,h:1.34,ppm,boxes:[[0,.28,.52,.72],[.49,0,.51,.72]]}):Promise.resolve(null);
-const ufig=(p,ppm,alt)=>{const k=USERFACE[p.u.id]||{faces:1};return A.figure('u'+p.u.id,usrc(p.u),{cut:p.u.dummy?.02:bare(p.u)?.04:k.cut??.3,faces:k.faces,glow:alt?'#ff5aa6':p.s.look.glow,rim:PAP,h:bare(p.u)?2:2.45,maxw:2.4,ppm,alt})};
-const uface=p=>p.u.dummy?{faces:1,face:[.5,.2,.28]}:bare(p.u)?{faces:1,face:[.5,.3,.3]}:USERFACE[p.u.id]||{faces:1,face:[.5,.089,.15]};
+const ufig=(p,ppm,alt)=>{const k=USERFACE[p.u.id]||{faces:1};return A.figure('u'+p.u.id,usrc(p.u),{cut:p.u.dummy?.02:bare(p.u)?.04:k.cut??.38,faces:k.faces,glow:alt?'#ff5aa6':p.s.look.glow,rim:PAP,h:bare(p.u)?2:2.3,maxw:2.4,ppm,alt})};
+const uface=p=>p.u.dummy?{faces:1,face:[.5,.2,.28]}:bare(p.u)?{faces:1,face:[.5,.3,.3]}:USERFACE[p.u.id]||{faces:1,face:[.5,.1,.17]};
 
 /* ---------- build the screen ---------- */
 const barPts=s=>{const R=rng(s),p=['0% 0%'];p.push('100% 0%');for(let i=0;i<=6;i++)p.push(`calc(100% - ${i%2?2+R()*4|0:8+R()*9|0}px) ${i/6*100}%`);p.push('0% 100%');return p.join(',')};

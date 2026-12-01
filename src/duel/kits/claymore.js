@@ -67,7 +67,7 @@ D.kit('claymore',{id:'claymore',temper:.35,ownCover:true,ownGuard:true,
  train:[['Give it a blow (30)',(S,f)=>{f.k.took+=30;store(S,f,30,f.sx,f.sy)}],['Give it a heavy blow (60)',(S,f)=>{f.k.took+=60;store(S,f,60,f.sx,f.sy)}]]});
 })(DuelSim);
 /*SHOW*/
-(globalThis.DuelLook=globalThis.DuelLook||{}).claymore={text:'1lggb9m',faces:1,face:[.45,0.0753,0.1151],calls:['Pressure Storage','Molding'],kj:['蓄圧','成形'],frames:['slab','split','strip'],fist:['#c8623a','#e07d4e'],
+(globalThis.DuelLook=globalThis.DuelLook||{}).claymore={text:'1lggb9m',faces:1,face:[.45,.085,.13],calls:['Pressure Storage','Molding'],kj:['蓄圧','成形'],frames:['slab','split','strip'],fist:['#c8623a','#e07d4e'],
  hint:{x:0,y:0,w:508,h:1517},spots:[[.2,.16],[.5,.06],[.42,.52]],
  /* three spirals, one for each charge it holds, and how hard each will hit */
  hud(x,f,w,h,t){const A=DuelArt;for(let i=0;i<3;i++){const c=f.k.ch[i],X=24+i*54,Y=21;x.save();x.translate(X,Y);x.rotate(c?t*2.4:0);x.lineCap='round';for(const[col,lw]of[[A.K,10],[c?'#7ff0e0':'#6b5a7c',5]]){x.strokeStyle=col;x.lineWidth=lw;x.beginPath();for(let k=0;k<40;k++){const a=k*.36,r=1+k*.36;x.lineTo(Math.cos(a)*r,Math.sin(a)*r)}x.stroke()}x.restore();if(c){x.strokeStyle='#ffc21a';x.lineWidth=3;x.beginPath();x.arc(X,Y,18.5,-Math.PI/2,-Math.PI/2+A.TAU*c.t/600);x.stroke();x.textAlign='center';DuelCap(x,'+'+Math.round(c.e),X,Y+1,'#fff',19);x.textAlign='left'}}

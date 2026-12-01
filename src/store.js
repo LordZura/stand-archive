@@ -11,6 +11,7 @@ const good=d=>d&&Array.isArray(d.stands)&&Array.isArray(d.users)?d:null;
 const getJson=async u=>{const r=await fetch(u,{cache:'no-cache'});if(!r.ok)throw 0;return good(await r.json())};
 /* the copy shipped with the page and the newest one in the repository; whichever is newer wins */
 async function loadStore(){
+  if(FRAMING){const d=parent.STUDIO.data();store.data=d.data;store.near=d.near;store.fresh=d.fresh;store.ready=true;return opened()}
   if(location.protocol==='file:'&&window.SHIPPED)for(const x of[...SHIPPED.stands,...SHIPPED.users])if(x.art)store.near.add(x.art);
   const own=store.key?checkKey(store.key).catch(e=>{if(e.status===401)forget()}):null;
   const local=location.protocol==='file:'?Promise.resolve(null):getJson('data/archive.json').catch(()=>null);
@@ -59,14 +60,14 @@ const dropItem=(kind,id,name)=>commit('Remove '+name,(d,f)=>{const l=d[KIND[kind
 /* give someone a picture (or take it away) straight from their page */
 async function setImage(kind,id,file){if(!store.owner)return;const s=(kind==='user'?findUser:find)(id);if(!s)return;
   let im=null;if(file){toast('Reading the image…');im=await readImage(file);if(!im)return}
-  const look={...s.look};delete look.cut;delete look.fy;delete look.crop;if(im?.cut)look.cut='yes';toast('Saving to GitHub…');
+  const look={...s.look};delete look.cut;delete look.fy;delete look.crop;delete look.frames;if(im?.cut)look.cut='yes';toast('Saving to GitHub…');
   try{await putItem(kind,id,{...s,look},{art:im?im.src:'',from:id});route(true);toast(im?'Image saved':'Image removed');
     if(im){Snd.voice('dojyan');Snd.play('aura');if(/^(stand|user)$/.test(view.name)){FX.burst(centre(),40,900);FX.lines(centre(),600,pal[2]);shake(10,320,$('.hero,.uh'))}}else Snd.play('hand')}
   catch(e){toast('The image could not be saved: '+e.message)}}
 let cache=null;
 function build(){if(cache)return cache;const d=store.data;
-  const stands=d.stands.map(s=>{const x={...blankStand(),...s,artPath:s.art||''};x.art=artUrl(s.art);x.look=withLook(x);return x}).sort((a,b)=>a.no-b.no);
-  const users=d.users.map(u=>{const x={...blankUser(),...u,artPath:u.art||'',kind:'user'};x.art=artUrl(u.art);x.look=userLook(x,stands);return x}).sort((a,b)=>a.no-b.no);
+  const stands=d.stands.map(s=>{const x={...blankStand(),...s,artPath:s.art||''};x.art=artUrl(s.art);x.look=withLook(x);if(FRAMING&&parent.STUDIO.kind==='stand'&&parent.STUDIO.id===x.id)x.look.frames=parent.STUDIO.frames();return x}).sort((a,b)=>a.no-b.no);
+  const users=d.users.map(u=>{const x={...blankUser(),...u,artPath:u.art||'',kind:'user'};x.art=artUrl(u.art);x.look=userLook(x,stands);if(FRAMING&&parent.STUDIO.kind==='user'&&parent.STUDIO.id===x.id)x.look.frames=parent.STUDIO.frames();return x}).sort((a,b)=>a.no-b.no);
   return cache={stands,users}}
 const all=()=>build().stands,users=()=>build().users,find=id=>all().find(s=>s.id===id),findUser=id=>users().find(u=>u.id===id);
 const usersOf=id=>users().filter(u=>u.stand===id);

@@ -105,19 +105,19 @@ function phProfile(x){if(!phone())return;const u=x.kind==='user',list=u?users():
   if(navigator.share){const b=document.createElement('button');b.className='slab plain';b.type='button';b.textContent='Share';b.onclick=()=>navigator.share({title:x.name+' · Stand Archive',text:x.name,url:location.href}).catch(()=>{});phActs.prepend(b)}
   const hero=$('.hero,.uh');if(u){const t=$('.utx'),w=document.createElement('div');w.className='utp';w.append(...[...t.children].slice(1));t.append(w)}
   if(list.length>1){const nx=list[(i+1)%list.length],pv=list[(i-1+list.length)%list.length];hero.insertAdjacentHTML('beforeend',`<span class="edge l" style="${u?uvars(pv):vars(pv)}" aria-hidden="true"><b>${esc(showName(pv))}</b></span><span class="edge r" style="${u?uvars(nx):vars(nx)}" aria-hidden="true"><b>${esc(showName(nx))}</b></span>`);hero.dataset.next=nx.id;hero.dataset.prev=pv.id;phNudge(hero)}
-  const a=$('.aps');if(a){a.className='aps scope';a.innerHTML=`<span class="sck" aria-hidden="true">外見</span><span class="sct" aria-hidden="true"></span><img class="scf" src="${artSrc(x)}" alt=""><span class="scl"><i></i><em></em></span><span class="sch">Drag the glass</span>`;scope(a,x)}
+  const a=$('.aps');if(a){a.className='aps scope';a.innerHTML=`<span class="sck" aria-hidden="true">外見</span><span class="sct" aria-hidden="true"></span>${x.art?`<span class="scp frb">${pic(x,'scope').replace('class="fr"','class="fr scf2"')}</span>`:`<img class="scf" src="${artSrc(x)}" alt="">`}<span class="scl"><i></i><em></em></span><span class="sch">Drag the glass</span>`;scope(a,x)}
   /* ability names are set like posters: one or two words to a line, each as wide as the page */
   for(const n of $$('.main .sn,.sub .sn',app)){const f=[...n.classList].find(c=>c.startsWith('face-')),l=nameLines({name:n.textContent.trim(),look:{face:f.slice(5)}});let w=0;n.dataset.fit='';n.innerHTML=l.map(t=>`<span><span class="ln">${t.split(' ').map(y=>`<span class="wd" style="--w:${w++}">${esc(y)}</span>`).join(' ')}</span></span>`).join('')}
   fitAll();phHero();const ph=$('.phint');if(ph)ph.textContent='Tap a grade to see it proven';
   phBar()}
 /* the glass: drag it over the figure to look closer; left alone, it wanders */
-function scope(box,s){const im=$('.scf',box),l=$('.scl',box),g=$('i',l),Z=3.1;let x=.5,y=.12,tx=.5,ty=.12,hold=false,raf=0,seen=false,free=0,wp=0;const WP=[[.5,.1],[.36,.26],[.64,.34],[.5,.2],[.3,.48],[.56,.62],[.5,.09]];
-  const size=()=>{const b=box.getBoundingClientRect(),n=im.naturalWidth/im.naturalHeight||1,iw=im.clientWidth,ih=im.clientHeight,w=Math.min(iw,ih*n),h=w/n;return{w,h,ox:im.offsetLeft+(iw-w)/2,oy:im.offsetTop+(ih-h),R:l.offsetWidth/2}};let m=null;
+function scope(box,s){const im=$('.scf,.scf2',box),l=$('.scl',box),g=$('i',l),Z=3.1;let x=.5,y=.12,tx=.5,ty=.12,hold=false,raf=0,seen=false,free=0,wp=0;const WP=[[.5,.1],[.36,.26],[.64,.34],[.5,.2],[.3,.48],[.56,.62],[.5,.09]];
+  const size=()=>{const b=box.getBoundingClientRect(),n=im.naturalWidth/im.naturalHeight||1,iw=im.clientWidth,ih=im.clientHeight,w=Math.min(iw,ih*n),h=w/n;const px=im.parentNode===box?0:im.parentNode.offsetLeft,py=im.parentNode===box?0:im.parentNode.offsetTop;return{w,h,ox:px+im.offsetLeft+(iw-w)/2,oy:py+im.offsetTop+(ih-h),R:l.offsetWidth/2}};let m=null;
   const put=()=>{const cx=m.ox+x*m.w,cy=m.oy+y*m.h;l.style.transform=`translate(${(cx-m.R).toFixed(1)}px,${(cy-m.R).toFixed(1)}px)`;g.style.backgroundPosition=`${(m.R-x*m.w*Z).toFixed(1)}px ${(m.R-y*m.h*Z).toFixed(1)}px`};
   const frame=()=>{raf=0;if(!box.isConnected||!seen)return;if(!hold&&performance.now()>free){if(Math.abs(tx-x)+Math.abs(ty-y)<.012){free=performance.now()+700;[tx,ty]=WP[++wp%WP.length]}}
     const k=hold?.35:.035;x+=(tx-x)*k;y+=(ty-y)*k;put();raf=requestAnimationFrame(frame)};
   const go=()=>{m=size();g.style.backgroundImage=`url("${im.src}")`;g.style.backgroundSize=`${m.w*Z}px ${m.h*Z}px`;put();if(seen&&!raf&&!still())raf=requestAnimationFrame(frame)};
-  if(im.complete&&im.naturalWidth)go();else im.onload=go;
+  if(im.classList.contains('fr')){const f=anatomyNow(im.getAttribute('src'));if(f?.face){WP[0]=WP[6]=[f.face.x/f.W,f.face.y/f.H];WP[3]=[f.face.x/f.W,Math.min(.9,f.face.y/f.H+.1)];x=WP[0][0];y=WP[0][1]}im.addEventListener('seat',go);im.addEventListener('load',go)}if(im.complete&&im.naturalWidth)go();else im.onload=go;
   if('IntersectionObserver'in window)new IntersectionObserver(es=>{seen=es[0].isIntersecting;if(seen)go()}).observe(box);
   addEventListener('resize',function r(){if(!box.isConnected)return removeEventListener('resize',r);go()});
   const at=e=>{const b=box.getBoundingClientRect();tx=Math.max(0,Math.min(1,(e.clientX-b.left-m.ox)/m.w));ty=Math.max(0,Math.min(1,(e.clientY-b.top-m.oy-70)/m.h));if(still()){x=tx;y=ty;put()}};
@@ -125,7 +125,7 @@ function scope(box,s){const im=$('.scf',box),l=$('.scl',box),g=$('i',l),Z=3.1;le
   l.addEventListener('pointermove',e=>{if(!hold)return;const ox=tx,oy=ty;at(e);if((Math.floor(tx*9)!==Math.floor(ox*9)||Math.floor(ty*14)!==Math.floor(oy*14)))buzz(3)});
   for(const ev of['pointerup','pointercancel'])l.addEventListener(ev,()=>{hold=false;l.classList.remove('on');free=performance.now()+2600})}
 /* where you are in the file, along the top like a story */
-const CHN=e=>e.matches('.hero,.uh')?['Cover','表紙']:e.matches('.app')?['Appearance','外見']:e.matches('.main')?['Main Ability','能力']:e.matches('.sub')?[$('.sn',e)?.textContent||'Secondary Ability','副能力']:e.matches('.lim')?['Limitations','弱点']:e.matches('.prm,.usec')?['Parameters','測定']:e.matches('.ovr')?['Overall','総評']:e.matches('.utwo')?['The person','人物']:e.matches('.ext')?[$('.sk',e)?.textContent||'More','記録']:['More','記録'];
+const CHN=e=>e.matches('.hero,.uh')?['Cover','表紙']:e.matches('.app')?['Appearance','外見']:e.matches('.main')?['Main Ability','能力']:e.matches('.sub')?[$('.sn',e)?.textContent||'Secondary Ability','副能力']:e.matches('.lim')?['Limitations','弱点']:e.matches('.prm,.usec')?['Parameters','測定']:e.matches('.rqm')?['Requiem','鎮魂歌']:e.matches('.ovr')?['Overall','総評']:e.matches('.utwo')?['The person','人物']:e.matches('.ext')?[$('.sk',e)?.textContent||'More','記録']:['More','記録'];
 function phHero(){const h=$('.hero .hid');if(h&&phone()){const H=$('.hero');H.style.setProperty('--hb',h.offsetHeight+'px');H.style.setProperty('--hk',H.getBoundingClientRect().bottom-h.getBoundingClientRect().top+'px')}}
 addEventListener('resize',()=>setTimeout(phHero,160));document.fonts?.addEventListener?.('loadingdone',phHero);
 let parts=[],partNow=-1;
@@ -153,7 +153,7 @@ function phNudge(h){try{if(still()||localStorage.getItem('stand-turned'))return;
 
 /* ---- hold the dock's burst anywhere in the file: if the cover is out of sight the Stand comes to you ---- */
 function phRush(s){const h=$('.hero'),b=h?.getBoundingClientRect();if(b&&b.bottom>innerHeight*.62)return $('.hart');
-  $('.summon')?.remove();const o=document.createElement('div');o.className='summon';o.style.cssText=vars(s);o.innerHTML=`<span class="smg"></span><span class="smh"></span><div class="sma ${isCut(s)?'':'photo'}"><img src="${artSrc(s)}" alt=""></div>`;document.body.append(o);return $('.sma',o)}
+  $('.summon')?.remove();const o=document.createElement('div');o.className='summon';o.style.cssText=vars(s);o.innerHTML=`<span class="smg"></span><span class="smh"></span><div class="sma ${isCut(s)?'':'photo'}${kcls(s)}">${s.art?pic(s,'summon'):`<img src="${artSrc(s)}" alt="">`}</div>`;document.body.append(o);return $('.sma',o)}
 const phStage=()=>$('.summon')||$('.hero');
 function phRushEnd(){const o=$('.summon');if(!o)return;setTimeout(()=>{o.classList.add('out');setTimeout(()=>o.remove(),still()?0:420)},still()?500:1150)}
 

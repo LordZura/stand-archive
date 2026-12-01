@@ -1,7 +1,8 @@
 /* ===== MOTION: painted grounds, particles, set pieces ===== */
 /* phones get a layout of their own (src/phone.js, src/phone.css); wider screens never enter any branch that asks this */
 const PHQ=matchMedia('(max-width:700px)'),phone=()=>PHQ.matches,fine=()=>phone()?Math.min(2,devicePixelRatio||1):1;
-const still=()=>calmMQ.matches,calmMQ=matchMedia('(prefers-reduced-motion:reduce)');
+const FRAMING=(()=>{try{return parent!==window&&/[?&]frame=1/.test(location.search)&&!!parent.STUDIO}catch{return false}})();if(FRAMING)document.body.classList.add('framing');
+const still=()=>calmMQ.matches||FRAMING,calmMQ=matchMedia('(prefers-reduced-motion:reduce)');
 const rand=(a,b)=>a+Math.random()*(b-a);
 let ptr={x:innerWidth/2,y:innerHeight/2};
 const mid=e=>{const b=e.getBoundingClientRect();return{x:b.x+b.width/2,y:b.y+b.height/2}};

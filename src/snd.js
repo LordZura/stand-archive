@@ -24,7 +24,7 @@ const Snd=(()=>{
     levels(true);mood(moodNow);
     const q=[...ALL];for(let k=0;k<3;k++)(async()=>{while(q.length)await get(q.shift())})()}
   let begun=false;
-  function unlock(){init();if(!ac)return;if(ac.state!=='running'&&!document.hidden)ac.resume();if(!begun){begun=true;music()}else if(cur&&cur.el.paused)roll()}
+  function unlock(){if(FRAMING)return;init();if(!ac)return;if(ac.state!=='running'&&!document.hidden)ac.resume();if(!begun){begun=true;music()}else if(cur&&cur.el.paused)roll()}
   /* seven record players, so one piece can come in while another goes out. `tail`: how long before its end a piece starts over, under itself */
   const TR={site:['soundtrack',4.5],menu:['duelmenu',3.4],fight:['duelfight',2.6],end:['duelend',5],kira:['duelkira',1.2],kirakill:['duelkirakill',3]},deck=[];
   /* whole pieces, kept, so nothing has to arrive while it plays */

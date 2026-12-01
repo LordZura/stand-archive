@@ -12,7 +12,7 @@ function bounds(im,hint){const W=im.naturalWidth||im.width||400,H=im.naturalHeig
  try{const d=x.getImageData(0,0,c.width,c.height).data;let a=c.width,b=c.height,e=-1,f=-1,n=0;for(let j=0;j<c.height;j++)for(let i=0;i<c.width;i++)if(d[(j*c.width+i)*4+3]>18){n++;if(i<a)a=i;if(i>e)e=i;if(j<b)b=j;if(j>f)f=j}
   if(f<0)throw 0;return{x:a/k,y:b/k,w:(e-a+1)/k,h:(f-b+1)/k,solid:n>c.width*c.height*.985}}catch(_){return hint||{x:0,y:0,w:W,h:H,solid:false}}}
 /* opt: cut, faces (1 right, -1 left), glow, rim, size in metres (height target), area, maxw, ppm */
-async function figure(key,src,opt){const k=key+'|'+src+'|'+(opt.ppm||PPM)+opt.glow+(opt.alt||'');if(!figs.has(k))figs.set(k,make(src,opt).catch(()=>{figs.delete(k);return null}));
+async function figure(key,src,opt){const k=key+'|'+src+'|'+(opt.ppm||PPM)+opt.glow+(opt.alt||'')+(opt.cut??'')+'|'+(opt.h||'')+(opt.area||'')+(opt.faces||'');if(!figs.has(k))figs.set(k,make(src,opt).catch(()=>{figs.delete(k);return null}));
  /* the very large ones are only kept while somebody is using them */
  if(opt.ppm>=200){const i=large.indexOf(k);if(i>=0)large.splice(i,1);large.push(k);if(large.length>10)figs.delete(large.shift())}return figs.get(k)}
 /* a picture of separate pieces, taken apart along the space between them */
@@ -24,7 +24,7 @@ async function pieces(key,src,o){const k='P'+key+'|'+src+'|'+(o.ppm||PPM)+o.glow
  /* the soft edge goes to whichever piece is nearest */
  return Promise.all(big.map(id=>{const m=cv(w,h),y=m.getContext('2d'),d=y.createImageData(w,h);for(let i=0;i<w*h;i++){let on=lab[i]===id;if(!on&&!lab[i])for(const q of[i-1,i+1,i-w,i+w,i-w-1,i-w+1,i+w-1,i+w+1])if(lab[q]===id){on=true;break}if(on)d.data[i*4+3]=255}y.putImageData(d,0,0);return cut(m)}))})().catch(()=>{figs.delete(k);return null}));return figs.get(k)}
 async function make(src,o){
- const im=o.im||await loadImg(src),b=bounds(im,o.hint),cut=b.solid?.12:o.cut??.38,sh=b.h*(1-cut),ppm=o.ppm||PPM;
+ const im=o.im||await loadImg(src),an=o.im||!src?null:await anatomy(src).catch(()=>null),b=bounds(im,o.hint),cut=b.solid?.12:o.cut??{half:.17,bust:.05,mass:0}[an?.kind]??.38,sh=b.h*(1-cut),ppm=o.ppm||PPM;
  /* equal presence: same visible area, but nobody wider than the cap */
  let h=o.h,w=h*b.w/sh;if(o.area){const s=Math.sqrt(o.area/(w*h));h*=s;w*=s}if(o.maxw&&w>o.maxw){h*=o.maxw/w;w=o.maxw}if(o.maxh&&h>o.maxh){w*=o.maxh/h;h=o.maxh}
  const pad=Math.ceil(ppm*.12),pw=Math.round(w*ppm),ph=Math.round(h*ppm),c=cv(pw+pad*2,ph+pad*2),x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(im,b.x,b.y,b.w,sh,pad,pad,pw,ph);
@@ -39,7 +39,7 @@ async function make(src,o){
  const ink=tint(K),glow=tint(o.glow),rim=tint(o.rim||o.glow),out=cv(c.width,c.height),y=out.getContext('2d');
  const ring=(m,r,n)=>{for(let i=0;i<n;i++){const a=i/n*TAU;y.drawImage(m,Math.cos(a)*r,Math.sin(a)*r)}};ring(rim,ppm*.062,16);ring(ink,ppm*.034,12);y.drawImage(c,0,0);
  const white=cv(c.width,c.height),q=white.getContext('2d');q.drawImage(tint('#ffffff'),0,0);
- return{c:out,white,ink,glow,w:c.width/ppm,h:c.height/ppm,faces:o.faces||1,ppm,solid:b.solid}}
+ return{c:out,white,ink,glow,w:c.width/ppm,h:c.height/ppm,faces:o.faces||1,ppm,solid:b.solid,src:src&&{b:{x:b.x,y:b.y,w:b.w,h:sh},an}}}
 
 /* ---------- things ---------- */
 const OL=.05,hatch=(x,x0,y0,x1,y1,dx,dy,n,w=.018)=>{x.strokeStyle=K;x.lineWidth=w;x.lineCap='round';x.beginPath();for(let i=0;i<n;i++){const t=n>1?i/(n-1):0,a=x0+(x1-x0)*t,b=y0+(y1-y0)*t,k=.6+((i*37)%10)/18;x.moveTo(a,b);x.lineTo(a+dx*k,b+dy*k)}x.stroke()};

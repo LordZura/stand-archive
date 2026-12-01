@@ -36,18 +36,14 @@ function shade(u){const h=hash(u.name||'?')%4,L=u.look,hair=['M118 168Q92 60 196
   return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 560"><g transform="translate(9 9)" fill="${L.glow}"><path d="${hair}"/><path d="M126 160Q124 274 200 292Q276 274 276 160Z"/><path d="M160 270L158 322Q60 340 34 430L14 560H386L366 430Q340 340 242 322L240 270Z"/></g><g fill="${INK}"><path d="${hair}"/><path d="M126 160Q124 274 200 292Q276 274 276 160Z"/><path d="M160 270L158 322Q60 340 34 430L14 560H386L366 430Q340 340 242 322L240 270Z"/></g><text x="200" y="258" text-anchor="middle" font-family="Dela Gothic One,sans-serif" font-size="120" fill="${L.glow}">？</text><path d="M200 340L176 430L200 560L224 430Z" fill="${L.field}"/></svg>`}
 const userSrc=u=>u.art||memo('u'+u.name+u.look.glow+u.look.field,()=>blobUrl(shade(u)));
 /* ---- a cut-out on its panel: the lowest part of what can be seen is hidden, 30% unless its owner chose otherwise ---- */
-const CROP=30,cropOf=x=>Math.max(0,Math.min(75,x.look.crop??CROP)),isOwn=x=>!!x.art&&x.look.cut==='yes',cuts={},BLANK='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
-const kcls=x=>isOwn(x)?' kc':'';
-function cutImg(x,alt='',more=''){if(!isOwn(x))return`<img src="${figOf(x)}" alt="${alt}" ${more}>`;const k=cropOf(x)+'|'+x.art,d=cuts[k];return`<img class="kci" ${typeof d==='string'?`src="${d}"`:`src="${BLANK}" data-crop="${cropOf(x)}" data-of="${x.art}"`} alt="${alt}" ${more}>`}
+const isOwn=x=>!!x.art&&x.look.cut==='yes';
+const kcls=x=>x.art?' frb':'';
 const seen={};
 /* where the picture really begins and ends, whatever empty room is around it */
 function visible(src){return seen[src]||(seen[src]=(async()=>{const im=new Image();if(/^https?:/.test(src))im.crossOrigin='anonymous';im.src=src;await im.decode();const W=im.naturalWidth,H=im.naturalHeight,z=Math.min(1,500/Math.max(W,H)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(W*z));c.height=Math.max(1,Math.round(H*z));const q=c.getContext('2d',{willReadFrequently:true});q.drawImage(im,0,0,c.width,c.height);
   const d=q.getImageData(0,0,c.width,c.height).data;let a=c.width,b=c.height,e=-1,f=-1;for(let j=0;j<c.height;j++)for(let i=0;i<c.width;i++)if(d[(j*c.width+i)*4+3]>24){if(i<a)a=i;if(i>e)e=i;if(j<b)b=j;if(j>f)f=j}if(f<0)throw 0;return{im,x:a/z,y:b/z,w:(e-a+1)/z,h:(f-b+1)/z}})().catch(e=>{delete seen[src];throw e}))}
-function cutOut(src,crop){const k=crop+'|'+src;return cuts[k]||(cuts[k]=visible(src).then(v=>{const c=document.createElement('canvas'),h=v.h*(1-crop/100);c.width=Math.max(1,Math.round(v.w));c.height=Math.max(1,Math.round(h));c.getContext('2d').drawImage(v.im,v.x,v.y,v.w,h,0,0,c.width,c.height);return new Promise(r=>c.toBlob(b=>r(b?URL.createObjectURL(b):src),'image/webp',.92))}).then(u=>{const l=Object.keys(cuts);if(l.length>60)for(const o of l.slice(0,20))if(typeof cuts[o]==='string'&&cuts[o].startsWith('blob:')&&![...document.images].some(i=>i.src===cuts[o])){URL.revokeObjectURL(cuts[o]);delete cuts[o]}return cuts[k]=u}).catch(()=>{delete cuts[k];return src}))}
-function fillCuts(root){for(const i of root.matches?.('img[data-crop]')?[root]:root.querySelectorAll?.('img[data-crop]')||[]){const s=i.dataset.of,c=+i.dataset.crop;delete i.dataset.crop;Promise.resolve(cutOut(s,c)).then(u=>{i.src=u})}}
-new MutationObserver(l=>{for(const m of l)for(const n of m.addedNodes)if(n.nodeType===1)fillCuts(n)}).observe(document.documentElement,{childList:true,subtree:true});
 /* on a tall card the cut sits just behind the top of the text */
-function seat(root=document){for(const c of $$('.card .cart.kc',root)){const p=$('.cpl',c.parentNode);if(p)c.style.setProperty('--pb',Math.max(0,p.offsetHeight-64)+'px')}}
+function seat(root=document){for(const c of $$('.card .cart.frb',root)){const p=$('.cpl',c.parentNode);if(p)c.style.setProperty('--pb',Math.max(0,p.offsetHeight-64)+'px')}}
 const figOf=x=>x.kind==='user'?userSrc(x):artSrc(x),cutOf=x=>!x.art||x.look.cut==='yes';
 const facts=u=>[['Height',u.height],['Age',u.age],['Gender',u.gender]];
 const pent=(v,cx=50,cy=53,r=8)=>'M'+UPARAMS.map((p,i)=>pol(cx,cy,(typeof v==='function'?v(p[0]):v)*r,-Math.PI/2+i*Math.PI*.4).map(n1).join(' ')).join('L')+'Z';
@@ -55,7 +51,7 @@ const miniPent=(u,size=86)=>`<svg class="mini-p" viewBox="0 0 100 100" width="${
 function ucard(u,o={}){const st=find(u.stand);
   return`<a class="card ucard ${o.cls||''}" ${o.dead?'tabindex="-1"':`href="#user-${esc(u.id)}"`} style="${uvars(u)};${o.style||''}" data-id="${esc(u.id)}" data-kind="user" aria-label="${esc(u.name)}, Stand User"><span class="cin"><span class="cg"></span><span class="ucf"></span><span class="ch"></span>
   <span class="cgo" aria-hidden="true"><i>ド</i><i>ド</i><i>ド</i></span>
-  <span class="cart ${cutOf(u)?'':'photo'} ${u.art?'':'shade'}${kcls(u)}">${cutImg(u)}</span>
+  <span class="cart ${cutOf(u)?'':'photo'} ${u.art?'':'shade'}${kcls(u)}">${pic(u,'ucard')}</span>
   <span class="ucp">${miniPent(u)}</span>
   ${st?`<span class="ucs" style="${vars(st)}"><i>「</i>${esc(showName(st))}<i>」</i></span>`:''}
   <span class="cpl"><span class="nm face-${u.look.face}" data-fit>${nameLines(u).map(l=>`<span><span class="ln">${letters(l)}</span></span>`).join('')}</span><span class="ucd">${facts(u).map(([k,v])=>`<span><i>${k}</i><b>${esc(v||'?')}</b></span>`).join('')}</span></span></span></a>`}
@@ -76,14 +72,14 @@ function renderUser(id){const u=findUser(id);
   if(!u){if(store.ready)app.innerHTML=`<div class="archive"><div class="empty lone"><h2>That user is not on file</h2><p>They may have been renamed or removed.</p><a class="slab" href="#users">Back to the archive</a></div></div>`;return}
   const st=find(u.stand),L=u.look,list=users(),i=list.findIndex(x=>x.id===id),next=list[(i+1)%list.length];document.title=u.name+' · Stand Archive';
   app.innerHTML=`<article class="uprof prof fc-${L.face}" style="${uvars(u)}">
-  <nav class="ptop" aria-label="Profile"><a class="slab back" href="#users">Archive</a><span class="pbtn">${store.owner?`<label class="slab plain upl">${u.art?'Change image':'Upload image'}<input type="file" id="pimg" accept="image/*"></label>${u.art?'<button class="slab plain" id="noimg">Remove image</button>':''}`:''}${find(u.stand)&&Duel.ready(find(u.stand))?`<a class="slab plain" href="#duel/${esc(u.stand)}~${esc(u.id)}">Challenge</a>`:''}<button class="slab plain" id="cardb">Card</button><button class="slab plain" id="copy">Copy profile</button>${store.owner?`<a class="slab plain" href="#edituser-${esc(id)}">Edit</a><button class="slab plain" id="del">Delete</button>`:''}</span></nav>
+  <nav class="ptop" aria-label="Profile"><a class="slab back" href="#users">Archive</a><span class="pbtn">${store.owner?`<label class="slab plain upl">${u.art?'Change image':'Upload image'}<input type="file" id="pimg" accept="image/*"></label>${u.art?`<a class="slab plain" href="#frame/user/${esc(id)}">Framing</a><button class="slab plain" id="noimg">Remove image</button>`:''}`:''}${find(u.stand)&&Duel.ready(find(u.stand))?`<a class="slab plain" href="#duel/${esc(u.stand)}~${esc(u.id)}">Challenge</a>`:''}<button class="slab plain" id="cardb">Card</button><button class="slab plain" id="copy">Copy profile</button>${store.owner?`<a class="slab plain" href="#edituser-${esc(id)}">Edit</a><button class="slab plain" id="del">Delete</button>`:''}</span></nav>
   <header class="uh"><div class="hg"></div><canvas class="hp" aria-hidden="true"></canvas><div class="hh"></div>
    <span class="uhk" aria-hidden="true">${kanji('スタンド使い')}</span>
-   <div class="ufig ${cutOf(u)?'':'photo'} ${u.art?'':'shade'}${kcls(u)}">${cutImg(u,u.art?'Picture of '+esc(u.name):'')}</div>
+   <div class="ufig ${cutOf(u)?'':'photo'} ${u.art?'':'shade'}${kcls(u)}">${pic(u,'user',u.art?'Picture of '+esc(u.name):'')}</div>
    <div class="utx"><h1 aria-label="${esc(u.name)}"><span aria-hidden="true" class="hn front face-${L.face}" data-fit>${nameLines(u).map(l=>`<span><span class="ln">${letters(l)}</span></span>`).join('')}</span></h1>
     ${u.jp?`<p class="ujp">${esc(u.jp)}</p>`:''}
     <dl class="uf">${facts(u).map(([k,v],n)=>`<div style="--j:${n}"><dt>${k}</dt><dd>${esc(v||'Unknown')}</dd></div>`).join('')}</dl>
-    ${st?`<a class="ust" href="#stand-${esc(st.id)}" style="${vars(st)}"><img src="${artSrc(st)}" alt="" class="${isCut(st)?'':'photo'}"><span>Stand</span><b class="face-${st.look.face}">「${esc(showName(st))}」</b></a>`:''}</div>
+    ${st?`<a class="ust" href="#stand-${esc(st.id)}" style="${vars(st)}"><span class="usa frx ${isCut(st)?'':'photo'}${kcls(st)}">${pic(st,'ustand')}</span><span class="usl">Stand</span><b class="face-${st.look.face}">「${esc(showName(st))}」</b></a>`:''}</div>
   </header>
   <section class="sec usec"><div class="pgd" aria-hidden="true"></div><div class="wrap"><div class="pdial">${udial(u)}<p class="phint">Press a grade to see it proven</p></div>
    <div class="plist" role="group" aria-label="Parameters">${UPARAMS.map((p,j)=>{const g=gradeOf(u,p[0]),v=GRADE_VAL[g];return`<div class="pi" data-p="${p[0]}" tabindex="0" role="button" style="--j:${j}"><span class="pg">${g}</span><span class="pn">${p[1]}<i aria-hidden="true">${p[2]}</i></span><span class="pb" aria-hidden="true">${[1,2,3,4,5].map(n=>`<i class="${v>=n?'on':''}"></i>`).join('')}${v>5?'<i class="on inf"></i>':''}</span><span class="pw">${GRADE_WORD[g]||''}</span></div>`}).join('')}</div></div></section>
@@ -116,20 +112,20 @@ function renderUserForm(id){const editing=id?findUser(id):null;if(id&&!editing)r
   <aside class="fside"><div class="fprev" id="prev"></div><section class="fs look"><h2>Colours</h2><div class="lbtn"><button class="slab plain" type="button" id="shuf">Reshuffle</button><button class="slab plain" type="button" id="auto">${'Match the Stand'}</button></div><div class="cols">${[['g1','Backdrop'],['field','Second'],['glow','Lettering']].map(c=>`<label><input type="color" data-uc="${c[0]}" id="uc-${c[0]}"><span>${c[1]}</span></label>`).join('')}</div><div class="steps"><div class="step"><label for="ul-face">Lettering style</label><span><select id="ul-face" data-ul="face">${Object.entries(LABEL.face).map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select></span></div></div></section>
    <div class="fsave"><button class="slab big" type="button" id="save">${editing?'Save changes':'File this user'}</button><output id="smsg" aria-live="polite"></output></div></aside></div></div>`;
   let pt=0;const prev=()=>{clearTimeout(pt);pt=setTimeout(()=>{if(!$('#prev'))return;const u={...ud,id:'preview',name:ud.name||'Unnamed',kind:'user'};u.look=userLook(u);$('#prev').innerHTML=ucard(u,{dead:true});fitAll($('#prev'));
-    for(const e of $$('[data-uc]'))e.value=u.look[e.dataset.uc];$('#ul-face').value=u.look.face;const own=!!ud.art;$('#dzo').hidden=!own;$('#fyl').hidden=ud.look.cut==='yes';$('#fy').value=ud.look.fy??20;cropForm(ud.look);$('#dzb').textContent=own?'Change the image':'Upload an image';$('#dzp').style.backgroundImage=own?`url("${ud.art}")`:'';
+    for(const e of $$('[data-uc]'))e.value=u.look[e.dataset.uc];$('#ul-face').value=u.look.face;const own=!!ud.art;$('#dzo').hidden=!own;$('#fyl').hidden=ud.look.cut==='yes';$('#fy').value=ud.look.fy??20;cropForm('user',ud.id0);$('#dzb').textContent=own?'Change the image':'Upload an image';$('#dzp').style.backgroundImage=own?`url("${ud.art}")`:'';
     try{localStorage.setItem(UDRAFT,editing?'null':JSON.stringify({...ud,art:'',art0:''}))}catch{}},60)};
-  const keep=()=>Object.fromEntries(['cut','fy','crop'].filter(k=>ud.look[k]!==undefined).map(k=>[k,ud.look[k]]));
-  const img=async f=>{const im=await readImage(f);if(!im)return;ud.art=im.src;delete ud.look.fy;delete ud.look.crop;if(im.cut)ud.look.cut='yes';else delete ud.look.cut;prev();Snd.voice('dojyan');setTimeout(()=>$('#prev')&&FX.burst(mid($('#prev')),30,760),120)};
+  const keep=()=>Object.fromEntries(['cut','fy','crop','frames'].filter(k=>ud.look[k]!==undefined).map(k=>[k,ud.look[k]]));
+  const img=async f=>{const im=await readImage(f);if(!im)return;ud.art=im.src;delete ud.look.fy;delete ud.look.crop;delete ud.look.frames;if(im.cut)ud.look.cut='yes';else delete ud.look.cut;prev();Snd.voice('dojyan');setTimeout(()=>$('#prev')&&FX.burst(mid($('#prev')),30,760),120)};
   app.oninput=e=>{const t=e.target;if(view.name!=='uform')return;
     if(t.dataset.say||t.dataset.vs!==undefined||t.id==='u-corner'){sayRead();prev();return}
-    if(t.dataset.u)ud[t.dataset.u]=t.value;else if(t.name?.startsWith('ug-'))ud.params[t.name.slice(3)]=t.value;else if(t.dataset.uc)ud.look[t.dataset.uc]=t.value;else if(t.dataset.ul)ud.look[t.dataset.ul]=t.value;else if(t.id==='fy')ud.look.fy=+t.value;else if(t.id==='crop')ud.look.crop=+t.value;
+    if(t.dataset.u)ud[t.dataset.u]=t.value;else if(t.name?.startsWith('ug-'))ud.params[t.name.slice(3)]=t.value;else if(t.dataset.uc)ud.look[t.dataset.uc]=t.value;else if(t.dataset.ul)ud.look[t.dataset.ul]=t.value;else if(t.id==='fy')ud.look.fy=+t.value;
     else if(t.id==='paste'){if(t.value.trim().length<8)return;const p=parseUser(t.value);if(!p.found.length){$('#pmsg').textContent='No profile found in that text yet.';return}
       if(p.found.length!==+t.dataset.n){t.dataset.n=p.found.length;readBeats(p.found.length)}
       for(const k of['name','jp','stand','height','age','gender','appearance','personality'])if(p[k])ud[k]=p[k];Object.assign(ud.params,p.params);
       for(const x of $$('[data-u]'))x.value=ud[x.dataset.u]||'';for(const q of UPARAMS)for(const r of $$(`[name="ug-${q[0]}"]`))r.checked=r.value===ud.params[q[0]];$('#pmsg').innerHTML=`<b>Read:</b> ${esc(p.found.join(', '))}.`}
     else return;prev()};
   app.onpaste=async e=>{const f=[...(e.clipboardData?.files||[])].find(f=>f.type.startsWith('image/'));if(f){e.preventDefault();await img(f)}};useUserImage=img;
-  $('#artf').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)img(f)};$('#noart').onclick=()=>{ud.art='';delete ud.look.cut;delete ud.look.fy;delete ud.look.crop;prev()};$('#crop0').onclick=()=>{delete ud.look.crop;prev()};
+  $('#artf').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)img(f)};$('#noart').onclick=()=>{ud.art='';delete ud.look.cut;delete ud.look.fy;delete ud.look.crop;delete ud.look.frames;prev()};
   $('#shuf').onclick=()=>{ud.look={salt:1+Math.floor(Math.random()*1e6),...keep()};prev()};$('#auto').onclick=()=>{ud.look=keep();prev()};
   $('#save').onclick=async()=>{const m=$('#smsg');ud.name=ud.name.trim();if(!ud.name){m.textContent='Give them a name first.';Snd.voice('muda');shake(6,260,$('.fside'));$('#u-name').focus();return}
     if(!store.owner){m.textContent='Sign in as the owner first.';keyPanel();return}

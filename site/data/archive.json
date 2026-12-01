@@ -1,5 +1,5 @@
 {
- "rev": 1796155718257,
+ "rev": 1796159892153,
  "stands": [
   {
    "id": "claymore",
@@ -279,9 +279,9 @@
     "endurance": "B",
     "charm": "A"
    },
-   "look": {},
-   "art": "",
-   "updated": 1796150187489,
+   "look": {
+    "cut": "yes"
+   },
    "lines": {
     "intro": [
      "I'll watch first.",
@@ -303,7 +303,9 @@
      "diavolo": "You watch the future. I'll watch you."
     }
    },
-   "corner": "careful"
+   "corner": "careful",
+   "updated": 1796159892153,
+   "art": "art/user-luka-japaridze-mx5782pl.webp"
   },
   {
    "id": "nika-mushkudiani",

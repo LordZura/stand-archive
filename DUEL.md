@@ -17,7 +17,7 @@ Stand Users, each with their Stand behind them, fight on their own in a room ful
 | `match.js` | The modes on screen: who is in and out, cards, the bomb, room changes, the tournament. |
 | `legends.js` | The originals, with what they can do and what they say: only in the Legends mode, never in `site/data`. Pictures in `site/legends/`. |
 | `extra.js` | What is drawn on top: wounds (`worn`), scars on the room (`remember`), full-page pictures (`CUT`, `cutin`), what they say (`bubble`), abilities that meet (`meeting`, `counter`), erased time, presence (`aura`), the dark, the Arrow, Kira's theme, and the legends' events. |
-| `road.js` | The Road: eight fights, carried wounds, gifts, and the drawings of the Unfiled (`BEASTS`). |
+| `road.js` | The Road: the map (`roadMap`), fights with a twist (`TWIST`), gifts and finds, events (`REV`), orders (`ORD`, kept in `cfg.extra.orders` so a fight replays exactly), and the drawings of the Unfiled (`BEASTS`). Its rules are the `road` mode in `modes.js`. |
 | `tools.js` | Settings, loop, the legends' book, video of a moment, manga page. |
 | `draw.js` | Cut pictures, things, fists, painted places. |
 | `reel.js` | What is worth remembering afterwards (`best`), its pictures (`stills`) and clips (`clip`): the same seed is run again to that moment. |

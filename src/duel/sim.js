@@ -214,7 +214,7 @@ function cruise(S,f){if(f.hang>0||f.launched>0)return;const s=len(f.vx,f.vy),v=f
 const rouse=(S,f)=>{f.awoke=true;f.awake=f.awakeLen};
 const ev=(S,e)=>{e.t=S.t;S.ev.push(e)};
 /* whoever this one is facing; everybody on the other side; everybody else on this one */
-const foe=(S,f)=>f.o,foes=(S,f)=>S.U.length===2?[f.o]:S.U.filter(q=>q.side!==f.side),mates=(S,f)=>S.U.filter(q=>q!==f&&q.side===f.side),living=S=>{S.U=S.F.filter(f=>!f.out)};
+const foe=(S,f)=>f.o,foes=(S,f)=>S.U.length===2&&f.o?[f.o]:S.U.filter(q=>q.side!==f.side),mates=(S,f)=>S.U.filter(q=>q!==f&&q.side===f.side),living=S=>{S.U=S.F.filter(f=>!f.out)};
 const bump=(f,k,n=1)=>{f.n[k]=(f.n[k]||0)+n};
 function check(S,ok,msg){if(!ok&&S.bad.length<40)S.bad.push(S.t+' '+msg)}
 /* info: by, kind, x, y, dx, dy, force 0..1, stun, launch, obj */
@@ -506,7 +506,7 @@ function settle(S,f,soft){if(S.clash){S.clash=null;for(const q of S.F)if(q.act&&
 /* somebody else steps in. The room stays as it is */
 function enter(S,i,spec,o={}){const old=S.F[i],q=S.F[1-i];settle(S,old);if(q.act)cancel(S,q);const f=arm(S,i,spec);S.F[i]=f;living(S);f.o=q;q.o=f;const left=o.x!==undefined?o.x<W/2:q.x>(S.L+S.R)/2;f.x=o.x??(left?S.L+1.6:S.R-1.6);f.y=o.y??2.6;f.sx=f.x;f.sy=f.y;f.vx=o.vx??(left?3:-3);f.vy=o.vy??-2;f.face=q.x>f.x?1:-1;f.inv=o.inv??50;f.energy=o.energy??60;f.think=26+q.charm;q.think=max(q.think,20+f.charm);if(o.hp)f.hp=o.hp;return f}
 /* somebody else takes the place of one who fell, beside whoever is still standing */
-function join(S,i,spec,o={}){const was=S.F[i],f=arm(S,i,spec,was.side,was.rank);S.F[i]=f;living(S);const s=f.side?-1:1;f.x=o.x??(s>0?S.L+1.4:S.R-1.4);f.y=o.y??2.4+f.rank*.8;f.sx=f.x;f.sy=f.y;f.vx=o.vx??s*3;f.vy=o.vy??-2;f.face=s;f.inv=o.inv??40;f.energy=o.energy??60;f.think=26;if(o.hp)f.hp=o.hp;face(S,f,true);f.think+=f.o?f.o.charm:0;for(const q of S.U)if(q.side!==f.side&&(!q.o||q.o.out))face(S,q,true);return f}
+function join(S,i,spec,o={}){const was=S.F[i],f=arm(S,i,spec,was.side,was.rank);S.F[i]=f;living(S);const s=f.side?-1:1;f.x=o.x??(s>0?S.L+1.4:S.R-1.4);f.y=o.y??2.4+f.rank*.8;f.sx=f.x;f.sy=f.y;f.vx=o.vx??s*3;f.vy=o.vy??-2;f.face=s;f.inv=o.inv??40;f.energy=o.energy??60;f.think=26;if(o.hp)f.hp=o.hp;face(S,f,true);if(!f.o)f.o=S.F.find(q=>q.side!==f.side);f.think+=f.o?f.o.charm:0;for(const q of S.U)if(q.side!==f.side&&(!q.o||q.o.out))face(S,q,true);return f}
 /* the whole room is another room */
 function move(S,id,side){for(const f of S.U){settle(S,f);f.hang=0;f.launched=0}S.obs=[];S.patch=[];S.clouds=[];S.danger=[];S.hits.clear();S.gx=S.ux=0;S.gy=G;S.uy=UG;S.slick=1;S.belt=0;S.water=H+9;S.flame=null;S.wind=0;S.tilt=0;S.L=0;S.R=W;S.heat=1;S.sudden=false;S.t0=S.t;S.place=places[id];S.pd={};S.flip=S.rand()<.5;S.ms=S.flip?-1:1;S.mx=S.flip?x=>W-x:x=>x;S.place.setup(S);S.places++;ev(S,{e:'room',id,side})}
 /* through a broken wall: one room ends where the next begins. The one behind stays as it was left, and can be gone back to */

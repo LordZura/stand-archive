@@ -77,6 +77,7 @@ async function dropLetter(id){const p=`letters/${id}.json`,f=await(await gh(`/co
 function guide(){const S=(t,jp,items)=>`<section><h2><i aria-hidden="true">${jp}</i>${t}</h2><dl>${items.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl></section>`,own=store.owner;
  pageIn('Guide','gde',`${pageHead('手引','Guide','What everything does, and where it is.')}<main>
  ${own?S('For the owner','主',[
+  ['Framing','On any profile with a picture. Pick a place, drag the picture, scroll to size it. Laptop and phone are separate. <b>Where the head is</b> moves every automatic frame at once. <b>Automatic</b> undoes one place.'],
   ['What somebody says','Open a user, press <b>Edit</b>, go to <b>In a fight</b>. One line of text is one thing they might say: before a fight, when they lose, or to one person in particular. Legends can be picked there too.'],
   ['With a tenth left','In the same place, choose what they are like when they are nearly beaten. Left alone, their grades decide.'],
   ['Theme music','Open a Stand, press <b>Edit</b> (or Manifest a new one), go to <b>Theme music</b> and choose a file. It plays on its page and its user\'s page once you save. Up to 15 MB.'],
@@ -91,7 +92,10 @@ function guide(){const S=(t,jp,items)=>`<section><h2><i aria-hidden="true">${jp}
   ['Relationships','At the foot of the archive. Point at somebody to see only their strings.'],
   ['Secrets','There are some. The search arrow listens.']])}
  ${S('In the Duel','闘',[
-  ['Modes','Press the red panel. The Road is a journey of eight fights, alone or up to three at once. Side by Side is two against two. Legends and Legend against Legend bring in the originals. Requiem, Blackout and the rest say what they do.'],
+  ['Modes','Press the red panel.  Side by Side is two against two. Legends and Legend against Legend bring in the originals. Requiem, Blackout and the rest say what they do.'],
+  ['The Road','<a href="#duel/road">The Road</a>: start with one or two, then choose your way along the map. The small mark on a fight says what is different about it. A rival you beat may come along, up to three. <b>Today\'s road</b> is the same map for everybody.'],
+  ['Orders','Only on the Road: buttons at the bottom of the fight, or keys 1 to 5. Each costs nerve. <b>Get clear</b> saves somebody who is caught, <b>Get up</b> brings back one who fell. Nerve comes back one a stop, more at shelters.'],
+  ['Requiem','What each one becomes is on its profile, in <b>Moves and stats</b>, and beside the fight while it lasts. Press that card to make it small.'],
   ['Legends','<b>Legends</b> on the challenge screen: who they are and what they can do, exactly.'],
   ['Settings','The gear on the challenge screen, or during a fight: shake, flashes, damage numbers, fullscreen. On a phone everything extra is behind the three lines.'],
   ['Loop','On the challenge screen: one fight after another, for a second screen. Leave stops it.'],

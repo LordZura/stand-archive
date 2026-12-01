@@ -92,8 +92,31 @@ const squad=(x={})=>({squad:true,
  fallen(S,f,info){const m=S.m;m.lost[f.side].push({i:f.i,n:m.at[f.i],t:S.t});if(left_(S,f.side)>0){m.wait.push({i:f.i,n:m.next[f.side]++,t:x.gap||100});if(!S.U.some(q=>q.side===f.side))S.lull=Math.max(S.lull,x.gap||100)}x.fallen?.(S,f,info)},
  step(S){const m=S.m;if(S.over)return;for(const w of m.wait)w.t--;const go=m.wait.filter(w=>w.t<=0);if(go.length){m.wait=m.wait.filter(w=>w.t>0);for(const w of go){const side=S.F[w.i].side,f=D.join(S,w.i,S.cfg.teams[side][w.n]);m.at[w.i]=w.n;x.enter?.(S,f);if(S.t-S.t0>40*60){S.t0=S.t-20*60;S.sudden=false;S.L=0;S.R=W;S.heat=1}ev(S,{e:'join',i:w.i,n:w.n,x:f.x,y:f.y})}}x.step?.(S)}});
 D.mode('duo',{...squad(),id:'duo'});
-/* the road: carried wounds, and whatever was picked up on the way */
-D.mode('road',{...squad({gap:70,start(S){const c=S.cfg;S.F.forEach(f=>{if(f.side)return;const k=c.carry?.[f.rank];if(k!==undefined)f.hp=Math.max(1,Math.round(f.maxhp*k))});for(const f of S.F)gifts(S,f)},enter:(S,f)=>gifts(S,f)}),id:'road'});
+/* the road: carried wounds, whatever was picked up on the way, and somebody giving orders */
+const found=(S,k)=>(S.cfg.finds||[]).includes(k),ours=S=>S.U.filter(f=>!f.side),theirs=S=>S.U.filter(f=>f.side);
+const ORDERS={
+ /* everything now */go(S,m){m.go=210;for(const f of ours(S)){if(!f.pressed){f.pressed=true;f.dealK*=1.35}for(const k in f.cd)if(f.cd[k]<1e5)f.cd[k]=0;f.energy=Math.min(100,f.energy+18);f.wantT=0}},
+ /* away from it, whatever it is */out(S){for(const f of ours(S)){settle(S,f);f.launched=0;const o=foe(S,f),d=norm(f.x-o.x,f.y-o.y);f.vx=d[0]*12;f.vy=d[1]*8-3;f.inv=Math.max(f.inv,48);f.think=Math.max(f.think,6);ev(S,{e:'dodge',i:f.i,x:f.x,y:f.y})}},
+ /* a breath */rest(S){for(const f of ours(S)){f.energy=Math.min(100,f.energy+35);f.hp=Math.min(f.maxhp,f.hp+f.maxhp*.06);ev(S,{e:'mended',i:f.i,x:f.x,y:f.y})}},
+ /* all of you, that one */mark(S,m){const l=theirs(S).filter(f=>f.i!==m.mark);const t=(l.length?l:theirs(S)).sort((a,b)=>frac(a)-frac(b))[0];if(!t)return;m.mark=t.i;m.markT=420;ev(S,{e:'marked',i:t.i,x:t.x,y:t.y})},
+ /* not yet */up(S,m){const w=S.F.find(f=>!f.side&&f.out&&!m.wait.some(q=>q.i===f.i));if(!w||m.lost[0].length===0)return;const n=m.at[w.i],f=D.join(S,w.i,S.cfg.teams[0][n]);gifts(S,f);f.hp=Math.round(f.maxhp*.25);m.lost[0]=m.lost[0].filter(q=>q.i!==w.i);if(m.go>0){f.pressed=true;f.dealK*=1.35}ev(S,{e:'join',i:w.i,n,x:f.x,y:f.y,up:true})}};
+const RSQ=squad({gap:70,
+ start(S){const m=S.m,c=S.cfg,tw=c.twist;Object.assign(m,{oi:0,go:0,mark:-1,markT:0,chalk:[],watch:false,lead:-1});for(const f of S.F)arrive(S,f);if(tw==='low'){S.gy*=.42;S.uy*=.5}
+  if(tw==='leader'){const l=S.F.find(f=>f.side);l.maxhp=Math.round(l.maxhp*1.7);l.hp=l.maxhp;l.dealK*=1.12;l.big=(l.big||1)*1.2;m.lead=l.i}},
+ enter:(S,f)=>arrive(S,f),
+ fallen(S,f){if(S.m.lead===f.i&&!S.over){const o=ours(S)[0];S.over={t:S.t,win:0,by:'leader',obj:null,x:f.x,y:f.y,dx:0,dy:0};void o;ev(S,{e:'fled'})}},
+ step(S){const m=S.m,c=S.cfg,O=c.orders||[];while(m.oi<O.length&&O[m.oi].t<=S.t){const o=O[m.oi++];ORDERS[o.k]?.(S,m);ev(S,{e:'order',k:o.k,i:0})}
+  if(m.go>0&&--m.go===0)for(const f of S.F)if(f.pressed){f.pressed=false;f.dealK/=1.35}
+  if(m.markT>0&&m.mark>=0){m.markT--;const t=S.F[m.mark];if(t.out||!m.markT){m.mark=-1;m.markT=0}else if(S.t%6===0&&!S.stop&&!S.clash)for(const f of ours(S)){if(f.o===t||f.act||f.stun>0||f.bound>0)continue;const was=f.o;f.o=t;f.kit.turned?.(S,f,t,was)}}
+  if(found(S,'candle'))for(const f of ours(S))if(frac(f)<.3)f.hp+=f.maxhp*.008/60;
+  if(c.twist==='hold'&&S.t>=30*60&&!S.over&&!S.lull&&ours(S).length){S.over={t:S.t,win:0,by:'time',x:W/2,y:H/2,dx:0,dy:0};ev(S,{e:'time',held:true})}}});
+function arrive(S,f){gifts(S,f);const k=S.cfg.carry?.[S.m.at[f.i]];if(!f.side){if(k!==undefined)f.hp=Math.max(1,Math.round(f.maxhp*k));if(found(S,'shoe'))f.evade+=.07;if(found(S,'splinter'))f.awakeAt=Math.max(f.awakeAt,.5);if(S.m.go>0){f.pressed=true;f.dealK*=1.35}}else{if(found(S,'bell')){f.stun=Math.max(f.stun,50);f.think+=40}if(S.cfg.twist==='angry'){f.dealK*=1.2;f.takeK*=1.25}if(S.cfg.twist==='thin'){f.maxhp=Math.round(f.maxhp*.6);f.hp=f.maxhp;f.pace*=1.35;f.cruise*=1.2}}if(S.cfg.twist==='dark')dim(f,true)}
+D.mode('road',{...RSQ,id:'road',ORDERS,
+ hit(S,f,info,d,a){const m=S.m;if(!a||a===f||a.side===f.side){if(!f.side&&info.kind==='place'&&found(S,'coat'))f.hp+=d*.6;return}
+  if(!a.side){let x=0;if(found(S,'chalk')&&d>6&&!m.chalk.includes(a.i)){m.chalk.push(a.i);x+=d*2;ev(S,{e:'find',k:'chalk',i:f.i,x:info.x,y:info.y})}if(found(S,'whet')&&/^(object|weapon)$/.test(info.kind))x+=d*.45;if(found(S,'tape')&&/^(barrage|finish)$/.test(info.kind))x+=d*.3;if(found(S,'die')&&d>4&&S.rand()<.125){x+=d;ev(S,{e:'find',k:'die',i:f.i,x:info.x,y:info.y})}if(m.mark===f.i)x+=d*.15;f.hp-=x}
+  else{if(found(S,'mirror')&&d>2)a.hp=Math.max(1,a.hp-d*.18);if(found(S,'thread')&&f.hp>0){const q=ours(S).filter(z=>z!==f).sort((p,r)=>frac(r)-frac(p))[0];if(q&&frac(q)>frac(f)){const s_=Math.min(d*.3,q.hp-1);if(s_>0){f.hp+=s_;q.hp-=s_}}}}},
+ down(S,f){const m=S.m;if(f.side||m.watch||!found(S,'watch'))return false;m.watch=true;f.hp=Math.max(1,f.maxhp*.1);f.inv=100;f.stun=0;f.energy=Math.min(100,f.energy+30);ev(S,{e:'find',k:'watch',i:f.i,x:f.x,y:f.y});return true},
+ mood:(S,f)=>(!f.side&&S.m.go>0?.9:0)+(f.side&&S.cfg.twist==='angry'?.3:0)});
 function gifts(S,f){const g=S.cfg.gifts;if(f.side){const l=S.cfg.level||0;f.maxhp=Math.round(f.maxhp*(1+l*.06));f.hp=f.maxhp;f.dealK*=1+l*.035;return}if(!g)return;if(g.power)f.dealK*=1+.12*g.power;if(g.guard)f.takeK*=Math.pow(.88,g.guard);if(g.speed){f.cruise*=1+.08*g.speed;f.pace*=1+.06*g.speed}if(g.energy){f.regen*=1+.2*g.energy;f.energy=Math.min(100,f.energy+15*g.energy)}if(g.eye){f.smart=Math.min(.98,f.smart+.06*g.eye);f.react=Math.max(4,f.react-g.eye)}if(g.awake&&S.t<2){f.kit.awaken?.(S,f);rouse(S,f);f.awake=Math.min(f.awake,420)}}
 
 /* ---------- lights out ---------- */

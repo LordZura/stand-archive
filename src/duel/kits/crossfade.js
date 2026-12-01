@@ -84,7 +84,7 @@ D.kit('crossfade',{id:'crossfade',fists:false,ownCover:false,temper:-.3,skip:['b
    else{q.tx=f.x+f.face*((-1.15-.3*side)*(1-fr)+(1.05+.12*side)*fr);q.ty=f.y-.45+side*(.62+.16*fr)+D.sin(S.t*.05+q.n*2)*.1}
    const d=norm(q.tx-q.x,q.ty-q.y),l=len(q.tx-q.x,q.ty-q.y),v=Math.min(q.sp*(f.awake>0?1.35:1),l*9),s=q.dazed>0?.04:.24;q.vx+=(d[0]*v-q.vx)*s;q.vy+=(d[1]*v-q.vy)*s;q.x+=q.vx*D.DT;q.y+=q.vy*D.DT;
    const r=len(q.x-f.x,q.y-f.y);if(r>REACH(f)+.5){q.x=f.x+(q.x-f.x)*(REACH(f)+.5)/r;q.y=f.y+(q.y-f.y)*(REACH(f)+.5)/r;if(q.job&&!/^(cue|sling)$/.test(q.job.n))q.job=null}
-   q.x=D.clamp(q.x,S.L+.4,S.R-.4);q.y=D.clamp(q.y,.4,D.H-.4)}
+   if(!f.pass)q.x=D.clamp(q.x,S.L+.4,S.R-.4);q.y=D.clamp(q.y,.4,D.H-.4)}
   f.sx=(k.orbs[0].x+k.orbs[1].x)/2;f.sy=(k.orbs[0].y+k.orbs[1].y)/2;
   if(k.spin>0){k.spin--;const g=len(o.x-f.x,o.y-f.y);if(g<f.r+o.r+1.15&&!k.hitSpin&&!o.inv){k.hitSpin=true;const d=norm(o.x-f.x,o.y-f.y);o.lastBy=f.i;if(o.act)D.cancel(S,o);D.hurt(S,o,22*f.pw,{by:f.i,kind:'orb',x:o.x-d[0]*.7,y:o.y-d[1]*.7,dx:d[0],dy:d[1]-.15,stun:10,launch:10.5,force:.5});bump(f,'repel')}
    for(const b of S.obs){if(b.fix||b.held>=0||b.rope||b.stuck>0)continue;const dx=b.x-f.x,dy=b.y-f.y,l=len(dx,dy);if(l<2.3&&l>.1&&len(b.vx,b.vy)>3&&b.owner!==f.i){b.vx=dx/l*9;b.vy=dy/l*9;b.owner=f.i;b.ownT=S.t-8}}}
@@ -93,6 +93,7 @@ D.kit('crossfade',{id:'crossfade',fists:false,ownCover:false,temper:-.3,skip:['b
    else if(p.defuse||p.ignite||p.wall){if(k.marks.length===2&&k.marks.every(m=>m.id===p.P||m.id===p.Q)){if(exchange(S,f,p.p)){bump(f,p.defuse?'defuse':p.wall?'wallset':'ignite');if(p.ignite){o.lastBy=f.i;P.hp=0;D.shatter(S,P,f.i,P.x,P.y,0,0)}}k.plan=null}}
    else if(p.fired&&(S.t-p.fired>9+(p.wait||0)||len(P.x-o.x,P.y-o.y)<3.4)){exchange(S,f,p.p);k.plan=null}}},
  edge:()=>.72,
+ shift(f,dx){for(const o of f.k.orbs)o.x+=dx},
  leave(S,f){callOff(S,f);f.k.marks=[];f.k.plan=null;f.k.src=null;f.k.surf=[]},
  awaken(S,f){f.cd.plan=0;f.cd.spin=0},
  acts:{

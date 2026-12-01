@@ -6,13 +6,15 @@ const poly2=(x,p,close=true)=>{x.beginPath();p.forEach((q,i)=>i?x.lineTo(q[0],q[
 const box=(x,a,b,w,h,r=0)=>{x.beginPath();r?x.roundRect(a,b,w,h,r):x.rect(a,b,w,h)};
 
 /* ---------- pictures: measured, cut, torn, outlined ---------- */
-const figs=new Map();
+const figs=new Map(),large=[];
 function loadImg(src){return new Promise((ok,no)=>{const im=new Image();if(/^https?:/.test(src))im.crossOrigin='anonymous';im.onload=()=>ok(im);im.onerror=()=>{const j=new Image();j.onload=()=>ok(j);j.onerror=no;j.src=src};im.src=src;im.decoding='async'})}
 function bounds(im,hint){const W=im.naturalWidth||im.width||400,H=im.naturalHeight||im.height||560,k=Math.min(1,360/Math.max(W,H)),c=cv(W*k,H*k),x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,c.width,c.height);
  try{const d=x.getImageData(0,0,c.width,c.height).data;let a=c.width,b=c.height,e=-1,f=-1,n=0;for(let j=0;j<c.height;j++)for(let i=0;i<c.width;i++)if(d[(j*c.width+i)*4+3]>18){n++;if(i<a)a=i;if(i>e)e=i;if(j<b)b=j;if(j>f)f=j}
   if(f<0)throw 0;return{x:a/k,y:b/k,w:(e-a+1)/k,h:(f-b+1)/k,solid:n>c.width*c.height*.985}}catch(_){return hint||{x:0,y:0,w:W,h:H,solid:false}}}
 /* opt: cut, faces (1 right, -1 left), glow, rim, size in metres (height target), area, maxw, ppm */
-async function figure(key,src,opt){const k=key+'|'+src+'|'+(opt.ppm||PPM)+opt.glow+(opt.alt||'');if(!figs.has(k))figs.set(k,make(src,opt).catch(()=>{figs.delete(k);return null}));return figs.get(k)}
+async function figure(key,src,opt){const k=key+'|'+src+'|'+(opt.ppm||PPM)+opt.glow+(opt.alt||'');if(!figs.has(k))figs.set(k,make(src,opt).catch(()=>{figs.delete(k);return null}));
+ /* the very large ones are only kept while somebody is using them */
+ if(opt.ppm>=200){const i=large.indexOf(k);if(i>=0)large.splice(i,1);large.push(k);if(large.length>10)figs.delete(large.shift())}return figs.get(k)}
 /* a picture of separate pieces, taken apart along the space between them */
 async function pieces(key,src,o){const k='P'+key+'|'+src+'|'+(o.ppm||PPM)+o.glow;if(!figs.has(k))figs.set(k,(async()=>{const im=await loadImg(src),W=im.naturalWidth,H=im.naturalHeight,z=Math.min(1,420/Math.max(W,H)),w=Math.ceil(W*z),h=Math.ceil(H*z),c=cv(w,h),x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,w,h);let D;
  const cut=(m,box)=>{const t=cv(W,H),y=t.getContext('2d');y.drawImage(im,0,0);y.globalCompositeOperation='destination-in';y.imageSmoothingQuality='high';y.drawImage(m,0,0,W,H);return make(null,{...o,im:t,cut:0})};
@@ -94,6 +96,8 @@ const FIST={
   x.beginPath();x.moveTo(-.12,.02);x.quadraticCurveTo(.1,-.06,.22,.08);x.quadraticCurveTo(.26,.2,.1,.22);x.lineTo(-.1,.2);x.closePath();fs(x,c[1],.045)},
  claymore(x){FIST.base(x,['#c8623a','#e07d4e'],x=>{fs(x,'#f0e2c2',.06);x.strokeStyle='#8a7350';x.lineWidth=.03;x.beginPath();for(let i=0;i<8;i++){x.moveTo(-.2-i*.15,-.18);x.lineTo(-.28-i*.15,.18)}x.stroke()});x.strokeStyle=K;x.lineWidth=.03;x.beginPath();for(let i=0;i<26;i++){const a=i*.42,r=.012+i*.0038;x.lineTo(.02+Math.cos(a)*r,-.14+Math.sin(a)*r)}x.stroke()},
  evolution(x){for(let i=0;i<3;i++){const X=-.42-i*.36;poly2(x,[[X,-.2],[X+.24,-.23],[X+.2,.22],[X-.05,.17]]);fs(x,'#f1e8dc',.05);box(x,X-.02,-.21,.05,.42,.02);fs(x,'#e0aa3e',.03)}FIST.base(x,['#f1e8dc','#cdbfd8'],()=>{});box(x,-.28,-.27,.09,.54,.03);fs(x,'#e0aa3e',.04);x.beginPath();x.arc(.02,-.14,.06,0,TAU);fs(x,'#4b2a6e',.03)},
+ /* black glove, bare knuckles, gold studs */
+ starplatinum(x){FIST.base(x,['#8f76de','#6049ab'],x=>{fs(x,'#23202e',.06);poly2(x,[[-.3,-.2],[-1.2,-.24],[-1.35,.02],[-.4,.02]]);fs(x,'#3a3548',0);x.strokeStyle='#e0b252';x.lineWidth=.05;x.beginPath();x.moveTo(-.34,-.2);x.lineTo(-.3,.2);x.stroke()});poly2(x,[[-.3,-.28],[-.02,-.3],[-.06,.28],[-.28,.26]]);fs(x,'#2b2735',.04);for(let i=0;i<4;i++){x.beginPath();x.arc(.02+(i%2)*.02,-.21+i*.14,.062,0,TAU);fs(x,'#e8bd5c',.03);x.beginPath();x.arc(0,-.225+i*.14,.02,0,TAU);x.fillStyle='#fff3b0';x.fill()}},
  parallax(x){FIST.base(x,['#fbf1d8','#e9d9ad'],x=>{fs(x,'#fbf1d8',.06);poly2(x,[[-.3,-.1],[-1.1,-.08],[-1.25,.02],[-.4,.1]]);fs(x,'#23a05f',.03)});box(x,-.3,-.3,.1,.6,.04);fs(x,'#e6b422',.045);poly2(x,[[.0,-.24],[.18,-.22],[.1,-.1],[-.04,-.12]]);fs(x,'#2aa97c',.025)}};
 const fists={};
 function fist(id,col){if(fists[id])return fists[id];const P=96,c=cv(2.2*P,1*P),x=c.getContext('2d');x.translate(1.62*P,.5*P);x.scale(P,P);FIST[id]?FIST[id](x):FIST.base(x,[col[0],col[1]]);return fists[id]={c,ox:1.62,oy:.5,w:2.2,h:1}}

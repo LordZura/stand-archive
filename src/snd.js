@@ -129,7 +129,7 @@ const Snd=(()=>{
   const syn={};for(const k in raw)syn[k]=v=>{if(ac&&ac.state==='running'&&!set.mute&&set.s&&ok('~'+k,k==='pen'?38:k==='cut'?45:k==='hover'||k==='blip'||k==='slide'?34:60))raw[k](v)};
   /* time stop drags the record to a halt, then lets it go */
   let spinning=false;const spin=(a,b,ms,end)=>{const el=cur&&cur.el;if(!el)return end&&end();spinning=true;const t0=performance.now();(function f(){const k=Math.min(1,(performance.now()-t0)/ms);try{el.playbackRate=Math.max(.08,a+(b-a)*k)}catch(e){}if(k<1)requestAnimationFrame(f);else{spinning=false;end&&end()}})()};
-  return{init,unlock,play,voice,hushVoice,syn,mood,duck,scene,prepare,drag,set,motif,pluck,lab:{tone,hiss},get on(){return !!live()},
+  return{init,unlock,play,voice,fetch(l){if(ac)for(const n of l)get(n)},hushVoice,syn,mood,duck,scene,prepare,drag,set,motif,pluck,lab:{tone,hiss},get on(){return !!live()},
     freeze(){if(frozen)return;frozen=true;spin(1,.08,650,()=>cur&&cur.el.pause())},
     thaw(){if(!frozen)return;frozen=false;roll();spin(.08,1,900)},
     change(k,v){set[k]=v;try{localStorage.setItem(LS,JSON.stringify(set))}catch(e){}levels()},

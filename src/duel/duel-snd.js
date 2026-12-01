@@ -58,6 +58,7 @@ const S={
  rumble:go('ru',900,(t,h)=>{t('sawtooth',44,40,1.2,.16);h('lowpass',260,120,1.2,1.2,.5,0,0,.2)}),
  count:go('ct',100,(t,h,p,n)=>{t('sine',n?190:120,40,.5,.8);h('lowpass',1800,160,.6,.14,.4)}),
  ko:go('ko',600,(t,h,p)=>{t('sine',140,18,1.8,1,0,p);t('sawtooth',85,20,1.1,.34,0,p);h('lowpass',6000,60,.4,1.6,.8,0,p);h('highpass',2400,600,.5,.3,.4,0,p);t('sine',1800,1780,1.6,.05,.1,-p)}),
+ frozen:()=>S.mute||Snd.play('tstop',{g:.85}),thawed:()=>S.mute||Snd.play('tresume',{g:.85}),
  fists:()=>S.mute||Snd.play('punch'+(1+Math.floor(Math.random()*3)),{g:.55,rate:r(.85,1.15),gap:60}),
  heavy:()=>S.mute||Snd.play('punch1',{g:.95,rate:r(.72,.84),gap:120,duck:.5})};
 /* a heartbeat that quickens as it gets close */

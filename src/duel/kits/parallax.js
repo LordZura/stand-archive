@@ -49,6 +49,7 @@ D.kit('parallax',{id:'parallax',temper:.05,
  /* in the middle of a rush: a ring no bigger than a hand, one fist at a time */
  parryFist(S,f,o,x,y,dmg){if(!ready(f,'fistring')||f.k.rings.length>=2||tired(f))return false;if(S.rand()>odds(S,f,o,.5))return false;f.cd.fistring=f.awake>0?3:6;return turned(S,f,o,x,y,dmg,{})},
  clashTick(S,f,o,c){if(c.t%20!==9||tired(f)||S.rand()>odds(S,f,o,.8))return 0;turned(S,f,o,c.x,c.y,7.1*o.pw,{});return .07},
+ leave(S,f,soft){if(soft){f.k.rings=[];f.k.line=null;f.k.px.clear()}},
  mood:(S,f)=>(ready(f,'ring')?.12:-.12)+(f.energy<14?-.35:0),
  awaken(S,f){f.cd.ring=0},
  acts:{

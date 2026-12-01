@@ -902,7 +902,6 @@ body:has(.vk-file.f0) #snd{translate:-140% 0}.fl-b{overflow-y:auto;scrollbar-wid
 /* ---- modes, in the fight ---- */
 .vs-mode{position:absolute;top:calc(100% + 2px);left:50%;translate:-50% 0;min-width:0;display:none;justify-items:center;gap:3px;white-space:nowrap;z-index:2}.vs-mode.on{display:grid}.vs-mode b,.vs-mode i{font:400 1.15rem/1 var(--display);letter-spacing:.04em;text-transform:uppercase;color:var(--gold);background:var(--ink);padding:.28em .7em .18em;clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%);font-style:normal}.vs-mode i{font-family:var(--jp);font-size:1.25rem;color:var(--paper);background:none;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;padding:0}.vs-mode u{display:block;justify-self:start;height:5px;background:var(--gold);border:0;box-shadow:0 0 0 2px var(--ink)}.vs-mid .vs-mode b{font-size:1.15rem;padding:.28em .7em .18em;color:var(--gold);position:static}.vm-t{display:flex;gap:4px;background:var(--ink);padding:5px 7px;clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%)}.vm-t s{width:22px;height:11px;background:var(--gl);opacity:.35;transform:skewX(-14deg)}.vm-t s.on{opacity:1;background:var(--paper);box-shadow:0 0 0 2px var(--pink)}
 .vs-team{position:absolute;top:116px;display:flex;gap:4px}.s0 .vs-team{left:0}.s1 .vs-team{right:0;flex-direction:row-reverse}.vs-team span{position:relative;width:40px;height:40px;background:var(--ink);padding:3px;clip-path:polygon(5px 0,100% 0,calc(100% - 5px) 100%,0 100%);opacity:.75}.vs-team span.on{background:var(--gl);opacity:1}.vs-team canvas{width:100%;height:100%;display:block;clip-path:inherit}.vs-team span.out{opacity:.85;filter:grayscale(1) brightness(.55)}.vs-team span.out::after{content:"";position:absolute;inset:2px;background:var(--pink);clip-path:polygon(0 14%,14% 0,50% 38%,86% 0,100% 14%,62% 50%,100% 86%,86% 100%,50% 62%,14% 100%,0 86%,38% 50%)}.vs-team em{font:400 1.3rem/1 var(--jp);font-style:normal;color:#b08aff;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill}
-.vs-f.undo #vsc{filter:invert(1) hue-rotate(140deg) saturate(1.4);transition:filter .15s}.vs-f.turn #vsc{filter:invert(1) brightness(1.4);transition:filter .4s}
 .vs-open.tarot,.vs-open.room{display:grid;place-items:center}.vs-tarot{position:relative;width:min(300px,62vw);aspect-ratio:.64;background:var(--tc);border:9px solid var(--ink);outline:5px solid var(--gold);outline-offset:-18px;display:grid;justify-items:center;align-content:end;gap:8px;padding:30px 24px 34px;text-align:center;box-shadow:14px 14px 0 rgba(18,10,24,.7)}.vs-tarot svg{position:absolute;left:8%;top:9%;width:84%;fill:var(--gold);opacity:.32}.vs-tarot i{position:absolute;left:0;right:0;top:15%;font:400 clamp(3rem,5.2rem,15vw)/1 var(--jp);font-style:normal;color:var(--paper);-webkit-text-stroke:9px var(--ink);paint-order:stroke fill}.vs-tarot b{position:relative;font:400 2.1rem/1 var(--display);text-transform:uppercase;letter-spacing:.03em;color:var(--gold);-webkit-text-stroke:6px var(--ink);paint-order:stroke fill}.vs-tarot p{position:relative;font:700 1.15rem/1.25 var(--body);background:var(--ink);padding:.4em .8em}
 .vs-room{background:var(--ink);padding:20px 120px 16px;clip-path:polygon(0 10%,100% 0,96% 100%,4% 92%);text-align:center}.vs-room i{font:400 clamp(2.6rem,6vw,5rem)/1 var(--jp);font-style:normal;color:var(--gold);display:block}.vs-room b{font:400 clamp(1.6rem,3vw,2.6rem)/1 var(--display);text-transform:uppercase;letter-spacing:.05em}
 
@@ -931,6 +930,13 @@ body:has(.vk-file.f0) #snd{translate:-140% 0}.fl-b{overflow-y:auto;scrollbar-wid
  .vs-mode b,.vs-mid .vs-mode b{font-size:.98rem}.vs-team{position:static;grid-row:5;margin-top:3px}.s1 .vs-team{justify-content:flex-start}.vs-team span{width:30px;height:30px}
  .vs-cup{padding:12px 14px calc(var(--dock,84px) + 20px)}.vs-cup .vk-top{display:none}.vs-cup>header{padding-top:6px}.vs-cup footer{display:none}.vc-b section{flex-basis:78vw}.vs-cup footer{padding:0;flex-wrap:wrap;gap:16px}.vs-cup>header i{font-size:2.6rem}
 }
+
+/* ---- legends, and the name of a room one has just been thrown into ---- */
+.vk-c.lg{background:var(--gold)}.vs-tab{position:absolute;left:50%;top:22%;translate:-50% 0;display:flex;align-items:center;gap:.6em;background:var(--ink);color:var(--paper);padding:.5em 1.6em .4em;clip-path:polygon(14px 0,100% 0,calc(100% - 14px) 100%,0 100%);font:400 1.7rem/1 var(--display);text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}.vs-tab i{font:400 1.6rem/1 var(--jp);color:var(--gold)}.vs-tab b{font-weight:400}
+@media (prefers-reduced-motion:no-preference){.vs-tab{animation:vtab 1.7s cubic-bezier(.1,.9,.2,1) both}@keyframes vtab{0%{transform:translateY(-20px) scaleX(.2);opacity:0}14%{transform:none;opacity:1}82%{transform:none;opacity:1}100%{transform:translateY(-10px);opacity:0}}}
+@media (max-width:700px){.vs-tab{font-size:1.2rem;top:26%}.vs-tab i{font-size:1.15rem}}
+/* on its way out it must not swallow a click meant for what is under it */
+.vk-ov.off,.vk-file.off{pointer-events:none}
 </style>
 <div id="bgs" aria-hidden="true"><canvas></canvas><canvas></canvas></div>
 <div id="app"></div><div id="boot" aria-hidden="true"><svg viewBox="0 0 100 94"><path d="M50 0L61 36L98 35L68 57L79 93L50 71L21 93L32 57L2 35L39 36Z" fill="#ff2e88" stroke="#120a18" stroke-width="3"/></svg></div>
@@ -1651,7 +1657,7 @@ const Snd=(()=>{
   const syn={};for(const k in raw)syn[k]=v=>{if(ac&&ac.state==='running'&&!set.mute&&set.s&&ok('~'+k,k==='pen'?38:k==='cut'?45:k==='hover'||k==='blip'||k==='slide'?34:60))raw[k](v)};
   /* time stop drags the record to a halt, then lets it go */
   let spinning=false;const spin=(a,b,ms,end)=>{const el=cur&&cur.el;if(!el)return end&&end();spinning=true;const t0=performance.now();(function f(){const k=Math.min(1,(performance.now()-t0)/ms);try{el.playbackRate=Math.max(.08,a+(b-a)*k)}catch(e){}if(k<1)requestAnimationFrame(f);else{spinning=false;end&&end()}})()};
-  return{init,unlock,play,voice,hushVoice,syn,mood,duck,scene,prepare,drag,set,motif,pluck,lab:{tone,hiss},get on(){return !!live()},
+  return{init,unlock,play,voice,fetch(l){if(ac)for(const n of l)get(n)},hushVoice,syn,mood,duck,scene,prepare,drag,set,motif,pluck,lab:{tone,hiss},get on(){return !!live()},
     freeze(){if(frozen)return;frozen=true;spin(1,.08,650,()=>cur&&cur.el.pause())},
     thaw(){if(!frozen)return;frozen=false;roll();spin(.08,1,900)},
     change(k,v){set[k]=v;try{localStorage.setItem(LS,JSON.stringify(set))}catch(e){}levels()},
@@ -2631,11 +2637,11 @@ function slice(S,h){
   for(const b of obs){if(stat(b)||b.sleep)continue;b.vx+=S.gx*h;b.vy+=S.gy*h;if(b.ax)b.vx+=b.ax*h;if(b.y>S.water){const k=min(1,(b.y-S.water)/(b.br+.1));b.vy-=S.gy*h*k*(b.mat==='wood'||b.mat==='rope'||b.mat==='bamboo'||b.mat==='rubber'?1.35:b.mat==='ice'?1.15:.62);b.vx*=1-1.7*h;b.vy*=1-2.3*h;b.w*=1-1.5*h}if(S.belt&&b.y+b.br>H-.5)b.vx+=(S.belt-b.vx)*.04;b.x+=b.vx*h;b.y+=b.vy*h;b.a+=b.w*h;b.w*=.998;const sp=len(b.vx,b.vy);if(sp>26){b.vx*=26/sp;b.vy*=26/sp}if(b.w>24)b.w=24;if(b.w<-24)b.w=-24;
     if(b.rope){const R=b.rope,dx=b.x-R.x,dy=b.y-R.y,d=len(dx,dy);if(d>R.len){const nx=dx/d,ny=dy/d;b.x=R.x+nx*R.len;b.y=R.y+ny*R.len;const vn=b.vx*nx+b.vy*ny;if(vn>0){b.vx-=vn*nx;b.vy-=vn*ny}}b.vx*=.9985;b.vy*=.9985;b.a*=.985;b.w*=.97;if(b.y<-.9){b.y=-.9;b.vy=Math.max(0,b.vy)}}
     verts(b)}
-  for(const f of U){if(f.hang>0){f.vx*=.9;f.vy*=.9}else{f.vx+=S.ux*h;f.vy+=S.uy*h;if(f.y>S.water){f.vy-=S.uy*h*.8;f.vx*=1-.8*h;f.vy*=1-.8*h}}f.x+=f.vx*h;f.y+=f.vy*h;wallsUser(S,f)}
+  for(const f of U){if(f.pass){f.x+=f.vx*h;f.y=clamp(f.y+f.vy*h,f.r,H-f.r);continue}if(f.hang>0){f.vx*=.9;f.vy*=.9}else{f.vx+=S.ux*h;f.vy+=S.uy*h;if(f.y>S.water){f.vy-=S.uy*h*.8;f.vx*=1-.8*h;f.vy*=1-.8*h}}f.x+=f.vx*h;f.y+=f.vy*h;wallsUser(S,f)}
   cs.length=0;
   for(let i=0;i<obs.length;i++){const a=obs[i],qa=a.sleep||stat(a);for(let j=i+1;j<obs.length;j++){const b=obs[j];if(qa&&(b.sleep||stat(b)))continue;touch(a,b)}if(!qa)room(S,a)}
-  for(const f of U)for(const b of obs){if(b.owner===f.i&&S.t-b.ownT<26)continue;if(b.ghost===f.i)continue;touch(f,b)}
-  touch(U[0],U[1]);
+  for(const f of U)if(!f.pass)for(const b of obs){if(b.owner===f.i&&S.t-b.ownT<26)continue;if(b.ghost===f.i)continue;touch(f,b)}
+  if(!U[0].pass&&!U[1].pass)touch(U[0],U[1]);
   for(const c of cs){const{a,b}=c;c.ax=c.x-a.x;c.ay=c.y-a.y;c.bx=b?c.x-b.x:0;c.by=b?c.y-b.y:0;
     const vax=a.vx-(a.w||0)*c.ay,vay=a.vy+(a.w||0)*c.ax,vbx=b?b.vx-(b.w||0)*c.by:0,vby=b?b.vy+(b.w||0)*c.bx:0,vn=(vbx-vax)*c.nx+(vby-vay)*c.ny;c.vn=-vn;
     if(c.vn>.7){if(a.sleep)wake(a);if(b&&b.sleep)wake(b)}
@@ -2650,7 +2656,7 @@ function slice(S,h){
     const tx=-ny,ty=nx;let jt=-(vx*tx+vy*ty)/(c.kt||1),ot=c.jt,mx=c.mu*c.jn;c.jt=clamp(ot+jt,-mx,mx);jt=c.jt-ot;push(c,-jt*tx,-jt*ty)}
   for(const c of cs){const{a,b}=c,k=c.ia+c.ib;if(!k)continue;const d=max(0,c.pen-.008)*.45/k;if(d<=0)continue;a.x-=c.nx*d*c.ia;a.y-=c.ny*d*c.ia;if(b){b.x+=c.nx*d*c.ib;b.y+=c.ny*d*c.ib}}
   for(const c of cs)if(c.vn>1.4){const k=(c.a.user?'u'+c.a.i:c.a.id)+'|'+(c.b?c.b.user?'u'+c.b.i:c.b.id:'w');const p=S.hits.get(k);if(!p||p.vn<c.vn)S.hits.set(k,c)}
-  for(const f of U)inside(S,f);
+  for(const f of U)if(!f.pass)inside(S,f);
   for(const b of obs)if(!stat(b)&&!b.sleep)verts(b)}
 function push(c,jx,jy){const{a,b}=c;a.vx+=jx*c.ia;a.vy+=jy*c.ia;if(c.ja)a.w+=(c.ax*jy-c.ay*jx)*c.ja;if(b){b.vx-=jx*c.ib;b.vy-=jy*c.ib;if(c.jb)b.w-=(c.bx*jy-c.by*jx)*c.jb}}
 function inside(S,f){f.x=clamp(f.x,S.L+f.r,S.R-f.r);f.y=clamp(f.y,f.r,H-f.r)}
@@ -2694,12 +2700,12 @@ function hurt(S,f,dmg,info){
   if(S.over&&S.t>S.over.t)return 0;if(S.lull>0)return 0;if(f.inv>0&&info.kind!=='pressure')return 0;
   const a=info.by>=0?S.F[info.by]:null;info.raw=dmg;
   /* a quick user is sometimes simply not there any more */
-  if(a&&a!==f&&f.stun<=0&&f.bound<=0&&f.hang<=0&&!f.act&&/^(punch|hammer|medium|longarm|spike|orb|weapon|object)$/.test(info.kind)&&!f.kit.catches?.(f)&&S.rand()<f.evade){bump(f,'evade');f.vx-=(info.dy||0)*5*(S.rand()<.5?1:-1);f.vy-=2;ev(S,{e:'dodge',i:f.i,x:f.x,y:f.y});return 0}
+  if(a&&a!==f&&f.stun<=0&&f.bound<=0&&f.hang<=0&&!f.act&&/^(punch|hammer|medium|longarm|spike|orb|weapon|object|ora|finger)$/.test(info.kind)&&!f.kit.catches?.(f)&&S.rand()<f.evade){bump(f,'evade');f.vx-=(info.dy||0)*5*(S.rand()<.5?1:-1);f.vy-=2;ev(S,{e:'dodge',i:f.i,x:f.x,y:f.y});return 0}
   info.front=abs(info.dx||0)>.12&&info.dx*f.face<0;info.stun=info.stun||0;info.launch=info.launch||0;
   if(S.fury!==1){dmg*=S.fury;if(info.extra)info.extra*=S.fury}if(S.heat>1)dmg*=S.heat;let ex=(info.extra||0)*(S.heat>1?S.heat:1);
   if(f.guard>0&&info.front&&!info.through){if(!f.kit.ownGuard){dmg=(dmg-ex)*.35+ex*.6;ex*=.6}info.stun=floor(info.stun*.3);info.launch*=.3;info.blocked=true;bump(f,'blocked')}
   /* a Stand already standing in front catches part of what comes by hand, if its grades are up to it */
-  else if(a&&a!==f&&info.front&&f.front>.7&&!f.kit.ownCover&&!info.through&&/^(punch|barrage|hammer|medium|longarm|weapon|orb)$/.test(info.kind)&&S.rand()<clamp((.1+.2*f.acc+.16*f.smart)*clamp(melee(S,f)/melee(S,a),.55,1.5),.04,.6)){dmg=(dmg-ex)*.6+ex;info.stun=floor(info.stun*.7);info.soak=.4;bump(f,'cover')}
+  else if(a&&a!==f&&info.front&&f.front>.7&&!f.kit.ownCover&&!info.through&&/^(punch|barrage|hammer|medium|longarm|weapon|orb|ora)$/.test(info.kind)&&S.rand()<clamp((.1+.2*f.acc+.16*f.smart)*clamp(melee(S,f)/melee(S,a),.55,1.5),.04,.6)){dmg=(dmg-ex)*.6+ex;info.stun=floor(info.stun*.7);info.soak=.4;bump(f,'cover')}
   {const was=dmg;if(f.kit.struck)dmg=f.kit.struck(S,f,dmg,info);ex=was>0?ex*dmg/was:0}
   /* long beatings weaken, so nobody is ever beaten from full to nothing in one go */
   const c=f.chain;if(S.t-c.t>34)c.d=0;c.t=S.t;
@@ -2710,6 +2716,7 @@ function hurt(S,f,dmg,info){
   ev(S,{e:'hit',i:f.i,by:info.by,kind:info.kind,x:info.x,y:info.y,dx:info.dx||0,dy:info.dy||0,d:dmg,f:info.force||0,blocked:!!info.blocked,soak:info.soak||0,obj:info.obj,crit:!!info.crit,launch:info.launch||0,hp:f.hp/f.maxhp});
   if(!f.awoke&&!S.train&&f.hp>0&&f.hp<f.maxhp*f.awakeAt&&foe(S,f).hp/foe(S,f).maxhp>f.hp/f.maxhp+.07){rouse(S,f);f.inv=max(f.inv,24);f.stun=0;f.energy=min(100,f.energy+45);f.cd.barrage=min(f.cd.barrage||0,30);const o=foe(S,f),d=norm(o.x-f.x,o.y-f.y);if(len(o.x-f.x,o.y-f.y)<4.2){o.vx=d[0]*8;o.vy=d[1]*8-1.5;if(o.act)cancel(S,o)}if(f.act)cancel(S,f);f.kit.awaken?.(S,f);bump(f,'awake');ev(S,{e:'awaken',i:f.i,x:f.x,y:f.y})}
   S.mode?.hit?.(S,f,info,dmg,a);
+  if(f.hp<f.maxhp*.1&&!S.over&&f.kit.brink?.(S,f,info))return dmg;
   if(f.hp<=0&&!S.over&&S.mode?.down?.(S,f,info)){f.hp=max(0,f.hp);return dmg}
   if(f.hp<=0&&!S.over){f.hp=0;S.over={t:S.t,win:1-f.i,by:info.kind,obj:info.obj||null,x:info.x,y:info.y,dx:info.dx||0,dy:info.dy||0};const l=max(13,info.launch||0);f.vx=(info.dx||0)*l;f.vy=(info.dy||0)*l-2;f.launched=90;f.stun=999;f.hang=0;drop(S,f,info)}
   else if(f.hp<=0&&S.over&&S.over.t===S.t&&S.over.win===f.i){f.hp=0;S.over.win=-1}
@@ -2908,6 +2915,12 @@ function decide(S,f,reflex){
   if(S.rand()<f.smart)r=L.reduce((a,b)=>b[1]>a[1]?b:a)[0];else{let k=S.rand()*sum;for(const[q,w]of L){r=q;if((k-=w)<=0)break}}
   if(r.w(S,f,o)<=0)return;bump(f,'d:'+r.id);r.do(S,f,o)}
 
+function follow(S,f){const K=f.sk,c=2*sqrt(K)*.9;for(let k=0;k<2;k++){f.svx+=((f.tx-f.sx)*K-f.svx*c)*DT/2;f.svy+=((f.ty-f.sy)*K-f.svy*c)*DT/2;f.sx+=f.svx*DT/2;f.sy+=f.svy*DT/2}
+  if(!f.pass)f.sx=clamp(f.sx,S.L+.3,S.R-.3);f.sy=clamp(f.sy,.6,H-.4)}
+/* flying through a hole in the wall, or running after whoever just did */
+function passing(S,f){const p=f.pass,s=p.s,deep=s>0?f.x:W-f.x;p.t++;f.hang=0;f.tx=f.x+(p.first?s*.6:-s*1.2);f.ty=f.y-.5;f.sk=420;
+  const v=p.first?15.5:max(13,min(21,(1.6-deep)*1.5));f.vx=s*v;f.vy=clamp((p.y-f.y)*(deep<-1?7:3),-11,11);
+  if(deep>=(p.first?4.4:1.7)){f.pass=null;if(p.first){f.vx=s*9;f.vy=-2;f.launched=34;f.stun=max(f.stun,20)}else{f.vx=s*6.5;f.vy=-2.5}}}
 function stepFighter(S,f){
   const o=foe(S,f);for(const k in f.cd)if(f.cd[k]>0)f.cd[k]-=f.pace;
   for(const k of['inv','calm','hang','chill','bound','launched','awake','guard'])if(f[k]>0)f[k]--;
@@ -2926,8 +2939,7 @@ function stepFighter(S,f){
     if(!f.act&&S.force&&S.force.i===f.i){const q=f.rules.find(z=>z.id===S.force.id);f.energy=100;for(const k in f.cd)f.cd[k]=0;f.avoid={};if(!q||--S.force.t<=0)S.force=null;else if(q.w(S,f,o)>0){S.force=null;q.do(S,f,o)}}
     if(!f.act&&--f.think<=0){f.think=floor(f.react*.6+S.rand()*9)+3;decide(S,f,false)}}}
   /* the Stand follows on a spring */
-  const K=f.sk,c=2*sqrt(K)*.9;for(let k=0;k<2;k++){f.svx+=((f.tx-f.sx)*K-f.svx*c)*DT/2;f.svy+=((f.ty-f.sy)*K-f.svy*c)*DT/2;f.sx+=f.svx*DT/2;f.sy+=f.svy*DT/2}
-  f.sx=clamp(f.sx,S.L+.3,S.R-.3);f.sy=clamp(f.sy,.6,H-.4);cruise(S,f);if(S.danger.length&&f.stun<=0&&f.bound<=0&&!(f.act&&f.act.solid))beware(S,f)}
+  follow(S,f);if(f.pass){passing(S,f);return}cruise(S,f);if(S.danger.length&&f.stun<=0&&f.bound<=0&&!(f.act&&f.act.solid))beware(S,f)}
 
 /* ---------- the fight ---------- */
 const kits={},places={},quirks={},modes={};
@@ -2935,18 +2947,29 @@ const DEFAULT={};
 function start(cfg){
   const rand=mul(cfg.seed),S={t:0,nid:0,rand,seed:cfg.seed,L:0,R:W,gx:0,gy:G,ux:0,uy:UG,slick:1,belt:0,water:H+9,danger:[],clouds:[],obs:[],ev:[],hits:new Map(),over:null,bad:[],heat:1,patch:[],clash:null,bodyT:0,wind:0,sudden:false,place:places[cfg.place],pd:{}};
   S.coin=rand()<.5?1:0;S.flip=rand()<.5;S.mx=x=>S.flip?W-x:x;S.ms=S.flip?-1:1;
-  S.cfg=cfg;S.mode=modes[cfg.mode]||null;S.m={};S.lull=0;S.t0=0;S.fury=1;S.noSud=false;S.next=null;S.places=0;
+  S.cfg=cfg;S.mode=modes[cfg.mode]||null;S.m={};S.lull=0;S.t0=0;S.fury=1;S.noSud=false;S.stop=null;S.places=0;
   S.F=[0,1].map(i=>arm(S,i,cfg.f[i]));
   S.train=S.F.some(f=>f.kit.dummy);S.force=null;
   for(const f of S.F){const o=foe(S,f);f.o=o;f.think=26+o.charm+floor(rand()*8);f.vx=f.face*(2.5+rand()*2);f.vy=-3-rand()*3}
   S.place.setup(S);S.mode?.start?.(S);return S}
 function arm(S,i,spec){const f=fighter(S,i,spec,kits[spec.stand.id]||DEFAULT,quirks[spec.user.id]);f.rules=[...COMMON.filter(r=>!(f.kit.skip||[]).includes(r.id)),...(f.kit.rules||[])];if(f.kit.only)f.rules=f.rules.filter(r=>f.kit.only(f).includes(r.id));return f}
 /* everything a fighter is in the middle of, let go of cleanly */
-function settle(S,f){if(S.clash){S.clash=null;for(const q of S.F)if(q.act&&q.act.n==='clash')q.act=null}if(f.act)cancel(S,f);f.kit.leave?.(S,f);for(const b of S.obs){if(b.held===f.i){b.held=-1;b.part=0;wake(b)}}f.hang=0;f.guard=0;f.bound=0;f.stun=0}
+function settle(S,f,soft){if(S.clash){S.clash=null;for(const q of S.F)if(q.act&&q.act.n==='clash')q.act=null}if(f.act)cancel(S,f);f.kit.leave?.(S,f,soft);for(const b of S.obs){if(b.held===f.i){b.held=-1;b.part=0;wake(b)}}f.hang=0;f.guard=0;f.bound=0;f.stun=0}
 /* somebody else steps in. The room stays as it is */
 function enter(S,i,spec,o={}){const old=S.F[i],q=S.F[1-i];settle(S,old);if(q.act)cancel(S,q);const f=arm(S,i,spec);S.F[i]=f;f.o=q;q.o=f;const left=o.x!==undefined?o.x<W/2:q.x>(S.L+S.R)/2;f.x=o.x??(left?S.L+1.6:S.R-1.6);f.y=o.y??2.6;f.sx=f.x;f.sy=f.y;f.vx=o.vx??(left?3:-3);f.vy=o.vy??-2;f.face=q.x>f.x?1:-1;f.inv=o.inv??50;f.energy=o.energy??60;f.think=26+q.charm;q.think=max(q.think,20+f.charm);if(o.hp)f.hp=o.hp;return f}
 /* the whole room is another room */
 function move(S,id,side){for(const f of S.F){settle(S,f);f.hang=0;f.launched=0}S.obs=[];S.patch=[];S.clouds=[];S.danger=[];S.hits.clear();S.gx=S.ux=0;S.gy=G;S.uy=UG;S.slick=1;S.belt=0;S.water=H+9;S.flame=null;S.wind=0;S.tilt=0;S.L=0;S.R=W;S.heat=1;S.sudden=false;S.t0=S.t;S.place=places[id];S.pd={};S.flip=S.rand()<.5;S.ms=S.flip?-1:1;S.mx=S.flip?x=>W-x:x=>x;S.place.setup(S);S.places++;ev(S,{e:'room',id,side})}
+/* through a broken wall: one room ends where the next begins. The one behind stays as it was left, and can be gone back to */
+const GAP=1.6,ROOM={obs:()=>[],patch:()=>[],clouds:()=>[],danger:()=>[],gx:()=>0,gy:()=>G,ux:()=>0,uy:()=>UG,slick:()=>1,belt:()=>0,water:()=>H+9,flame:()=>null,wind:()=>0,tilt:()=>0,place:()=>null,pd:()=>({}),flip:()=>false,ms:()=>1,mx:()=>x=>x};
+function through(S,k,y,id,mem,first){const s=k?1:-1,dx=-s*(W+GAP),was={};for(const f of S.F)settle(S,f,true);for(const q in ROOM){was[q]=S[q];S[q]=ROOM[q]()}S.hits.clear();
+  if(mem)Object.assign(S,mem);else{S.place=places[id];S.flip=S.rand()<.5;S.ms=S.flip?-1:1;S.mx=S.flip?x=>W-x:x=>x;S.place.setup(S)}
+  S.places++;for(const f of S.F){f.x+=dx;f.sx+=dx;f.kit.shift?.(f,dx);f.launched=0;f.stun=0;f.inv=max(f.inv,30);f.pass={s,y,t:0,first:f.i===first}}
+  /* whatever stood just behind the wall is in the way of it */
+  for(const b of S.obs){const deep=s>0?b.x:W-b.x;if(b.dead||b.held>=0||deep-b.br>2.2||abs(b.y-y)>b.br+1.5)continue;if(b.fix)shatter(S,b,-1,b.x,b.y,s,0);else{if(b.rope)cut(S,b);wake(b);b.stuck=0;b.vx=s*(7+S.rand()*5);b.vy-=2+S.rand()*2;b.owner=-1}}
+  for(let q=0;q<4&&S.obs.length<26;q++){const o=mk(S,was.place.chip||'chip',s>0?.5:W-.5,clamp(y+(q-1.5)*.6,.5,H-.5),{vx:s*(6+S.rand()*7),vy:-S.rand()*4,w:(S.rand()-.5)*12});o.ghost=0;o.ghostT=S.t+60}
+  return was}
+/* time stands still for everything but one. Nothing lands until it moves again */
+function stopped(S){const q=S.stop,f=S.F[q.i],o=foe(S,f);S.t0++;q.t--;q.n++;f.face=o.x>f.x?1:-1;f.tx=f.x+f.face;f.ty=f.y-.4;f.sk=260;f.kit.still(S,f,o,q);follow(S,f);f.x=clamp(f.x+f.vx*DT,S.L+f.r,S.R-f.r);f.y=clamp(f.y+f.vy*DT,f.r,H-f.r);if(q.t<=0){S.stop=null;f.kit.resume(S,f,o,q)}if(S.t%6===0)sane(S)}
 /* somewhere is about to be a bad place to stand; whoever is sharp enough sees it coming */
 function warn(S,x0,y0,x1,y1,t){S.danger.push({x0,y0,x1,y1,t,see:S.F.map(f=>S.rand()<.25+.7*f.smart)})}
 function beware(S,f){for(const z of S.danger){if(!z.see[f.i]||f.x<z.x0-1.1||f.x>z.x1+1.1||f.y<z.y0-1.1||f.y>z.y1+1.1)continue;const l=f.x-z.x0+1.1,r=z.x1+1.1-f.x,u=f.y-z.y0+1.1,d=z.y1+1.1-f.y,L=f.x-l>S.L+f.r?l:99,R=f.x+r<S.R-f.r?r:99,U=f.y-u>f.r?u:99,B=f.y+d<H-f.r?d:99,m=min(L,R,U,B);if(m>=99)continue;const a=.4+.25*f.smart;if(m===L)f.vx-=a;else if(m===R)f.vx+=a;else if(m===U)f.vy-=a;else f.vy+=a;return}}
@@ -2956,10 +2979,10 @@ const harmed=(S,f,d,o)=>hurt(S,f,d,{by:f.launched>0&&f.lastBy!==f.i?f.lastBy:-1,
 function layPatch(S,x,y,nx,ny,o){S.patch=S.patch.filter(p=>!(p.own&&p.nx===nx&&p.ny===ny&&abs(nx?p.y-y:p.x-x)<1.2));const p={id:++S.nid,surf:true,own:true,type:ny<0?'floor':ny>0?'ceiling':'wall',x,y,nx,ny,w:1.5,br:.6,r:.6,m:7,hard:1,sharp:0,heat:0,rest:.5,clear:0,hp:900,maxhp:900,fix:true,dead:false,held:-1,bw:0,bh:0,hitT:[-99,-99],by:-1,born:S.t,at:S.t,vx:0,vy:0,...o};S.patch.push(p);if(S.patch.length>6)S.patch.shift();return p}
 const SUD=75*60,END=108*60;
 function step(S){
-  if(S.next)return S.next;S.t++;S.old=S.ev;S.ev=[];S.hits.clear();if(S.lull>0)S.lull--;
+  S.t++;S.old=S.ev;S.ev=[];S.hits.clear();if(S.stop){stopped(S);return S}if(S.lull>0)S.lull--;
   /* whoever is first to move takes turns, so no side is favoured */
   const first=(S.t+S.coin)&1;stepFighter(S,S.F[first]);stepFighter(S,S.F[1-first]);stepClash(S);if(S.danger.length){for(const z of S.danger)z.t--;S.danger=S.danger.filter(z=>z.t>0)}if(S.clouds.length)clouds(S);S.place.step?.(S);S.mode?.step?.(S);
-  const clk=S.t-S.t0;if(!S.over&&!S.train&&!S.noSud&&!S.lull){if(clk===SUD){S.sudden=true;ev(S,{e:'sudden'})}
+  const clk=S.t-S.t0;if(!S.over&&!S.train&&!S.noSud&&!S.lull){if(clk>=SUD&&!S.sudden){S.sudden=true;ev(S,{e:'sudden'})}
     if(S.sudden){const k=clamp((clk-SUD)/(26*60),0,1);S.L=k*4.6;S.R=W-k*4.6;S.heat=1+k*.9;
       for(const b of S.obs){if(b.fix&&!b.dead&&(b.x-b.br<S.L-.4||b.x+b.br>S.R+.4)&&S.t%10===0){b.hp=min(b.hp,1);shatter(S,b,-1,b.x,b.y,0,0)}if(b.rope&&(b.rope.x<S.L+.3||b.rope.x>S.R-.3))cut(S,b);if(b.stuck>0&&(b.x<S.L+.2||b.x>S.R-.2)){b.stuck=0;b.x=clamp(b.x,S.L+.4,S.R-.4)}if(!stat(b)){wake(b);b.x=clamp(b.x,S.L+.1,S.R-.1)}}
       if(clk>SUD+20*60&&S.t%12===0)for(const f of S.F)hurt(S,f,1.2+(clk-SUD-20*60)/60*.35,{by:-1,kind:'pressure',x:f.x,y:f.y,dx:0,dy:0})}
@@ -2979,12 +3002,12 @@ function step(S){
   /* two thin things can end up inside one another: ease them apart */
   if(S.t%20===0)for(let i=0;i<S.obs.length;i++)for(let j=i+1;j<S.obs.length;j++){const p=S.obs[i],q=S.obs[j];if(stat(p)||stat(q)||p.rope||q.rope)continue;const dx=q.x-p.x,dy=q.y-p.y,k=((p.bh||p.r*2)+(q.bh||q.r*2))*.5*.5;if(dx*dx+dy*dy<k*k){wake(p);wake(q);if(++q.ovl>3){q.ovl=0;if(q.hp<1e4)shatter(S,q,-1,q.x,q.y,0,0);continue}q.y-=.1;q.vy=-2.4;q.vx+=dx>=0?1.3:-1.3;p.vx-=dx>=0?1.3:-1.3;q.w+=dx>=0?2:-2;verts(q)}}
   if(S.over)ev(S,{e:'after'});
-  if(S.t%6===0)sane(S);return S.next||S}
+  if(S.t%6===0)sane(S);return S}
 function held(S,b){for(const q of S.obs)if(q!==b&&!q.dead&&q.y>b.y&&abs(q.x-b.x)<q.br+b.br&&q.y-b.y<q.br+b.br+.2)return true;return false}
-function sane(S){for(const f of S.F){check(S,f.x===f.x&&f.y===f.y&&f.vx===f.vx,'NaN fighter');check(S,f.x>S.L-.6&&f.x<S.R+.6&&f.y>-.2&&f.y<H+.2,'fighter out '+f.x.toFixed(2)+','+f.y.toFixed(2));check(S,f.stunT<=150,'long stun');check(S,S.train||f.chain.d<=f.maxhp*.351,'chain')}
+function sane(S){for(const f of S.F){check(S,f.x===f.x&&f.y===f.y&&f.vx===f.vx,'NaN fighter');check(S,f.pass||f.x>S.L-.6&&f.x<S.R+.6&&f.y>-.2&&f.y<H+.2,'fighter out '+f.x.toFixed(2)+','+f.y.toFixed(2));check(S,f.stunT<=150,'long stun');check(S,S.train||f.chain.d<=f.maxhp*.351,'chain')}
   for(const b of S.obs){check(S,b.x===b.x&&b.vx===b.vx&&b.a===b.a,'NaN '+b.type);if(stat(b))continue;check(S,b.x>S.L-1.6&&b.x<S.R+1.6&&b.y>-1.8&&b.y<H+1.2,'out '+b.type+' '+b.x.toFixed(1)+','+b.y.toFixed(1))}}
 
-return{modes,mode:(id,m)=>{modes[id]=m},arm,settle,enter,move,mul,RULES,DT,W,H,UR,G,UG,T,SUD,END,start,step,kits,places,quirks,DEFAULT,
+return{modes,mode:(id,m)=>{modes[id]=m},arm,settle,enter,move,through,GAP,mul,RULES,DT,W,H,UR,G,UG,T,SUD,END,start,step,kits,places,quirks,DEFAULT,
  kit:(id,k)=>{kits[id]=k},place:(id,p)=>{places[id]=p},quirk:(id,q)=>{quirks[id]=q},
  sin,cos,len,norm,turn,clamp,grade,has,mk,verts,wake,stat,ev,foe,bump,check,hurt,harm,cut,shatter,explode,confine,cancel,begin,ready,spend,learn,aim,launch,throwSpeed,threat,smash,strike,dist,gapTo,busy,melee,rouse,pickThrow,slam,held,verts,ACTS,warn,harmed,layPatch}
 })();
@@ -3171,7 +3194,7 @@ D.kit('crossfade',{id:'crossfade',fists:false,ownCover:false,temper:-.3,skip:['b
    else{q.tx=f.x+f.face*((-1.15-.3*side)*(1-fr)+(1.05+.12*side)*fr);q.ty=f.y-.45+side*(.62+.16*fr)+D.sin(S.t*.05+q.n*2)*.1}
    const d=norm(q.tx-q.x,q.ty-q.y),l=len(q.tx-q.x,q.ty-q.y),v=Math.min(q.sp*(f.awake>0?1.35:1),l*9),s=q.dazed>0?.04:.24;q.vx+=(d[0]*v-q.vx)*s;q.vy+=(d[1]*v-q.vy)*s;q.x+=q.vx*D.DT;q.y+=q.vy*D.DT;
    const r=len(q.x-f.x,q.y-f.y);if(r>REACH(f)+.5){q.x=f.x+(q.x-f.x)*(REACH(f)+.5)/r;q.y=f.y+(q.y-f.y)*(REACH(f)+.5)/r;if(q.job&&!/^(cue|sling)$/.test(q.job.n))q.job=null}
-   q.x=D.clamp(q.x,S.L+.4,S.R-.4);q.y=D.clamp(q.y,.4,D.H-.4)}
+   if(!f.pass)q.x=D.clamp(q.x,S.L+.4,S.R-.4);q.y=D.clamp(q.y,.4,D.H-.4)}
   f.sx=(k.orbs[0].x+k.orbs[1].x)/2;f.sy=(k.orbs[0].y+k.orbs[1].y)/2;
   if(k.spin>0){k.spin--;const g=len(o.x-f.x,o.y-f.y);if(g<f.r+o.r+1.15&&!k.hitSpin&&!o.inv){k.hitSpin=true;const d=norm(o.x-f.x,o.y-f.y);o.lastBy=f.i;if(o.act)D.cancel(S,o);D.hurt(S,o,22*f.pw,{by:f.i,kind:'orb',x:o.x-d[0]*.7,y:o.y-d[1]*.7,dx:d[0],dy:d[1]-.15,stun:10,launch:10.5,force:.5});bump(f,'repel')}
    for(const b of S.obs){if(b.fix||b.held>=0||b.rope||b.stuck>0)continue;const dx=b.x-f.x,dy=b.y-f.y,l=len(dx,dy);if(l<2.3&&l>.1&&len(b.vx,b.vy)>3&&b.owner!==f.i){b.vx=dx/l*9;b.vy=dy/l*9;b.owner=f.i;b.ownT=S.t-8}}}
@@ -3180,6 +3203,7 @@ D.kit('crossfade',{id:'crossfade',fists:false,ownCover:false,temper:-.3,skip:['b
    else if(p.defuse||p.ignite||p.wall){if(k.marks.length===2&&k.marks.every(m=>m.id===p.P||m.id===p.Q)){if(exchange(S,f,p.p)){bump(f,p.defuse?'defuse':p.wall?'wallset':'ignite');if(p.ignite){o.lastBy=f.i;P.hp=0;D.shatter(S,P,f.i,P.x,P.y,0,0)}}k.plan=null}}
    else if(p.fired&&(S.t-p.fired>9+(p.wait||0)||len(P.x-o.x,P.y-o.y)<3.4)){exchange(S,f,p.p);k.plan=null}}},
  edge:()=>.72,
+ shift(f,dx){for(const o of f.k.orbs)o.x+=dx},
  leave(S,f){callOff(S,f);f.k.marks=[];f.k.plan=null;f.k.src=null;f.k.surf=[]},
  awaken(S,f){f.cd.plan=0;f.cd.spin=0},
  acts:{
@@ -3391,7 +3415,7 @@ function barricade(S,f,o,c){const b=c.wall;if(!b||b.dead||!S.obs.includes(b)){bu
 function wings(S,f,o,c){f.cruise=f.k.cr0*(c.evolved?1.45:1.18);f.evade=f.k.ev0+(c.evolved?.22:.08);f.vy-=.02;if(c.cd>0)c.cd--;if(!c.evolved&&(f.n.evade||0)>c.ev0)used(S,f,c,20);else if((f.n.evade||0)>c.ev0){c.ev0=f.n.evade;wear(S,f,26);if(f.k.made!==c)return}
  if(c.cd<=0&&!S.over&&gapTo(f,o)<1.3&&f.stun<=0&&f.launched<=0){/* one hard beat of them, and it is out of there */c.cd=c.evolved?120:230;const d=norm(f.x-o.x,f.y-o.y),v=c.evolved?11:8;f.vx=d[0]*v;f.vy=d[1]*v-2;f.inv=Math.max(f.inv,c.evolved?16:8);if(!o.inv&&!(o.act&&o.act.solid)){o.vx-=d[0]*(c.evolved?8:4);o.vy-=d[1]*(c.evolved?6:3)}ev(S,{e:'beat',i:f.i,x:f.x,y:f.y,dx:-d[0],dy:-d[1]});wear(S,f,16);if(f.k.made===c&&!c.evolved)used(S,f,c)}}
 function puppet(S,f,o,c){if(c.cd>0)c.cd--;const tx=f.x+f.face*.95,ty=f.y+.15;c.px=(c.px??tx)+(tx-(c.px??tx))*.14;c.py=(c.py??ty)+(ty-(c.py??ty))*.14;if(c.evolved&&c.cd<=0&&!S.over&&f.stun<=0&&!o.inv&&len(o.x-c.px,o.y-c.py)<o.r+1.5){c.cd=64;c.hitT=12;const d=norm(o.x-c.px,o.y-c.py);ev(S,{e:'swing',i:f.i,kind:'weapon',x:c.px,y:c.py,dx:d[0],dy:d[1]});if(strike(S,f,o,c,power(f,9),o.x-d[0]*.7,o.y-d[1]*.7,d[0],d[1],{stun:7})>0){o.vx+=d[0]*4;wear(S,f,12)}}if(c.hitT>0)c.hitT--}
-const HAND=/^(punch|barrage|hammer|medium|longarm|spike|orb|weapon|ownfist)$/;
+const HAND=/^(punch|barrage|hammer|medium|longarm|spike|orb|weapon|ownfist|ora|finger)$/;
 /* what it has built stands between its user and the blow */
 function cover(S,f,d,info){const c=f.k.made;if(!c||info.kind==='pressure'||info.kind==='burn'||info.kind==='thorn')return d;let pass=1,ok=false;const at=info.by>=0&&info.by!==f.i?S.F[info.by]:null;
  /* held out in front, it takes knocks too */
@@ -3418,7 +3442,9 @@ D.kit('evolution',{id:'evolution',temper:-.12,
   const q=body(f,c);if(q&&!c.wall)for(const b of S.obs){if(b.dead||b.held>=0||b.tool===c.id||b.owner===f.i&&S.t-b.ownT<90)continue;const v=len(b.pvx,b.pvy);if(v<4.5||S.t-(b.dentT||-99)<20)continue;const l=q.seg?toSeg(b.x,b.y,seg(c)):len(b.x-q.x,b.y-q.y);if(l>b.br+q.r*.75)continue;b.dentT=S.t;c.dentT=0;if(!q.seg){const n=norm(b.x-q.x,b.y-q.y);b.vx+=n[0]*v*.7;b.vy+=n[1]*v*.7}dent(S,f,b.owner>=0?S.F[b.owner]:null,b.x,b.y,b.br+.2,(v-3)*Math.sqrt(b.m)*2.3*(1+b.sharp*.4),false);if(f.k.made!==c)return}
   DEF[c.n].step?.(S,f,o,c)},
  dent,target:(S,f,by)=>{const c=f.k.made,b=c&&body(f,c);if(!b)return null;if(b.seg){const s=seg(c),dx=s[2]-s[0],dy=s[3]-s[1],t=clamp(((by.x-s[0])*dx+(by.y-s[1])*dy)/(dx*dx+dy*dy||1),.1,.9);return{x:s[0]+dx*t,y:s[1]+dy*t,r:.2,c}}return{...b,c}},
- leave(S,f){if(f.k.made)fall(S,f,'time')},
+ /* through a wall it takes along whatever it is holding or wearing */
+ leave(S,f,soft){const c=f.k.made;if(c&&!(soft&&!c.put&&!c.wall&&!c.fly))fall(S,f,'time')},
+ shift(f,dx){const c=f.k.made;if(c)for(const q of['x','px','bx'])if(c[q]!==undefined)c[q]+=dx},
  struck:cover,
  acts:{
   build:{start(S,f,a){spend(f,18);f.cd.build=110;f.k.count++;a.steady=true;a.len=Math.floor((30+a.parts.length*8)/f.spd*(f.awake>0?.45:1));for(const b of a.parts){b.held=f.i;b.part=1;b.sleep=false;b.stuck=0;b._x=b.x;b._y=b.y}check(S,a.parts.length<=3,'parts');for(const b of a.parts)check(S,len(b.x-f.sx,b.y-f.sy)<=R+.01,'reach 5 m');ev(S,{e:'call',i:f.i,ab:0,n:a.n2,x:f.sx,y:f.sy});bump(f,'build')},
@@ -3655,6 +3681,7 @@ D.kit('parallax',{id:'parallax',temper:.05,
  /* in the middle of a rush: a ring no bigger than a hand, one fist at a time */
  parryFist(S,f,o,x,y,dmg){if(!ready(f,'fistring')||f.k.rings.length>=2||tired(f))return false;if(S.rand()>odds(S,f,o,.5))return false;f.cd.fistring=f.awake>0?3:6;return turned(S,f,o,x,y,dmg,{})},
  clashTick(S,f,o,c){if(c.t%20!==9||tired(f)||S.rand()>odds(S,f,o,.8))return 0;turned(S,f,o,c.x,c.y,7.1*o.pw,{});return .07},
+ leave(S,f,soft){if(soft){f.k.rings=[];f.k.line=null;f.k.px.clear()}},
  mood:(S,f)=>(ready(f,'ring')?.12:-.12)+(f.energy<14?-.35:0),
  awaken(S,f){f.cd.ring=0},
  acts:{
@@ -3697,6 +3724,72 @@ D.kit('parallax',{id:'parallax',temper:.05,
    for(const[c,w]of[[A.K,.3],[i?'#1f9a58':'#e6b422',.2],[i?'#a6ffd2':'#fff3b0',.06]]){x.strokeStyle=c;x.lineWidth=w;x.beginPath();x.arc(0,0,r.r*e,0,A.TAU);x.stroke()}x.restore();
    /* which way it will leave */
    const a2=Math.atan2(r.ey,r.ex);x.rotate(a2);x.globalAlpha*=.5+.4*Math.sin(t*10);x.fillStyle='#ffe14a';for(let q=0;q<3;q++){const X=.5+q*.36+(t*1.2%.36);A.poly2(x,[[X,-.14],[X+.2,0],[X,.14],[X+.07,0]]);x.fill()}x.restore()})}};
+/* ===== STAR PLATINUM: nothing but itself. What it does here it did in the story, as far and for as long as it did it there ===== */
+(D=>{
+const{begin,ready,spend,bump,check,ev,gapTo,threat,len,norm,clamp}=D;
+const STOP=120/* two seconds, as against DIO */,FINGER=2.3,W=D.W,H=D.H;
+D.kit('starplatinum',{id:'starplatinum',temper:.18,
+ init(S,f){f.k={stops:0,heart:false,dead:0,caught:0};f.cd.world=560;f.cd.inhale=260},
+ step(S,f,o){const k=f.k;if(k.dead>1){/* down, and lying there */f.hang=2;f.vx*=.86;f.vy=0;f.y=Math.min(H-f.r,f.y+.085)}if(k.dead>0&&--k.dead===0){/* the heart starts again, and whoever came to look is far too close */f.stun=0;f.stunT=0;f.inv=26;S.lull=0;f.hp=Math.min(f.maxhp,f.hp+f.maxhp*.06);f.energy=100;f.cd.barrage=f.cd.punch=f.cd.ora=0;f.cd.world=Math.min(f.cd.world||0,200);f.think=1;o.think=Math.max(o.think,30);o.vx*=.2;o.vy*=.2;if(!f.awoke)D.rouse(S,f);ev(S,{e:'heartbeat',i:f.i,x:f.x,y:f.y})}},
+ mood:(S,f,o)=>(ready(f,'world')?.15:0)+(o.hp/o.maxhp<.35?.2:0),
+ awaken(S,f){f.cd.world=Math.min(f.cd.world||0,90);ev(S,{e:'angry',i:f.i,x:f.x,y:f.y})},
+ /* once: Star Platinum stops its own user's heart, and nobody can tell him from a dead man */
+ brink(S,f,info){const k=f.k;if(k.heart||S.train||S.clash)return false;k.heart=true;f.hp=Math.max(f.hp,f.maxhp*.06);D.settle(S,f);k.dead=104;f.stun=104;f.inv=130;f.launched=0;f.vx=(info.dx||0)*6;f.vy=-2;S.lull=Math.max(S.lull,116);const o=D.foe(S,f);if(o.act)D.cancel(S,o);o.bound=0;o.stun=0;bump(f,'heart');ev(S,{e:'feign',i:f.i,x:f.x,y:f.y});return true},
+ /* while nothing else moves: round to the other side of them, and as many as there is time for */
+ still(S,f,o,q){const e=q.n;if(e<14){f.vx=f.vy=0;return}
+  if(!q.at){const s=o.face||1;let x=o.x-s*1.9;/* behind them, unless there is a wall there */if(x<S.L+1||x>S.R-1)x=o.x+s*1.9;q.at=[clamp(x,S.L+1,S.R-1),clamp(o.y,1,H-1)];q.hits=[]}
+  if(q.t===82)ev(S,{e:'soon',i:f.i,x:f.x,y:f.y});
+  const left=q.t,l=len(q.at[0]-f.x,q.at[1]-f.y);
+  if(l>.25&&!q.there){const d=norm(q.at[0]-f.x,q.at[1]-f.y),v=Math.min(13,l*9);f.vx=d[0]*v;f.vy=d[1]*v}
+  else{q.there=true;f.vx=f.vy=0;const d=norm(o.x-f.x,o.y-f.y);f.tx=f.x+d[0]*.85;f.ty=f.y+d[1]*.85-.1;f.sk=700;
+   if(left>16&&e%Math.max(3,Math.round(f.gap))===0){const x=o.x+(S.rand()-.5)*1.2,y=o.y+(S.rand()-.5)*1.4;q.hits.push([x,y]);ev(S,{e:'stillhit',i:f.i,x,y,n:q.hits.length})}
+   if(left<=16){f.tx=f.x-d[0]*.5;f.ty=f.y-d[1]*.4-.4}}
+  /* a thing hanging in the air on its way to him is turned round before it knows */
+  for(const b of S.obs){if(b.dead||b.fix||b.held>=0||b.rope||b.q_===S.stop||b.owner===f.i)continue;const v=len(b.vx,b.vy);if(v<5||len(b.x-f.sx,b.y-f.sy)>f.reach*.8)continue;b.q_=S.stop;const d=norm(o.x-b.x,o.y-b.y-.3);b.vx=d[0]*v;b.vy=d[1]*v;b.owner=f.i;b.ownT=S.t;b.fly=0;bump(f,'turned');ev(S,{e:'flick',i:f.i,x:b.x,y:b.y,dx:d[0],dy:d[1],type:b.type})}},
+ /* and everything arrives at once */
+ resume(S,f,o,q){const h=q.hits||[],n=h.length,d=norm(o.x-f.x,o.y-f.y);f.k.stops++;f.vx=f.vy=0;f.think=10;bump(f,'stopped');ev(S,{e:'resume',i:f.i,x:f.x,y:f.y,n});o.lastBy=f.i;if(!n)return;if(o.act)D.cancel(S,o);const pw=f.awake>0?f.awakeK:1;
+  for(let j=0;j<n&&!S.over&&o.inv<=0&&S.F[1-f.i]===o;j++)D.hurt(S,o,7.1*f.pw*pw,{by:f.i,kind:'stopped',x:h[j][0],y:h[j][1],dx:d[0],dy:d[1],stun:8,force:.2});
+  if(!S.over&&o.inv<=0&&!S.lull)D.hurt(S,o,30*f.pw*pw,{by:f.i,kind:'finish',x:o.x-d[0]*.6,y:o.y-d[1]*.6,dx:d[0],dy:d[1]-.15,stun:18,launch:15,force:1})},
+ acts:{
+  world:{start(S,f,a){f.cd.world=f.awoke?900:1150;spend(f,40);a.steady=true;f.inv=0;bump(f,'world');ev(S,{e:'worldcall',i:f.i,x:f.sx,y:f.sy})},
+   step(S,f,a){f.hang=2;f.tx=f.x+f.face*.5;f.ty=f.y-.8;f.sk=240;if(a.t===34){if(S.clash||S.lull||S.over)return true;S.stop={i:f.i,t:STOP,n:0};f.act=null;check(S,STOP<=120,'stopped for longer than two seconds');ev(S,{e:'stop',i:f.i,x:f.sx,y:f.sy});return true}return a.t>40}},
+  /* its eyes and fingers were quick enough for a bullet */
+  grab:{start(S,f,a){f.cd.grab=64;spend(f,4);const b=a.b;a.v=len(b.vx,b.vy);b.held=f.i;b.sleep=false;b.stuck=0;f.k.caught++;bump(f,'caught');ev(S,{e:'caught',i:f.i,x:b.x,y:b.y,type:b.type});a.hx=b.x;a.hy=b.y},
+   step(S,f,a){const b=a.b,o=D.foe(S,f);if(b.dead||b.held!==f.i)return true;f.hang=2;const k=Math.min(1,a.t/6),x=f.x+f.face*1,y=f.y-.4;b.x=a.hx+(x-a.hx)*k;b.y=a.hy+(y-a.hy)*k;D.verts(b);f.tx=b.x-f.face*.4;f.ty=b.y+.1;f.sk=900;
+    if(a.t===13){const sp=clamp(Math.max(D.throwSpeed(f,b),a.v*.9),6,22),d=D.aim(S,f,b.x,b.y,o,sp);D.confine(S,b);D.launch(S,f,b,d[0],d[1],sp);bump(f,'throws');ev(S,{e:'throw',i:f.i,x:b.x,y:b.y,type:b.type,dx:d[0],dy:d[1],v:sp,m:b.m});f.sk=1500}
+    return a.t>20},end(S,f,a){if(a.b.held===f.i){a.b.held=-1;D.verts(a.b)}}},
+  /* it once breathed in a fog the size of a town */
+  inhale:{start(S,f,a){f.cd.inhale=520;spend(f,10);a.steady=true;ev(S,{e:'inhale',i:f.i,x:f.sx,y:f.sy})},
+   step(S,f,a){const o=D.foe(S,f),X=f.sx+f.face*.6,Y=f.sy-.6;f.hang=2;f.tx=f.x+f.face*.9;f.ty=f.y-.5;f.sk=300;
+    const l=len(X-o.x,Y-o.y);if(l<8&&l>1.6&&!o.inv&&!(o.act&&o.act.solid)){const k=.34*(1-l/10),d=norm(X-o.x,Y-o.y);o.vx+=d[0]*k;o.vy+=d[1]*k}
+    for(const b of S.obs){if(b.dead||D.stat(b)&&!b.sleep||b.fix||b.held>=0||b.rope||b.m>7)continue;const q=len(X-b.x,Y-b.y);if(q>7||q<1.4)continue;D.wake(b);const d=norm(X-b.x,Y-b.y),k=.62*(1-q/8)/Math.sqrt(.6+b.m*.3);b.vx+=d[0]*k;b.vy+=d[1]*k-.12;b.ghost=f.i;b.ghostT=S.t+14}
+    for(const c of S.clouds){c.x+=(X-c.x)*.06;c.y+=(Y-c.y)*.06;c.t=Math.min(c.t,40)}
+    if(a.t>44){f.cd.punch=0;f.think=1;return true}return false}}},
+ rules:[
+  {id:'world',w(S,f,o){return ready(f,'world')&&f.energy>=42&&!S.clash&&!S.lull&&o.inv<=0&&o.bound<=0&&gapTo(f,o)<9&&!(f.stun>0)?(threat(S,f)||o.act?5.4:4.2):0},do:(S,f)=>begin(S,f,'world')},
+  {id:'grab',reflex:1,p:.85,w(S,f){if(!ready(f,'grab')||f.energy<5)return 0;const t=threat(S,f);f._g=null;if(!t||t.t>.3||t.b.m>24*f.pw*f.pw||t.b.fix||t.b.rope||D.T[t.b.type].boom)return 0;f._g=t.b;return 5.5},do(S,f){if(f._g&&S.rand()<f.acc)begin(S,f,'grab',{b:f._g});else f.cd.grab=40}},
+  /* two fingers, further than an arm */
+  {id:'finger',w(S,f,o){const g=gapTo(f,o);return ready(f,'finger')&&ready(f,'punch')&&f.energy>9&&g>f.reach*.7&&g<f.reach+FINGER-.1?3.8+(o.guard>0?1.6:0):0},do(S,f){f.cd.finger=200;ev(S,{e:'call',i:f.i,ab:1,x:f.sx,y:f.sy,soft:true});begin(S,f,'punch',{kind:'finger',through:true,reach:f.reach+FINGER,dmg:31*f.pw,stun:14,cost:9,force:.55})}},
+  /* one, and it is enough */
+  {id:'ora',w(S,f,o){return ready(f,'ora')&&ready(f,'punch')&&f.energy>12&&gapTo(f,o)<f.reach+.35?(o.stun>4?5.2:2.9):0},do(S,f){f.cd.ora=250;begin(S,f,'punch',{kind:'ora',w:f.wind+4,dmg:50*f.pw,stun:18,launch:12.5,force:.9,cost:12,cdn:58})}},
+  {id:'inhale',w(S,f,o){const g=gapTo(f,o);return ready(f,'inhale')&&f.energy>30&&g>f.reach+.6&&g<6.5&&f.want>-.1?(S.clouds.length?3.4:2):0},do:(S,f)=>begin(S,f,'inhale')}]});
+})(DuelSim);
+/*SHOW*/
+(globalThis.DuelLook=globalThis.DuelLook||{}).starplatinum={faces:-1,cut:.47,face:[.5,.28,.2],calls:['Star Platinum: The World','Star Finger'],kj:['時止','流星指刺'],frames:['slab','split','strip'],fist:['#8a6fd8','#5f47a8'],
+ /* what he really said, and when */
+ vox:{summon:'starp',near:'spnear',world:'spworld',resume:'spresume',angry:'spangry',shut:'spshut',barrage:'oras',finish:['ora','spora'],ora:['spora','ora'],rise:'yare',next:'yare',won:['yare','spfinal']},
+ /* a watch: how long until it can stop time again, and whether the heart has been spent */
+ hud(x,f,w,h,t){const A=DuelArt,cd=Math.max(0,f.cd.world||0),full=f.awoke?900:1150,k=Math.max(0,1-cd/full),on=cd<=0&&f.energy>=42;x.save();x.translate(30,28);x.beginPath();x.arc(0,0,23,0,A.TAU);x.fillStyle=A.K;x.fill();x.beginPath();x.moveTo(0,0);x.arc(0,0,19,-Math.PI/2,-Math.PI/2+A.TAU*k);x.fillStyle=on?'#ffe14a':'#8a6fd8';x.fill();x.beginPath();x.arc(0,0,11,0,A.TAU);x.fillStyle='#fdf4e1';x.fill();x.strokeStyle=A.K;x.lineWidth=2.5;x.lineCap='round';x.beginPath();x.moveTo(0,0);x.lineTo(0,-8);x.moveTo(0,0);const a=on?-.4:t*2;x.lineTo(Math.cos(a)*6,Math.sin(a)*6);x.stroke();x.restore();
+  DuelCap(x,on?'THE WORLD: READY':'THE WORLD '+Math.ceil(cd/69)+' S',62,17,on?'#ffe14a':'#fdf4e1',15);DuelCap(x,f.k.heart?'HEART: USED':'HEART: BEATING',62,38,f.k.heart?'#8d7ba6':'#ff5aa6',13)},
+ over(x,f,w,h,t){},
+ /* the two fingers, drawn out, and the breath going in */
+ front(x,f,X,Y,t,o){const A=DuelArt,a=f.act;if(a&&a.n==='inhale'){x.save();x.translate(f.sx+f.face*.55,f.sy-.75);x.lineCap='round';for(let i=0;i<14;i++){const q=1-((t*1.5+i*.37)%1),an=(i/14-.5)*1.5+Math.sin(t*3+i)*.08,r0=.4+q*5.4,r1=r0+.5+q*.9;x.globalAlpha=(1-q)*.8+.1;x.strokeStyle=i%3?'#fdf4e1':'#c79bff';x.lineWidth=.04+.05*(1-q);x.beginPath();x.moveTo(Math.cos(an)*r0*f.face,Math.sin(an)*r0*.8);x.lineTo(Math.cos(an)*r1*f.face,Math.sin(an)*r1*.8);x.stroke()}x.restore()}},
+ /* crossed arms: four fists and the studs on them */
+ guard(x,k,t,c,hit){const A=DuelArt;for(let n=0;n<4;n++){x.save();x.rotate((n-1.5)*.42*k);x.translate(1.3+hit*.3+(n%2)*.16,0);x.rotate(-.5+n*.3);x.scale(.95,.95);const f=A.fist('starplatinum',['#8a6fd8','#5f47a8']);x.drawImage(f.c,-f.ox,-f.oy,f.w,f.h);x.restore()}}};
+/* watches, says little, and works out what he is up against; the angrier he is, the calmer it looks */
+DuelSim.quirk('jotaro-kujo',{adapt:true,box:1.12,mood:(S,f)=>S.t<300?-.1:.06,step(S,f){if(S.t===900||S.t===1800){f.smart=Math.min(.98,f.smart+.03);f.react=Math.max(4,f.react-1)}}});
+/*SHOW*/
+(globalThis.DuelFaces=globalThis.DuelFaces||{})['jotaro-kujo']={faces:-1,cut:.36,face:[.55,.22,.21]};
 /* watches first, then answers; a boxer with patience who reads people better the longer it goes on */
 DuelSim.quirk('luka-japaridze',{adapt:true,box:1.18,mood:(S,f)=>S.t<480?-.28:.06,step(S,f){if(S.t===720||S.t===1500){f.smart=Math.min(.97,f.smart+.05);f.react=Math.max(5,f.react-1)}}});
 /* a boxer who teases, leaves things to the last minute, and keeps showing up */
@@ -3934,17 +4027,6 @@ D.mode('inherit',{...relay({pass(S,i,was,spec){const a=was.spec,out={stand:{...s
 /* one far too big for anyone alone */
 D.mode('colossus',{...relay({start(S){const f=S.F[0],n=S.cfg.teams[1].length;f.big=1.42;f.maxhp=Math.round(f.maxhp*(1+.62*(n-1)));f.hp=f.maxhp;f.knock*=.45;f.stunK*=.6;f.reach*=1.25;f.evade*=.3;f.cruise*=.92;f.hand*=1.2}}),id:'colossus'});
 
-/* ---------- one more second ---------- */
-/* each may take their own death back, once: five seconds undone, and whatever comes next is not what came before */
-const BACK=300;
-D.mode('rewind',{id:'rewind',start(S){S.m={left:[1,1],fate:[...(S.cfg.fate||[])],at:0,pend:-1};for(const q of S.m.fate)S.m.left[q.i]--;S.m.todo=[...S.m.fate]},
- down(S,f,info){const m=S.m;if(S.lull||m.left[f.i]<=0||m.still)return false;if(S.t<120)return false;m.pend=f.i;f.hp=1;settle(S,f);f.stun=999;f.inv=999;const k=Math.max(12,info.launch||0);f.vx=(info.dx||0)*k;f.vy=(info.dy||0)*k-2;S.lull=84;const o=foe(S,f);if(o.act)cancel(S,o);ev(S,{e:'undo',i:f.i,x:f.x,y:f.y});return true},
- step(S){const m=S.m;
-  /* a point where time has already been turned: from here on it goes differently, and one of them remembers */
-  while(m.todo.length&&m.todo[0].t===S.t){const q=m.todo.shift();S.rand=D.mul(q.seed);const f=S.F[q.i];f.sage={t:420,smart:f.smart,react:f.react,evade:f.evade};f.smart=.99;f.react=4;f.evade=Math.max(f.evade,.14);f.inv=Math.max(f.inv,20);f.energy=Math.min(100,f.energy+35);if(f.act)cancel(S,f);f.stun=0;ev(S,{e:'again',i:q.i,x:f.x,y:f.y})}
-  for(const f of S.F)if(f.sage&&--f.sage.t<=0){f.smart=f.sage.smart;f.react=f.sage.react;f.evade=f.sage.evade;f.sage=null}
-  if(m.pend>=0&&!S.lull){const i=m.pend,last=m.fate.length?m.fate[m.fate.length-1].t:1,t=Math.max(last+1,S.t-84-BACK,60),fate=[...m.fate,{t,seed:(S.cfg.seed^(S.t*2654435761))|0,i}],Z=D.start({...S.cfg,fate});while(Z.t<t-1)D.step(Z);Z.ev=[];Z.back={from:S.t,i};S.next=Z}}});
-
 /* ---------- fate ---------- */
 /* a card every twelve seconds; until the next one, it is true */
 const DROP=['rock','anvil','barrel','saw','crate','ball','vase','tyre'];
@@ -3984,14 +4066,6 @@ D.mode('bomb',{id:'bomb',start(S){S.m={h:S.rand()<.5?0:1,t:0,fuse:540+Math.floor
  hit(S,f,info,d,a){const m=S.m;if(m.wait>0||m.cd>0||!a||a===f||a.i!==m.h||d<2||!/^(punch|barrage|finish|hammer|medium|longarm|spike|orb|weapon|release|clash|ownfist|body)$/.test(info.kind))return;m.h=f.i;m.cd=info.kind==='barrage'?95:55;bump(a,'handed');ev(S,{e:'bomb pass',i:f.i,x:f.x,y:f.y,left:m.fuse-m.t})},
  mood:(S,f)=>S.m.wait>0?0:S.m.h===f.i?.85:-.75});
 
-/* ---------- wrong hands ---------- */
-/* every eighteen seconds their Stands change hands. Health belongs to the user, so it stays */
-const TRADE=18*60;
-D.mode('trade',{id:'trade',start(S){S.m={t:0,n:0,sw:false}},
- step(S){const m=S.m;if(S.over||S.lull)return;m.t++;if(m.t===TRADE-80)ev(S,{e:'trade soon'});if(m.t<TRADE||S.clash)return;m.t=0;m.n++;m.sw=!m.sw;const sp=S.F.map((f,i)=>({stand:S.F[1-i].spec.stand,user:f.spec.user})),old=[...S.F];for(const f of old)settle(S,f);
-  for(const i of[0,1]){const o=old[i],f=enter(S,i,sp[i],{x:o.x,y:o.y,vx:o.vx,vy:o.vy,hp:o.hp,energy:Math.max(o.energy,40),inv:30});f.n=o.n;f.awoke=o.awoke;f.chain=o.chain;f.lastBy=o.lastBy}
-  ev(S,{e:'trade',n:m.n})}});
-
 /* ---------- all over the place ---------- */
 /* the room is another room every fifteen seconds */
 const STAY=15*60;
@@ -3999,17 +4073,22 @@ D.mode('tour',{id:'tour',start(S){const r=D.mul(S.cfg.seed^0x2545f491),l=Object.
  step(S){const m=S.m;if(S.over)return;m.t++;if(m.t===STAY-70)ev(S,{e:'leaving'});if(m.t<STAY||S.clash)return;m.t=0;move(S,m.l[m.n++%m.l.length],0);for(const f of S.F)f.inv=Math.max(f.inv,24)}});
 
 /* ---------- through the wall ---------- */
-/* five rooms in a row. Break a wall and the fight goes through it; be driven out of your own last room and it is lost */
-D.mode('break',{id:'break',rooms:5,start(S){S.noSud=true;const r=D.mul(S.cfg.seed^0x5bd1e995),l=Object.keys(D.places).filter(k=>k!==S.cfg.place);for(let i=l.length-1;i>0;i--){const j=Math.floor(r()*(i+1)),t=l[i];l[i]=l[j];l[j]=t}S.m={rooms:[l[0],l[1],S.cfg.place,l[2],l[3]],pos:2,wall:[100,100],t:0,go:0,side:0,n:0}},
- step(S){const m=S.m;if(S.over)return;m.t++;
-  /* each keeps their back to their own side, when nothing else is on their mind */
-  if(!S.lull)for(const f of S.F){const o=foe(S,f);if(!f.act&&f.stun<=0&&f.launched<=0&&f.hang<=0&&(f.x>o.x)===(f.i===0)&&Math.abs(f.x-o.x)<7)f.vx+=(f.i?1:-1)*(.035+.02*f.smart)}
-  if(!S.lull)for(const e of S.old||[])if(e.e==='slam'&&e.mat==='wall'&&e.nx){const k=e.nx>0?0:1,d=Math.max(6,(e.v-4)*5.2)*(1+m.n*.14+Math.max(0,m.t-5400)/3600);m.wall[k]=Math.max(0,m.wall[k]-d);ev(S,{e:'wall',k,left:m.wall[k],x:k?S.R:S.L,y:e.y});if(m.wall[k]<=0){m.side=k;m.go=1;S.lull=64;for(const f of S.F)if(f.act)cancel(S,f);const f=S.F[e.i];f.vx=(k?1:-1)*16;f.launched=70;f.stun=60;f.inv=70;ev(S,{e:'breach',k,i:e.i,x:k?S.R:S.L,y:e.y})}}
-  if(m.go&&!S.lull){m.go=0;m.n++;m.pos+=m.side?1:-1;if(m.pos<0||m.pos>4){const w=m.pos<0?1:0;S.over={t:S.t,win:w,by:'breach',x:m.side?S.R:S.L,y:H/2,dx:m.side?1:-1,dy:0};m.pos=clamp(m.pos,0,4);return}
-   m.wall=[100,100];m.t=Math.max(0,m.t);move(S,m.rooms[m.pos],m.side);const x=m.side?2:W-2,d=m.side?1:-1,v=m.up??1;S.F.forEach((f,n)=>{const deep=n===(m.up??0);f.x=x+d*(deep?3.6:.4);f.y=deep?4:3;f.vx=d*(deep?7:4);f.vy=-2;f.sx=f.x;f.sy=f.y;f.stun=deep?16:0;f.inv=30;f.launched=0});m.up=undefined}
-  if(m.t>170*60&&!S.lull){const d=m.pos-2,a=frac(S.F[0]),b=frac(S.F[1]);S.over={t:S.t,win:d>0?0:d<0?1:a===b?-1:a>b?0:1,by:'time',x:W/2,y:H/2,dx:0,dy:0};ev(S,{e:'time'})}},
- /* beaten down is not beaten: it costs a room */
- down(S,f,info){const m=S.m;if(S.lull||m.go)return S.lull>0;m.side=f.i?1:0;const end=m.pos+(m.side?1:-1);if(end<0||end>4)return false;settle(S,f);f.hp=f.maxhp*.5;f.stun=90;f.inv=99;f.vx=(m.side?1:-1)*15;f.vy=-5;f.launched=80;m.up=f.i;m.go=1;S.lull=92;const o=foe(S,f);if(o.act)cancel(S,o);ev(S,{e:'breach',k:m.side,i:f.i,ko:true,x:m.side?S.R:S.L,y:f.y});return true}});
+/* an ordinary duel, except that a wall only takes so much. Whoever is driven through one goes on into the next room, and so does the fight */
+D.mode('walls',{id:'walls',start(S){const r=D.mul(S.cfg.seed^0x5bd1e995),l=Object.keys(D.places).filter(k=>k!==S.cfg.place);for(let i=l.length-1;i>0;i--){const j=Math.floor(r()*(i+1)),t=l[i];l[i]=l[j];l[j]=t}S.m={l,n:0,pos:0,ids:{0:S.cfg.place},mem:{},wall:[100,100],hole:[null,null],go:false}},
+ /* which room is on the other side */
+ beyond(m,k){const p=m.pos+(k?1:-1);return m.ids[p]??m.l[m.n%m.l.length]},
+ step(S){const m=S.m;if(m.go){if(S.F.some(f=>f.pass))S.lull=Math.max(S.lull,4);else{m.go=false;S.lull=0;ev(S,{e:'through'})}return}
+  if(S.over||S.lull||S.sudden||S.stop||S.clash)return;
+  for(const e of S.old||[]){if(!(e.e==='slam'&&e.mat==='wall'&&e.nx)&&!(e.e==='thud'&&e.o==='wall'&&e.m>3.5&&e.v>7&&(e.x<.9||e.x>W-.9)))continue;const k=e.x<W/2?0:1,d=e.e==='slam'?Math.max(18,(e.v-3)*9.6):Math.min(26,(e.v-5)*Math.sqrt(e.m)*.9);
+   m.wall[k]=Math.max(0,m.wall[k]-d);ev(S,{e:'wall',k,left:m.wall[k],x:k?W:0,y:e.y});
+   if(m.wall[k]<=0&&e.e==='slam'){const f=S.F[e.i],y=clamp(e.y,1.5,H-1.5),from=S.place.id,p=m.pos+(k?1:-1),id=this.beyond(m,k);
+    m.wall[k]=50;m.hole[k]=y;const was=D.through(S,k,y,id,m.mem[p]&&m.mem[p].room,f.i);m.mem[m.pos]={room:was,wall:m.wall,hole:m.hole};
+    const mem=m.mem[p];if(!mem){m.ids[p]=id;m.n++}m.wall=mem?mem.wall:[100,100];m.hole=mem?mem.hole:[null,null];m.wall[1-k]=50;m.hole[1-k]=y;const far=m.pos;m.pos=p;m.go=true;S.lull=4;f.inv=Math.max(f.inv,40);bump(foe(S,f),'breach');
+    ev(S,{e:'breach',k,i:f.i,id,from,far,dx:(k?-1:1)*(W+D.GAP),x:k?0:W,y});return}}}});
+
+/* ---------- against a legend ---------- */
+/* one of the originals, exactly as strong as they were. Whoever falls on the other side is replaced */
+D.mode('legend',{...relay({rest(S,o){if(o.i===1){o.energy=Math.min(100,o.energy+10);o.vx*=.4}}}),id:'legend'});
 })(DuelSim);
 /* ===== DUEL, THE INK: figures, things and places. Reads the fight, never touches it. ===== */
 const DuelArt=(()=>{
@@ -4019,13 +4098,15 @@ const poly2=(x,p,close=true)=>{x.beginPath();p.forEach((q,i)=>i?x.lineTo(q[0],q[
 const box=(x,a,b,w,h,r=0)=>{x.beginPath();r?x.roundRect(a,b,w,h,r):x.rect(a,b,w,h)};
 
 /* ---------- pictures: measured, cut, torn, outlined ---------- */
-const figs=new Map();
+const figs=new Map(),large=[];
 function loadImg(src){return new Promise((ok,no)=>{const im=new Image();if(/^https?:/.test(src))im.crossOrigin='anonymous';im.onload=()=>ok(im);im.onerror=()=>{const j=new Image();j.onload=()=>ok(j);j.onerror=no;j.src=src};im.src=src;im.decoding='async'})}
 function bounds(im,hint){const W=im.naturalWidth||im.width||400,H=im.naturalHeight||im.height||560,k=Math.min(1,360/Math.max(W,H)),c=cv(W*k,H*k),x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,c.width,c.height);
  try{const d=x.getImageData(0,0,c.width,c.height).data;let a=c.width,b=c.height,e=-1,f=-1,n=0;for(let j=0;j<c.height;j++)for(let i=0;i<c.width;i++)if(d[(j*c.width+i)*4+3]>18){n++;if(i<a)a=i;if(i>e)e=i;if(j<b)b=j;if(j>f)f=j}
   if(f<0)throw 0;return{x:a/k,y:b/k,w:(e-a+1)/k,h:(f-b+1)/k,solid:n>c.width*c.height*.985}}catch(_){return hint||{x:0,y:0,w:W,h:H,solid:false}}}
 /* opt: cut, faces (1 right, -1 left), glow, rim, size in metres (height target), area, maxw, ppm */
-async function figure(key,src,opt){const k=key+'|'+src+'|'+(opt.ppm||PPM)+opt.glow+(opt.alt||'');if(!figs.has(k))figs.set(k,make(src,opt).catch(()=>{figs.delete(k);return null}));return figs.get(k)}
+async function figure(key,src,opt){const k=key+'|'+src+'|'+(opt.ppm||PPM)+opt.glow+(opt.alt||'');if(!figs.has(k))figs.set(k,make(src,opt).catch(()=>{figs.delete(k);return null}));
+ /* the very large ones are only kept while somebody is using them */
+ if(opt.ppm>=200){const i=large.indexOf(k);if(i>=0)large.splice(i,1);large.push(k);if(large.length>10)figs.delete(large.shift())}return figs.get(k)}
 /* a picture of separate pieces, taken apart along the space between them */
 async function pieces(key,src,o){const k='P'+key+'|'+src+'|'+(o.ppm||PPM)+o.glow;if(!figs.has(k))figs.set(k,(async()=>{const im=await loadImg(src),W=im.naturalWidth,H=im.naturalHeight,z=Math.min(1,420/Math.max(W,H)),w=Math.ceil(W*z),h=Math.ceil(H*z),c=cv(w,h),x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,w,h);let D;
  const cut=(m,box)=>{const t=cv(W,H),y=t.getContext('2d');y.drawImage(im,0,0);y.globalCompositeOperation='destination-in';y.imageSmoothingQuality='high';y.drawImage(m,0,0,W,H);return make(null,{...o,im:t,cut:0})};
@@ -4107,6 +4188,8 @@ const FIST={
   x.beginPath();x.moveTo(-.12,.02);x.quadraticCurveTo(.1,-.06,.22,.08);x.quadraticCurveTo(.26,.2,.1,.22);x.lineTo(-.1,.2);x.closePath();fs(x,c[1],.045)},
  claymore(x){FIST.base(x,['#c8623a','#e07d4e'],x=>{fs(x,'#f0e2c2',.06);x.strokeStyle='#8a7350';x.lineWidth=.03;x.beginPath();for(let i=0;i<8;i++){x.moveTo(-.2-i*.15,-.18);x.lineTo(-.28-i*.15,.18)}x.stroke()});x.strokeStyle=K;x.lineWidth=.03;x.beginPath();for(let i=0;i<26;i++){const a=i*.42,r=.012+i*.0038;x.lineTo(.02+Math.cos(a)*r,-.14+Math.sin(a)*r)}x.stroke()},
  evolution(x){for(let i=0;i<3;i++){const X=-.42-i*.36;poly2(x,[[X,-.2],[X+.24,-.23],[X+.2,.22],[X-.05,.17]]);fs(x,'#f1e8dc',.05);box(x,X-.02,-.21,.05,.42,.02);fs(x,'#e0aa3e',.03)}FIST.base(x,['#f1e8dc','#cdbfd8'],()=>{});box(x,-.28,-.27,.09,.54,.03);fs(x,'#e0aa3e',.04);x.beginPath();x.arc(.02,-.14,.06,0,TAU);fs(x,'#4b2a6e',.03)},
+ /* black glove, bare knuckles, gold studs */
+ starplatinum(x){FIST.base(x,['#8f76de','#6049ab'],x=>{fs(x,'#23202e',.06);poly2(x,[[-.3,-.2],[-1.2,-.24],[-1.35,.02],[-.4,.02]]);fs(x,'#3a3548',0);x.strokeStyle='#e0b252';x.lineWidth=.05;x.beginPath();x.moveTo(-.34,-.2);x.lineTo(-.3,.2);x.stroke()});poly2(x,[[-.3,-.28],[-.02,-.3],[-.06,.28],[-.28,.26]]);fs(x,'#2b2735',.04);for(let i=0;i<4;i++){x.beginPath();x.arc(.02+(i%2)*.02,-.21+i*.14,.062,0,TAU);fs(x,'#e8bd5c',.03);x.beginPath();x.arc(0,-.225+i*.14,.02,0,TAU);x.fillStyle='#fff3b0';x.fill()}},
  parallax(x){FIST.base(x,['#fbf1d8','#e9d9ad'],x=>{fs(x,'#fbf1d8',.06);poly2(x,[[-.3,-.1],[-1.1,-.08],[-1.25,.02],[-.4,.1]]);fs(x,'#23a05f',.03)});box(x,-.3,-.3,.1,.6,.04);fs(x,'#e6b422',.045);poly2(x,[[.0,-.24],[.18,-.22],[.1,-.1],[-.04,-.12]]);fs(x,'#2aa97c',.025)}};
 const fists={};
 function fist(id,col){if(fists[id])return fists[id];const P=96,c=cv(2.2*P,1*P),x=c.getContext('2d');x.translate(1.62*P,.5*P);x.scale(P,P);FIST[id]?FIST[id](x):FIST.base(x,[col[0],col[1]]);return fists[id]={c,ox:1.62,oy:.5,w:2.2,h:1}}
@@ -4514,11 +4597,13 @@ const F={
  num(x,y,n,s,col){add({k:'num',d:digits(col),n:String(n),x,y,vx:r(-.7,.7),vy:-2.6,g:3.2,drag:.97,s,life:1.05})},
  word(x,y,txt,col,s=.4){add({k:'word',c:tag(txt,col),x,y,vx:0,vy:-.9,g:0,drag:.93,s,life:.95})},
  mring(x,y,a,s){add({k:'mring',x,y,a,s,life:.26})},
- ghost(fig,x,y,face,life=.22,al=.4){add({k:'ghost',fig,x,y,face,life,al,soft:1})},
+ ghost(fig,x,y,face,life=.22,al=.4){if(fig)add({k:'ghost',fig,x,y,face,life,al,soft:1})},
  slash(x,y,rot,s,col){add({k:'slash',x,y,rot,s,col,life:.22})},
  flame(x,y,w){add({k:'flame',x:x+r(-w,w),y,vx:r(-.3,.3),vy:r(-4.6,-2.4),g:-3,drag:.985,s:r(.1,.26),col:['#ffe14a','#ff9d2e','#ff5a1a','#e0218a'][Math.random()*4|0],life:r(.25,.55),rot:0,vr:0,soft:1})},
  lines(sx,sy,n,life,col=K,inw=0){if(still())return;lines.push({x:sx,y:sy,t:0,life,col,l:Array.from({length:Math.round(n*.5)},()=>({a:r(0,TAU),w:r(.006,.03),r:r(.16,.42)})),inw})},
  flash(n=1){if(still())return;const t=performance.now();if(t-flashT<360)return;flashT=t;flashN=n},
+ /* the ground under everything has moved */
+ shift(dx){for(const p of P){p.x+=dx;if(p.x0!==undefined)p.x0+=dx}},
  clear(){P=[];lines=[];flashN=0},
  /* for a picture: no flash, no speed lines, and the stars of an impact already small */
  calm(){lines=[];flashN=0;for(const p of P)if(p.k==='impact')p.s*=.62},get n(){return P.length},set cap(v){cap=v}};
@@ -4613,6 +4698,7 @@ const S={
  rumble:go('ru',900,(t,h)=>{t('sawtooth',44,40,1.2,.16);h('lowpass',260,120,1.2,1.2,.5,0,0,.2)}),
  count:go('ct',100,(t,h,p,n)=>{t('sine',n?190:120,40,.5,.8);h('lowpass',1800,160,.6,.14,.4)}),
  ko:go('ko',600,(t,h,p)=>{t('sine',140,18,1.8,1,0,p);t('sawtooth',85,20,1.1,.34,0,p);h('lowpass',6000,60,.4,1.6,.8,0,p);h('highpass',2400,600,.5,.3,.4,0,p);t('sine',1800,1780,1.6,.05,.1,-p)}),
+ frozen:()=>S.mute||Snd.play('tstop',{g:.85}),thawed:()=>S.mute||Snd.play('tresume',{g:.85}),
  fists:()=>S.mute||Snd.play('punch'+(1+Math.floor(Math.random()*3)),{g:.55,rate:r(.85,1.15),gap:60}),
  heavy:()=>S.mute||Snd.play('punch1',{g:.95,rate:r(.72,.84),gap:120,duck:.5})};
 /* a heartbeat that quickens as it gets close */
@@ -4636,8 +4722,18 @@ function standIn(s){if(shades[s.id]&&shades[s.id].glow===s.look.glow)return shad
 const dummySvg=sized0(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 560"><g stroke="${INK}" stroke-width="12" stroke-linejoin="round"><path d="M176 300H224V556H176Z" fill="#8f5430"/><path d="M40 236L360 222V268L40 282Z" fill="#a9683a"/><path d="M110 190Q200 150 290 190L276 400Q200 430 124 400Z" fill="#d9a05f"/><path d="M118 260Q200 290 284 258M122 330Q200 360 280 328" fill="none"/><circle cx="200" cy="104" r="78" fill="#e6b87a"/></g><g fill="none" stroke-width="15"><circle cx="200" cy="282" r="58" stroke="#b3123f"/><circle cx="200" cy="282" r="26" stroke="#fdf4e1"/></g><circle cx="200" cy="282" r="9" fill="#b3123f"/><path d="M164 84l26 26m0-26l-26 26M212 84l26 26m0-26l-26 26M168 144H234" stroke="${INK}" stroke-width="12" fill="none" stroke-linecap="round"/></svg>`);
 function sized0(s){return s.replace('<svg ','<svg width="400" height="560" ')}
 let dum=null;const DUMMY=()=>dum||(dum=(()=>{const s={...blankStand(),id:'dummy',name:'DUMMY',params:{},art:'',look:{g1:'#4a2b1a',g2:'#6b4128',base:'#c98a4b',plate:'#eec48a',accent:'#b3123f',glow:'#ffcf7a',face:'stencil',frame:'stone',ground:'burst',emblem:'fist',layout:'duel'}};s.look=withLook(s);s.modes=[['still','Stands still'],['moves','Moves around'],['attacks','Fights back']].map(([id,name])=>{const u={kind:'user',id,name,jp:'',stand:'dummy',params:{},art:'',svg:dummySvg,dummy:true,look:{}};u.look=userLook(u,[s]);return u});return s})());
-const getS=id=>id==='dummy'?DUMMY():find(id),isDummy=p=>p.s.id==='dummy';
-const usersFor=s=>{if(s.modes)return s.modes;const l=usersOf(s.id);return l.length?l:[standIn(s)]};
+/* ===== THE LEGENDS: the ones this all came from. Only ever here, never in the archive. Grades as printed in the story; the users' own are read from what they did ===== */
+const LEGENDS=[
+ {stand:{id:'starplatinum',name:'STAR PLATINUM',jp:'星の白金',type:'Close-Range / Part 3',params:{power:'A',speed:'A',range:'C',persist:'A',precision:'A',potential:'A'},art:'legends/starplatinum.webp',
+   look:{g1:'#2a1a6b',g2:'#4b2fa8',base:'#7a5fd0',plate:'#d9b98a',accent:'#e0552a',glow:'#c79bff',face:'slab',frame:'stone',ground:'burst',emblem:'fist',layout:'duel'}},
+  user:{id:'jotaro-kujo',name:'Jotaro Kujo',jp:'空条承太郎',params:{strength:'A',speed:'B',iq:'A',endurance:'A',charm:'A'},art:'legends/jotaro.webp'},
+  title:'Stardust Crusaders',line:'He has stopped time before.'}];
+
+/* dressed like any Stand on file, but only for a fight */
+const legends=()=>memo('legends',()=>LEGENDS.map(l=>{const s={...blankStand(),...l.stand,legend:l};s.look=withLook(s);const u={kind:'user',stand:s.id,...l.user,look:{}};u.look=userLook(u,[s]);s.team=[u];return s}));
+const getL=id=>legends().find(s=>s.id===id),isLegend=p=>!!p.s.legend;
+const getS=id=>id==='dummy'?DUMMY():getL(id)||find(id),isDummy=p=>p.s.id==='dummy';
+const usersFor=s=>{if(s.modes)return s.modes;if(s.legend)return s.team;const l=usersOf(s.id);return l.length?l:[standIn(s)]};
 const userOf=(s,id)=>usersFor(s).find(u=>u.id===id)||usersFor(s)[0];
 /* the words the kit was made from; if they change, only the owner is told */
 const stale=s=>LOOKS[s.id]?.text&&LOOKS[s.id].text!==hash([s.main.title,s.main.body,...s.secondary.flatMap(x=>[x.title,x.body]),s.limitations].join('|')).toString(36);
@@ -4667,7 +4763,7 @@ function hudSide(p,i,alt){const c=tone2(p,alt),L=p.s.look;return`<div class="vs-
  <div class="vs-nm"><span class="vs-st face-${L.face}">${esc(showName(p.s))}</span><span class="vs-us">${esc(p.u.name)}</span></div>
  <canvas class="vs-ic" width="440" height="112"></canvas><div class="vs-team"></div></div>`}
 async function fight(cfg,own){
- stop();const{a,b,place,seed}=cfg,A_=cfg.A||[a],B_=cfg.B||[b],mode=D.modes[cfg.mode]||null,my=G={cfg,team:[A_,B_],at:[0,0],mode,figs:new Map(),roster:[],trail:[],dead:false,t:0,acc:0,hold:0,slow:1,slowT:0,speed:1,paused:false,phase:'load',ev:[],shake:0,cam:{x:W/2,y:H/2,z:1},snaps:[],nar:{t:0,until:0},callT:-9,combo:[0,0],comboT:[0,0],sq:[{x:0,v:0},{x:0,v:0},{x:0,v:0},{x:0,v:0}],flash:[0,0],rise:[0,0],ambient:[],wallMarks:[],stat:[{max:0,hits:0,clash:0},{max:0,hits:0,clash:0}],calm:still()};
+ stop();const{a,b,place,seed}=cfg,A_=cfg.A||[a],B_=cfg.B||[b],mode=D.modes[cfg.mode]||null,my=G={cfg,team:[A_,B_],at:[0,0],mode,figs:new Map(),roster:[],dead:false,t:0,acc:0,hold:0,slow:1,slowT:0,speed:1,paused:false,phase:'load',ev:[],shake:0,cam:{x:W/2,y:H/2,z:1},snaps:[],nar:{t:0,until:0},callT:-9,combo:[0,0],comboT:[0,0],sq:[{x:0,v:0},{x:0,v:0},{x:0,v:0},{x:0,v:0}],flash:[0,0],rise:[0,0],ambient:[],wallMarks:[],stat:[{max:0,hits:0,clash:0},{max:0,hits:0,clash:0}],calm:still()};
  const alt=a.s.id===b.s.id;my.pl=[a,b];my.alt=[false,alt];my.col=[tone2(a),tone2(b,alt)];my.look=[LOOK(a.s.id),LOOK(b.s.id)];
  document.body.classList.add('vsing');pal=[my.col[0].g,my.col[1].g,my.col[0].gl,PAP];
  app.innerHTML=`<div class="vs vs-f" style="--lg:${my.col[0].g};--rg:${my.col[1].g};--lf:${my.col[0].f};--rf:${my.col[1].f}"><canvas id="vsc"></canvas>
@@ -4678,7 +4774,7 @@ async function fight(cfg,own){
  document.fonts?.load?.('400 1em "Dela Gothic One"','ゴドッバキガシャンズンメキ決闘残刻無駄オラ勝敗破裂屈折衝撃轟覚醒');document.fonts?.load?.('400 1em "League Gothic"');
  const T=await Promise.all([sfig(a),ufig(a),sfig(b,0,alt),ufig(b,0,alt)]),PT=await Promise.all([spieces(a),spieces(b,0,alt)]);if(my.dead)return;my.pt=PT;loadTeam(my);my.train=isDummy(a)||isDummy(b);my.dsum=[0,0];my.tr={total:0,hits:0,max:0,last:0,log:[],kinds:{}};
  if(T.some(t=>!t)){app.innerHTML=`<div class="vs vs-err"><h2>A picture could not be loaded</h2><a class="slab" href="#duel">Back</a></div>`;return}
- my.sf=[T[0],T[2]];my.uf=[T[1],T[3]];
+ my.sf=[T[0],T[2]];my.uf=[T[1],T[3]];my.figK=[fkey(a),fkey(b,alt)];
  my.S=D.start(setup(my));my.place=D.places[place];mark(my);my.roster=[{t:0,pl:[a,b]}];
  if(my.train)trainer(my);my.ink=A.PLACE[place];size(my);portraits(my);teamHud(my);modeHud(my);const wm=()=>{if(!my.dead)Fz.warm([my.col[0].f,my.col[1].f,my.col[0].gl,my.col[1].gl])};(document.fonts?.ready||Promise.resolve()).then(()=>setTimeout(wm,900));
  my.onres=()=>size(my);addEventListener('resize',my.onres);
@@ -4686,10 +4782,10 @@ async function fight(cfg,own){
  my.onkey=e=>{if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;if(e.key===' '){e.preventDefault();my.phase==='open'?my.skip?.():my.phase==='fight'&&pause(my)}else if(e.key==='Enter'&&my.phase==='open')my.skip?.();else if(e.key==='Escape')location.hash='duel'};addEventListener('keydown',my.onkey);
  $('.vs-ctl').onclick=e=>{const k=e.target.closest('[data-c]')?.dataset.c;if(k==='pause')pause(my);if(k==='speed'){my.speed={1:2,2:.5,.5:1}[my.speed];e.target.textContent=my.speed===.5?'½×':my.speed+'×';Snd.syn.btn()}};
  my.root.addEventListener('click',e=>{if(my.phase==='open'&&!e.target.closest('.vs-ctl'))my.skip?.()});
- Promise.all([sfig(a,270),sfig(b,270,alt)]).then(v=>{if(my.dead||!v[0]||!v[1])return;my.big=v;if(my.tall)gutter(my);for(const i of[0,1])for(const t of[0,1])panel(my,i,!!t)});
+ for(const i of[0,1]){loadBig(my,i);if(isLegend(my.pl[i]))Snd.fetch([...new Set(Object.values(my.look[i].vox).flat()),'tstop','tresume'])}
  if(my.train)Snd.scene('menu');else{Snd.scene('menu',{soft:true});Snd.prepare('fight')}Snd.mood(my.train?'full':'tense',.5);ambient(my);my.last=performance.now();my.raf=requestAnimationFrame(t=>loop(my,t));
  opening(my)}
-function stop(){clipNow?.close(true);const g=G;if(!g)return;G=null;g.dead=true;cancelAnimationFrame(g.raf);removeEventListener('resize',g.onres);removeEventListener('keydown',g.onkey);document.removeEventListener('visibilitychange',g.onvis);(g.timers||[]).forEach(clearTimeout);Fz.clear();document.body.classList.remove('vsing')}
+function stop(){clipNow?.close(true);const g=G;if(!g)return;G=null;g.dead=true;if(g.frozen){g.frozen=false;Snd.thaw()}cancelAnimationFrame(g.raf);removeEventListener('resize',g.onres);removeEventListener('keydown',g.onkey);document.removeEventListener('visibilitychange',g.onvis);(g.timers||[]).forEach(clearTimeout);Fz.clear();document.body.classList.remove('vsing')}
 const later=(g,ms,f)=>{(g.timers=g.timers||[]).push(setTimeout(()=>{if(!g.dead)f()},ms))};
 function pause(g){if(g.phase!=='fight')return;g.paused=!g.paused;const b=$('.vs-ctl [data-c=pause]');if(b)b.textContent=g.paused?'Resume':'Pause';g.root.classList.toggle('paused',g.paused);Snd.syn.btn();Snd.mood(g.paused?'write':'full')}
 function size(g){const vw=innerWidth,vh=innerHeight,d=Math.min(1.5,devicePixelRatio||1)*(g.lowres||1);g.vw=vw;g.vh=vh;g.d=d;g.c.width=Math.round(vw*d);g.c.height=Math.round(vh*d);
@@ -4701,8 +4797,8 @@ function gutter(g){const c=g.gut=cv(g.vw,g.vh),x=c.getContext('2d'),w=g.vw,h=g.v
  for(const[i,s]of[[0,0],[1,1]]){x.save();x.beginPath();s?(x.moveTo(w*.56,0),x.lineTo(w,0),x.lineTo(w,h),x.lineTo(w*.44,h)):(x.moveTo(0,0),x.lineTo(w*.56,0),x.lineTo(w*.44,h),x.lineTo(0,h));x.clip();x.fillStyle=g.col[i].f;x.globalAlpha=.8;const st=15,hx=s?w:0;x.beginPath();for(let j=0;j*st<h;j++)for(let k=0;k*st<w*.5;k++){const X=s?w-k*st-(j&1?st/2:0):k*st+(j&1?st/2:0),Y=j*st,q=(1-k*st/(w*.5))*Math.abs(Y/h-.5)*13;if(q>.8){x.moveTo(X+q,Y);x.arc(X,Y,q,0,TAU)}}x.fill();x.restore()}
  x.fillStyle='rgba(18,10,24,.35)';x.fillRect(0,0,w,h);
  /* upright phones have room to spare: both Stands stand under the panel */
- if(g.tall&&g.sf){const fh=h*.215,y=h-80;for(const i of[0,1]){const f=g.big?.[i]||g.sf[i],s=fh/f.h;x.save();x.translate(i?w*.78:w*.22,y-fh/2);x.scale((i?-1:1)*f.faces*s,s);x.drawImage(f.c,-f.w/2,-f.h/2,f.w,f.h);x.restore()}}}
-function head(x,fig,f,w,h,flip,zoom=1){const[fx,fy,fs]=f,P=.12,iw=fig.w-P*2,ih=fig.h-P*2,s=h/(ih*fs*2.1)*zoom;x.save();x.translate(w/2,h*.5);x.scale((flip?-1:1)*fig.faces*s,s);x.drawImage(fig.c,-fx*iw-P,-fy*ih-P,fig.w,fig.h);x.restore()}
+ if(g.tall&&g.sf){const fh=h*.215,y=h-80;for(const i of[0,1]){const f=g.big?.[i]||g.sf[i];if(!f)continue;const s=fh/f.h;x.save();x.translate(i?w*.78:w*.22,y-fh/2);x.scale((i?-1:1)*f.faces*s,s);x.drawImage(f.c,-f.w/2,-f.h/2,f.w,f.h);x.restore()}}}
+function head(x,fig,f,w,h,flip,zoom=1){if(!fig)return;const[fx,fy,fs]=f,P=.12,iw=fig.w-P*2,ih=fig.h-P*2,s=h/(ih*fs*2.1)*zoom;x.save();x.translate(w/2,h*.5);x.scale((flip?-1:1)*fig.faces*s,s);x.drawImage(fig.c,-fx*iw-P,-fy*ih-P,fig.w,fig.h);x.restore()}
 function portraits(g){$$('.vs-por canvas').forEach((c,i)=>{const x=c.getContext('2d'),col=g.col[i];x.fillStyle=col.f;x.fillRect(0,0,132,132);x.fillStyle=col.g;A.poly2(x,[[0,132],[0,60],[132,20],[132,132]]);x.fill();x.save();x.translate(i?16:-16,-8);head(x,g.sf[i],g.look[i].face,132,132,i===1,1.15);x.restore();x.save();x.translate(i?-36:36,34);head(x,g.uf[i],uface(g.pl[i]).face,132,132,i===1,.8);x.restore()})}
 /* ---------- time ---------- */
 function mark(g){for(const b of g.S.obs){b.rx=b.x;b.ry=b.y;b.ra=b.a}for(const f of g.S.F){if(f.k.orbs)for(const o of f.k.orbs){o.rx=o.x;o.ry=o.y}f.rx=f.x;f.ry=f.y;f.rsx=f.sx;f.rsy=f.sy}}
@@ -4770,65 +4866,83 @@ const WORLD={
 const MODES=[
  ['duel','決闘','Duel','One against one. Nothing else.','#b3123f','#ffc21a'],
  ['team','団体戦','Team Battle','Whoever falls is replaced. The room stays wrecked and the winner keeps only what they have left.','#1f5f8f','#7ff0e0'],
+ ['legend','伝説','Legends','Yours against one of the originals, at full strength. Alone, or one after another.','#2a1a6b','#ffd24a'],
  ['cup','大会','Tournament','Everybody, in a bracket, until one is left.','#8a5a12','#ffe14a'],
  ['gauntlet','勝ち抜き','Gauntlet','One against everyone, one at a time. A breath between each.','#7a1f7a','#ff8ab8'],
- ['break','突破','Breakthrough','Five rooms in a row. Break a wall and the fight goes through it. Lose your last room and you lose.','#8c3a10','#ffb02e'],
- ['rewind','逆行','Rewind','Each may take back their own death, once: five seconds undone, and they remember.','#1d2a6b','#b08aff'],
+ ['walls','突破','Breakthrough','A duel, but the walls only take so much. Go through one and the fight goes on in the next room.','#8c3a10','#ffb02e'],
  ['fate','運命','Fate','A card every twelve seconds. Until the next one, it is true.','#4a1060','#ffe27a'],
- ['trade','取違','Wrong Hands','Every eighteen seconds the two users find themselves with each other’s Stand.','#0f5a5c','#8fffc8'],
  ['inherit','継承','Inheritance','A team battle where the next one takes over what the fallen was best at.','#6b1a2c','#ff9a7a'],
  ['bomb','時限','Time Bomb','One of them is holding it. Hit the other to hand it over. Nobody knows how long is left.','#3a3a12','#e0ff4a'],
  ['colossus','巨人','Colossus','One of them is enormous. The others come one after another.','#33284a','#cfc6e4'],
  ['tour','漫遊','Grand Tour','Every fifteen seconds they are somewhere else.','#146b4a','#e8ff9a']];
 const MODE=id=>MODES.find(m=>m[0]===id)||MODES[0],isRelay=id=>!!D.modes[id]?.teams;
-const setup=(g,fate)=>({f:[spec(g.team[0][0]),spec(g.team[1][0])],teams:g.team.map(t=>t.map(spec)),mode:g.cfg.mode,place:g.cfg.place,seed:g.cfg.seed,...(fate&&fate.length?{fate}:{})});
-const standing=(g,i)=>{const S=g.S,f=S.F[i],k=Math.max(0,f.hp/f.maxhp),m=S.m;if(S.mode?.teams){const n=g.team[i].length;return(n-1-m.n[i]+(m.next===i?-k:0)+k)/n}if(m.pos!==undefined)return k*.35+.65*(i?4-m.pos:m.pos)/4;return k};
-/* one step of the fight, whatever it turns into */
-function advance(g){mark(g);const Z=D.step(g.S);if(Z!==g.S){/* time has been turned back: what came after never happened */g.S=Z;const R=g.rec;if(R)for(const k of['h','e'])R[k]=R[k].filter(q=>q.t<Z.t);if(R)R.s=R.s.filter(s=>s[0]<Z.t);mark(g);for(const i of[0,1]){g.hp&&(g.hp[i]=Math.max(0,Z.F[i].hp/Z.F[i].maxhp));barNow(g,i)}g.lagp=null;g.root.classList.remove('undo');g.trail=g.trail.slice(0,-100);return}
- sample(g);if(g.S.t%3===0&&g.mode?.id==='rewind'&&!g.S.lull){g.trail.push(g.S.F.map(f=>[f.x,f.y,f.sx,f.sy,f.face]));if(g.trail.length>110)g.trail.shift()}
- for(const e of g.S.ev){note(g,e);reseat(g,e);happen(g,e)}}
+const setup=g=>({f:[spec(g.team[0][0]),spec(g.team[1][0])],teams:g.team.map(t=>t.map(spec)),mode:g.cfg.mode,place:g.cfg.place,seed:g.cfg.seed});
+const standing=(g,i)=>{const S=g.S,f=S.F[i],k=Math.max(0,f.hp/f.maxhp),m=S.m;if(S.mode?.teams){const n=g.team[i].length;return(n-1-m.n[i]+(m.next===i?-k:0)+k)/n}return k};
+/* one step of the fight */
+function advance(g){mark(g);D.step(g.S);sample(g);for(const e of g.S.ev){note(g,e);reseat(g,e);happen(g,e)}}
 const barNow=(g,i)=>{const b=$$('.vs-side .vs-bar')[i];if(!b)return;const p=Math.max(0,g.S.F[i].hp/g.S.F[i].maxhp),t=`translateX(${(i?-1:1)*(1-p)*100}%)`;$('.vhp',b).style.transform=t;$('.vlag',b).style.transform=t};
 /* pictures of everyone who may come in, ready before they do */
 const fkey=(p,alt)=>pid(p)+(alt?'!':'');
 async function loadFig(g,p,alt){const k=fkey(p,alt);if(g.figs.has(k))return g.figs.get(k);const v=await Promise.all([sfig(p,undefined,alt),ufig(p,undefined,alt),spieces(p,undefined,alt)]);if(v[0]&&v[1])g.figs.set(k,v);return v}
-function loadTeam(g){const L=[];for(const i of[0,1])for(const p of g.team[i])L.push([p,false],...(i?[[p,true]]:[]));if(g.mode?.id==='trade'){const[a,b]=[g.team[0][0],g.team[1][0]];L.push([{s:b.s,u:a.u},false],[{s:a.s,u:b.u},false])}(async()=>{for(const[p,alt]of L){if(g.dead)return;if(alt&&!g.team[0].some(q=>q.s.id===p.s.id))continue;await loadFig(g,p,alt)}})()}
+function loadTeam(g){const L=[];for(const i of[0,1])for(const p of g.team[i]){L.push([p,false]);if(i&&g.team[0].some(q=>q.s.id===p.s.id))L.push([p,true])}(async()=>{for(const[p,alt]of L){if(g.dead)return;await loadFig(g,p,alt)}})()}
+/* the large picture, for panels that cut across the page: only for whoever is in, and for whoever is next */
+function loadBig(g,i){const p=g.pl[i],alt=g.alt[i];g.big=g.big||[null,null];const k=g.bigK=g.bigK||['',''],key=fkey(p,alt);if(k[i]===key&&g.big[i])return;k[i]=key;g.big[i]=null;sfig(p,270,alt).then(f=>{if(g.dead||!f||g.bigK[i]!==key)return;g.big[i]=f;g.pans={};if(g.tall)gutter(g)});const n=g.team[i][g.at[i]+1];if(n)sfig(n,270,i===1&&n.s.id===g.pl[0].s.id)}
 /* a different pair takes side i */
-function seat(g,i,p,quiet){g.pl[i]=p;const alt=g.pl[0].s.id===g.pl[1].s.id;g.alt=[false,alt];for(const j of[0,1]){const q=g.pl[j],al=j===1&&alt,set=v=>{if(!v[0]||g.pl[j]!==q)return;g.sf[j]=v[0];g.uf[j]=v[1];g.pt[j]=v[2]};g.col[j]=tone2(q,al);g.look[j]=LOOK(q.s.id);const v=g.figs.get(fkey(q,al));if(v)set(v);else loadFig(g,q,al).then(set)}
- g.pans={};if(g.clip)return;g.big=g.big?[...g.big]:null;sfig(p,270,i===1&&alt).then(f=>{if(f&&g.big&&g.pl[i]===p){g.big[i]=f;g.pans={}}});if(quiet)return;
- const S=$$('.vs-side');S[i].outerHTML=hudSide(p,i,i===1&&alt);g.en=null;g.ic=null;g.hp=g.hp||[1,1];g.hp[i]=Math.max(0,g.S.F[i].hp/g.S.F[i].maxhp);if(g.lagp)g.lagp[i]=g.hp[i];barNow(g,i);portraits(g);g.root.style.setProperty(i?'--rg':'--lg',g.col[i].g);g.root.style.setProperty(i?'--rf':'--lf',g.col[i].f);pal=[g.col[0].g,g.col[1].g,g.col[0].gl,PAP];gutter(g);teamHud(g);Fz.warm([g.col[i].f,g.col[i].gl])}
-function reseat(g,e){if(e.e==='enter'){g.at[e.i]=e.n;seat(g,e.i,g.team[e.i][e.n]);g.rise[e.i]=g.clip?1:.01;if(!g.clip)g.roster.push({t:g.S.t,pl:[...g.pl]})}
- else if(e.e==='trade'){const[a,b]=g.pl;seat(g,0,{s:b.s,u:a.u},true);seat(g,1,{s:a.s,u:b.u});if(!g.clip){seat(g,0,g.pl[0]);g.roster.push({t:g.S.t,pl:[...g.pl]})}}
- else if(e.e==='room'){g.ink=A.PLACE[e.id];g.bg=A.backdrop(e.id,g.bp,H);g.wallMarks=[];g.gust=null;g.wheel=g.wheel;ambient(g);if(!g.clip){g.cam.x=W/2}}}
-function teamHud(g){if(!g.mode)return;$$('.vs-team').forEach((e,i)=>{const L=g.team[i];if(isRelay(g.mode.id)&&(g.team[0].length>1||g.team[1].length>1)){e.innerHTML=L.map((p,n)=>`<span class="${n<g.at[i]?'out':n===g.at[i]?'on':''}" style="--gl:${p.s.look.glow};--f:${fieldOf(p.s.look)}" title="${esc(p.s.name)}"><canvas width="64" height="64"></canvas></span>`).join('');L.forEach((p,n)=>loadFig(g,p,false).then(v=>{const c=$$('canvas',e)[n];if(!c||!v[0])return;const x=c.getContext('2d');x.fillStyle=fieldOf(p.s.look);x.fillRect(0,0,64,64);head(x,v[0],LOOK(p.s.id).face,64,64,i===1,1.05)}))}else e.innerHTML=g.mode.id==='rewind'?'<em></em>':''})}
+function seat(g,i,p,quiet){const was=g.alt[1],before=[...g.pl];g.pl[i]=p;const alt=g.pl[0].s.id===g.pl[1].s.id;g.alt=[false,alt];
+ /* the other one only changes if the two have just become, or stopped being, the same Stand */
+ for(const j of[0,1]){if(j!==i&&was===alt)continue;const q=g.pl[j],al=j===1&&alt,key=fkey(q,al);g.col[j]=tone2(q,al);g.look[j]=LOOK(q.s.id);g.figK=g.figK||['',''];g.figK[j]=key;const set=v=>{if(!v||!v[0]||g.figK[j]!==key)return false;g.sf[j]=v[0];g.uf[j]=v[1];g.pt[j]=v[2];return true};
+  /* never in the last one's clothes: if the picture is not there yet, nobody is drawn until it is */
+  if(!set(g.figs.get(key))){g.sf[j]=g.uf[j]=g.pt[j]=null;loadFig(g,q,al).then(v=>{if(set(v)&&!g.dead&&!g.clip){portraits(g);gutter(g)}})}}
+ g.pans={};if(g.clip||quiet)return;for(const j of[0,1])loadBig(g,j);
+ for(const j of[0,1]){if(j!==i&&was===alt)continue;const S=$$('.vs-side');if(!S[j])return;S[j].outerHTML=hudSide(g.pl[j],j,j===1&&alt);g.hp=g.hp||[1,1];g.hp[j]=Math.max(0,g.S.F[j].hp/g.S.F[j].maxhp);clearTimeout(g['lag'+j]);if(g.lagp)g.lagp[j]=g.hp[j];barNow(g,j);g.root.style.setProperty(j?'--rg':'--lg',g.col[j].g);g.root.style.setProperty(j?'--rf':'--lf',g.col[j].f)}
+ g.en=null;g.ic=null;g.combo[i]=0;g.dsum[i]=0;if(g.wd)g.wd[i]={t:-9,pr:0,n:0};if(g.flood&&g.flood.i===i)g.flood=null;if(g.arm&&g.arm.i===i)g.arm=null;portraits(g);pal=[g.col[0].g,g.col[1].g,g.col[0].gl,PAP];gutter(g);teamHud(g);Fz.warm([g.col[i].f,g.col[i].gl])}
+function reseat(g,e){if(e.e==='enter'){g.at=[...g.at];g.at[e.i]=e.n;seat(g,e.i,g.team[e.i][e.n]);g.rise[e.i]=g.clip||g.calm?1:.01;if(!g.clip)g.roster.push({t:g.S.t,pl:[...g.pl]})}
+ else if(e.e==='room'){g.ink=A.PLACE[e.id];g.bg=A.backdrop(e.id,g.bp,H);g.wallMarks=[];g.gust=null;ambient(g);if(!g.clip){g.cam.x=W/2}}
+ else if(e.e==='breach')breached(g,e);
+ else if(e.e==='stop')g.still={i:e.i,x:e.x,y:e.y,t:0,out:0};else if(e.e==='resume'&&g.still)g.still.out=.0001}
+/* the fight has gone through a wall: everything is now measured from the new room, and the view has that far to go */
+function breached(g,e){const S=g.S,m=S.m;g.marks=g.marks||{};g.marks[e.far]=g.wallMarks;g.wallMarks=g.marks[m.pos]||[];g.far={off:e.dx,room:m.mem[e.far].room,bg:g.bg,ink:g.ink,marks:g.marks[e.far],k:e.k,y:e.y,t:0,hole:m.mem[e.far].hole};g.pan=e.dx;g.panT=0;g.focus=null;g.gust=null;g.lash=g.arm=g.beam=null;Fz.shift(e.dx);
+ for(const f of S.F){f.rx=f.x;f.ry=f.y;f.rsx=f.sx;f.rsy=f.sy;if(f.k.orbs)for(const o of f.k.orbs){o.rx=o.x;o.ry=o.y}}
+ g.ink=A.PLACE[e.id];g.bg=A.backdrop(e.id,g.bp,H);g.place=D.places[e.id];ambient(g)}
+function teamHud(g){if(!g.mode)return;$$('.vs-team').forEach((e,i)=>{const L=g.team[i];if(isRelay(g.mode.id)&&(g.team[0].length>1||g.team[1].length>1)){e.innerHTML=L.map((p,n)=>`<span class="${n<g.at[i]?'out':n===g.at[i]?'on':''}" style="--gl:${p.s.look.glow};--f:${fieldOf(p.s.look)}" title="${esc(p.s.name)}"><canvas width="64" height="64"></canvas></span>`).join('');L.forEach((p,n)=>loadFig(g,p,false).then(v=>{const c=$$('canvas',e)[n];if(!c||!v[0])return;const x=c.getContext('2d');x.fillStyle=fieldOf(p.s.look);x.fillRect(0,0,64,64);head(x,v[0],LOOK(p.s.id).face,64,64,i===1,1.05)}))}else e.innerHTML=''})}
 /* a small strip under the clock that says what is true right now */
 function modeHud(g){const e=$('.vs-mode');if(!e||!g.mode)return;const S=g.S,m=S.m;let h='',k=0;switch(g.mode.id){
  case'fate':{const c=m.card&&S.mode.cards[m.card];if(c){h=`<i>${c.jp}</i><b>${c.name}</b><u></u>`;k=1-m.t/720}break}
- case'trade':h=`<b>Trade</b><u></u>`;k=1-m.t/1080;break;case'tour':h=`<b>Next</b><u></u>`;k=1-m.t/900;break;
- case'break':h=`<div class="vm-t">${m.rooms.map((q,n)=>`<s class="${n===m.pos?'on':''}" style="--gl:${n<2?g.col[0].gl:n>2?g.col[1].gl:'var(--gold)'}"></s>`).join('')}</div>`;break;
+ case'tour':h=`<b>Next</b><u></u>`;k=1-m.t/900;break;
+ case'walls':h=m.n?`<b>Room ${Object.keys(m.ids).length}</b>`:'';break;
  case'bomb':h=m.wait>0?'<b>Gone off</b>':`<b>${esc(g.pl[m.h].u.name==='Unknown User'?g.pl[m.h].s.name:g.pl[m.h].u.name.split(' ')[0])}</b>`;break;
- case'rewind':{const t=$$('.vs-team em');t.forEach((q,i)=>{const s=m.left[i]>0?'逆行':'';if(q.textContent!==s)q.textContent=s});break}
- case'team':case'inherit':case'gauntlet':case'colossus':h=g.team[0].length+g.team[1].length>2?`<b>${g.team[0].length-m.n[0]} : ${g.team[1].length-m.n[1]}</b>`:'';break}
+ case'team':case'inherit':case'gauntlet':case'colossus':case'legend':h=g.team[0].length+g.team[1].length>2?`<b>${g.team[0].length-m.n[0]} : ${g.team[1].length-m.n[1]}</b>`:'';break}
  if(g.mh!==h){g.mh=h;e.innerHTML=h;e.classList.toggle('on',!!h);if(h&&g.phase==='fight'&&!g.calm)e.animate([{scale:1.4},{scale:1}],{duration:260,easing:'cubic-bezier(.2,1.6,.4,1)'})}const u=$('u',e);if(u)u.style.width=Math.max(0,k*100).toFixed(1)+'%'}
-function modeEnd(g,w){const S=g.S,m=S.m,p=g.pl[w];if(w<0)return'Neither is standing';switch(g.mode.id){case'gauntlet':{const k=m.lost[1].length+(w===0?0:0),n=g.team[1].length;return w===0?`Beat all ${n}`:`${g.team[0][0].s.name} beat ${k} of ${n}`}case'team':case'inherit':{const l=g.team[w].length-m.n[w];return l===1?'The last one standing':`${l} still standing`}case'colossus':return w===0?'Nobody was enough':'Brought down';case'break':return S.over.by==='breach'?'Through every wall':S.over.by==='time'?'Further in when time ran out':'The winner';case'rewind':return m.fate.length?'In the end, anyway':'The winner';case'trade':return m.sw?'With somebody else’s Stand':'With their own Stand, again';case'fate':return`After ${m.seen} card${m.seen===1?'':'s'}`;case'tour':return`Across ${m.n+1} places`;case'bomb':return m.n?`After ${m.n} explosion${m.n===1?'':'s'}`:'Before it ever went off'}return'The winner'}
+function modeEnd(g,w){const S=g.S,m=S.m,p=g.pl[w];if(w<0)return'Neither is standing';switch(g.mode.id){case'gauntlet':{const k=m.lost[1].length+(w===0?0:0),n=g.team[1].length;return w===0?`Beat all ${n}`:`${g.team[0][0].s.name} beat ${k} of ${n}`}case'team':case'inherit':{const l=g.team[w].length-m.n[w];return l===1?'The last one standing':`${l} still standing`}case'colossus':return w===0?'Nobody was enough':'Brought down';case'walls':return m.n?`Across ${Object.keys(m.ids).length} rooms`:'The winner';case'legend':return w===0?(m.n[0]?`It took ${m.n[0]+1}`:'A legend falls'):m.lost[0].length>1?`Stopped all ${m.lost[0].length}`:'The legend stands';case'fate':return`After ${m.seen} card${m.seen===1?'':'s'}`;case'tour':return`Across ${m.n+1} places`;case'bomb':return m.n?`After ${m.n} explosion${m.n===1?'':'s'}`:'Before it ever went off'}return'The winner'}
 const S_lull=g=>g.S.lull>0?Math.max(0,Math.min(1,(g.S.lull-50)/60)):1;
 const CARDC=['#4a1060','#8c1030','#12306b','#0f5a5c','#7a3a10','#33284a'];
 const MATCH={
- fell(g,e){const o=g.col[1-e.i],V=g.pl[e.i],K_=g.pl[1-e.i];if(e.last)return;S0.ko(e.x);Fz.star(e.x,e.y,2.2,PAP,{life:.3,col2:'#ffe14a'});Fz.ring(e.x,e.y,6,PAP,.5,.8);Fz.ring(e.x,e.y,4,o.gl,.3,.7);Fz.flash(2);quake(g,.7);frz(g,220);slowmo(g,.35,1.1);buzz([50,30,90]);BAM(e.x,e.y-1.3,'撃破','#ffe14a',1.9);const p=toScr(g,e.x,e.y);Fz.lines(p.x,p.y,90,.9,K);punchIn(g,e.x,e.y,1.35,1.2);later(g,700,()=>banner(g,`${V.s.name} falls`,'敗'));say(g,[`${K_.s.name} was still standing. There was somebody else to face.`],8);g.at[e.i]=e.n;const s=$$('.vs-team')[e.i];if(s)$$('span',s)[e.n]?.classList.add('out')},
- enter(g,e){const p=g.pl[e.i];if(!g.calm){const t0=performance.now();(function f(){if(g.dead)return;const k=Math.min(1,(performance.now()-t0)/620);g.rise[e.i]=k;if(k<1)requestAnimationFrame(f)})()}else g.rise[e.i]=1;if(g.clip){g.rise[e.i]=1;return}Fz.ring(e.x,e.y,3,g.col[e.i].gl,.3,.6);Fz.dust(e.x,e.y+.8,10,0,-1,1.4);Snd.play('summon',{g:.7});Snd.motif(p.s);callout(g,e.i,0,e.gift?'継承':'参戦',p.s.name);
+ fell(g,e){const o=g.col[1-e.i],V=g.pl[e.i],K_=g.pl[1-e.i];if(e.last)return;S0.ko(e.x);Fz.star(e.x,e.y,2.2,PAP,{life:.3,col2:'#ffe14a'});Fz.ring(e.x,e.y,6,PAP,.5,.8);Fz.ring(e.x,e.y,4,o.gl,.3,.7);Fz.flash(2);quake(g,.7);frz(g,220);slowmo(g,.35,1.1);buzz([50,30,90]);BAM(e.x,e.y-1.3,'撃破','#ffe14a',1.9);const p=toScr(g,e.x,e.y);Fz.lines(p.x,p.y,90,.9,K);punchIn(g,e.x,e.y,1.35,1.2);if(!g.clip)later(g,700,()=>banner(g,`${V.s.name} falls`,'敗'));say(g,[`${K_.s.name} was still standing. There was somebody else to face.`],8);if(g.clip)return;const s=$$('.vs-team')[e.i];if(s)$$('span',s)[e.n]?.classList.add('out')},
+ enter(g,e){const p=g.pl[e.i];if(g.clip)g.rise[e.i]=1;else if(!g.calm){const t0=performance.now();(function f(){if(g.dead)return;const k=Math.min(1,(performance.now()-t0)/620);g.rise[e.i]=k;if(k<1)requestAnimationFrame(f)})()}else g.rise[e.i]=1;if(g.clip)return;Fz.ring(e.x,e.y,3,g.col[e.i].gl,.3,.6);Fz.dust(e.x,e.y+.8,10,0,-1,1.4);Snd.play('summon',{g:.7});Snd.motif(p.s);if(g.mode?.id==='legend'&&e.i===0)later(g,700,()=>vox(g,1,'next'));callout(g,e.i,0,e.gift?'継承':'参戦',p.s.name);
   if(e.gift){const n=(e.gift.k==='stand'?PARAMS:UPARAMS).find(q=>q[0]===e.gift.p)?.[1]||e.gift.p;later(g,900,()=>word_(g,e.i,`${n.replace('Destructive ','').toUpperCase()} ${e.gift.g}`,'#ffe14a',9));say(g,[`What the fallen was best at was not lost. ${n}: ${e.gift.g}.`],9)}else say(g,[`${p.s.name} stepped in.`,`${uname(g,e.i)} had been waiting.`],8)},
  mended(g,e){Fz.ring(e.x,e.y,2.4,'#8fffc8',.2,.5);word_(g,e.i,'A BREATH','#8fffc8',6,1)},
- undo(g,e){S0.ko(e.x);S0.rewind();Fz.flash(1);frz(g,160);quake(g,.5);g.undoT=g.t;g.undoI=e.i;if(!g.clip){g.root.classList.add('undo');later(g,380,()=>banner(g,'One more second','逆行'))}BAM(e.x,e.y-1.2,'否','#b08aff',2);say(g,[`${uname(g,e.i)} did not accept that.`,'No. Not like that.'],9);Snd.duck(.25,1.6)},
- again(g,e){S0.rewind();Fz.flash(2);const c=g.col[e.i];Fz.ring(e.x,e.y,7,c.gl,.4,.7);for(let k=0;k<4;k++)Fz.kana(e.x+r(-2,2),e.y+r(-1.6,1),'逆',r(.7,1.2),'#b08aff',{life:1.2});if(!g.clip){g.root.classList.remove('undo');g.root.classList.add('turn');later(g,420,()=>g.root.classList.remove('turn'))}say(g,[`${uname(g,e.i)} had seen this before.`],9);word_(g,e.i,'REMEMBERS','#b08aff',9,1)},
  card(g,e){const c=g.S.mode.cards[e.id];if(!g.clip){const o=$('.vs-open');o.className='vs-open on tarot';o.innerHTML=`<div class="vs-tarot" style="--tc:${CARDC[Object.keys(g.S.mode.cards).indexOf(e.id)%6]}"><svg viewBox="0 0 100 100" aria-hidden="true">${Array.from({length:16},(_,k)=>`<path d="M50 50L${50+48*Math.cos(k*.3927-.07)} ${50+48*Math.sin(k*.3927-.07)}L${50+48*Math.cos(k*.3927+.07)} ${50+48*Math.sin(k*.3927+.07)}Z"/>`).join('')}</svg><i>${c.jp}</i><b>${c.name}</b><p>${c.line}</p></div>`;later(g,1700,()=>{if(o.classList.contains('tarot')){o.className='vs-open';o.innerHTML=''}})}S0.ring(W/2);S0.refract(W/2);Snd.syn.paper();Fz.flash(1);slowmo(g,.35,.5);say(g,[c.line],7);modeHud(g);
   if(e.id==='wheel')for(const f of g.S.F){Fz.ring(f.x,f.y,2.6,'#ffe27a',.25,.5);Fz.star(f.x,f.y,1.4,'#ffe27a',{life:.2})}if(e.id==='hanged'||e.id==='fool')S0.gust();if(e.id==='tower')S0.rumble()},
  scythe(g,e){S0.fin(e.x);Fz.flash(2);frz(g,260);quake(g,.7);Fz.slash(e.x,e.y,-.7,5,'#fdf4e1');Fz.slash(e.x,e.y,.6,4,'#b08aff');BAM(e.x,e.y-1.2,'死','#fdf4e1',2.4);say(g,['That was the one that counted.'],9);buzz([60,30,60])},
  'bomb pass'(g,e){S0.click(e.x);S0.stick(e.x);Fz.ring(e.x,e.y,1.6,'#e0ff4a',.16,.3);word_(g,e.i,'YOURS NOW','#e0ff4a',6,1);say(g,[`${uname(g,e.i)} was holding it now.`,'It changed hands.'],2);modeHud(g)},
  'bomb tick'(g,e){S0.tick(W/2);S0.click(W/2)},'bomb new'(g,e){S0.ring(e.x);say(g,[`Another one. ${uname(g,e.i)} had it first.`],4);modeHud(g)},
  'bomb boom'(g,e){S0.boom(e.x);Fz.flash(2);quake(g,.8);frz(g,160);Fz.star(e.x,e.y,4,'#ffc21a',{life:.4,col2:'#fff3b0'});Fz.star(e.x,e.y,2.8,'#ff5a1a',{life:.5});Fz.ring(e.x,e.y,5,PAP,.5,.6);for(let k=0;k<26;k++)Fz.flame(e.x,e.y,1.4);BAM(e.x,e.y-1.4,'ドッカァン','#ffe14a',1.6);say(g,[`${uname(g,e.i)} was still holding it.`],9);buzz([40,30,90]);modeHud(g)},
- 'trade soon'(g){S0.wind(W/2);say(g,['Something was about to change hands.'],3)},
- trade(g,e){S0.evolve(W/2);S0.refract(W/2);Fz.flash(2);frz(g,200);const[a,b]=g.S.F;g.beam={x:a.x,y:a.y,x2:b.x,y2:b.y,c:'#8fffc8',t:.6};for(const f of[a,b]){Fz.ring(f.x,f.y,4,g.col[f.i].gl,.3,.6);Fz.star(f.x,f.y,1.8,'#8fffc8',{life:.25})}if(!g.clip)banner(g,'Wrong hands','取違');say(g,[`${uname(g,0)} looked up and saw somebody else's Stand.`,'Nobody had asked the Stands.'],9)},
- wall(g,e){S0.crack(e.x);if(e.left<45)say(g,['That wall would not take another.'],3)},
- breach(g,e){S0.boom(e.x);S0.slam(e.x,1);Fz.flash(2);frz(g,170);quake(g,.8);for(let k=0;k<3;k++)Fz.bits(e.x,e.y+(k-1)*1.2,20,[g.ink.floor,K,g.ink.edge,PAP],1,{v:2.2,dx:e.k?8:-8});Fz.dust(e.x,e.y,20,e.k?3:-3,0,2);BAM(e.x+(e.k?-1.6:1.6),e.y-1,'ドゴォォン','#ffb02e',1.7);const m=g.S.m,n=m.pos+(e.k?1:-1),id=m.rooms[n];say(g,e.ko?[`${uname(g,e.i)} was driven out of the room.`]:['The wall gave way, and so did everything behind it.'],8);if(id&&!g.clip){A.backdrop(id,g.bp,H)}buzz([50,30,60])},
+ wall(g,e){S0.crack(e.x);Fz.bits(e.x,e.y,5,[g.ink.floor,K,g.ink.edge],.5,{dx:e.k?-3:3});if(e.left<45){if(!g.clip&&!g.S.sudden)A.backdrop(g.S.mode.beyond(g.S.m,e.k),g.bp,H);say(g,['That wall would not take another.'],3)}},
+ breach(g,e){const x=e.x,y=e.y,s=e.k?1:-1;S0.boom(x);S0.slam(x,1);Fz.flash(2);frz(g,190);quake(g,.85);for(let k=0;k<4;k++)Fz.bits(x-s*1.4,y+(k-1.5)*.8,16,[g.far.ink.floor,K,g.far.ink.edge,PAP],.8,{v:1.8,dx:s*9});Fz.star(x-s*D.GAP,y,2.6,PAP,{life:.26,col2:'#ffe14a'});Fz.ring(x-s*D.GAP,y,4.5,PAP,.4,.6);Fz.dust(x-s,y,22,s*5,0,2.2);Fz.kana(x-s*3,y-1.6,'ドゴォォン',1.8,'#ffb02e',{life:1.1,vx:0,shake:.04});slowmo(g,.3,.42);say(g,['The wall gave way, and so did everything behind it.',`${uname(g,e.i)} left the room the short way.`],8);buzz([50,30,60]);
+  if(!g.clip){const P=D.places[e.id];later(g,1250,()=>tab(g,P))}},
+ through(g){const f=g.S.F.find(f=>f.launched>0);if(f)Fz.dust(f.x,f.y,6)},
+ /* STAR PLATINUM */
+ worldcall(g,e,f,c){vox(g,e.i,'world');callout(g,e.i,0,'時止','Star Platinum: The World');Fz.ring(e.x,e.y,2.6,c.gl,.2,.5);for(let k=0;k<4;k++)Fz.kana(e.x+r(-1.6,1.6),e.y+r(-1.4,.6),'ゴ',r(.8,1.2),c.gl,{life:1.2});g.focus=null;punchIn(g,f.x,f.y,1.28,2);slowmo(g,.32,1.75);say(g,['Star Platinum: The World.'],8)},
+ soon(g,e){vox(g,e.i,'resume')},
+ stop(g,e){g.flash=[0,0];S0.frozen();Fz.flash(2);frz(g,240);quake(g,.3);word_(g,e.i,'TIME HAS STOPPED','#ffe14a',9);say(g,['Two seconds. Nobody else had any of them.'],9);if(!g.clip&&!g.frozen){g.frozen=true;Snd.freeze()}buzz([20,30,20])},
+ stillhit(g,e){const c=g.col[e.i];Fz.fist(g.pl[e.i].s.id,g.look[e.i].fist,g.S.F[e.i].sx,g.S.F[e.i].sy,e.x,e.y,.9,.5);Fz.star(e.x,e.y,r(.4,.65),c.gl,{life:.3});S0.flurry(e.x,Math.min(1,e.n/16));if(e.n%4===1)S0.fists();g.flash[1-e.i]=0},
+ flick(g,e){S0.click(e.x);Fz.ring(e.x,e.y,.8,g.col[e.i].gl,.1,.3);word_(g,e.i,'TURNED ROUND',null,3)},
+ resume(g,e){S0.thawed();Fz.flash(2);frz(g,90);const o=g.S.F[1-e.i];Fz.ring(o.x,o.y,5,PAP,.4,.5);if(e.n){Fz.star(o.x,o.y,3,g.col[e.i].gl,{life:.3});BAM(o.x,o.y-1.4,'オラァ','#ffe14a',1.6);quake(g,.6);slowmo(g,.4,.5)}say(g,['And then time moved again.'],9);if(g.frozen){g.frozen=false;Snd.thaw()}buzz([30,20,80])},
+ caught(g,e){S0.thud(e.x,'metal',8);Fz.ring(e.x,e.y,1.1,g.col[e.i].gl,.14,.3);Fz.spark(e.x,e.y,7);word_(g,e.i,'CAUGHT','#ffe14a',4);frz(g,40);say(g,[`It caught the ${word(e.type)} out of the air.`,`The ${word(e.type)} stopped between two fingers.`],3)},
+ inhale(g,e){S0.gust();word_(g,e.i,'DEEP BREATH',null,3);say(g,['It breathed in, and the room leaned toward it.'],3)},
+ angry(g,e){vox(g,e.i,'angry');say(g,[`${uname(g,e.i)} was angry now. It did not show.`],9)},
+ feign(g,e){S0.ko(e.x);Fz.ring(e.x,e.y,5,PAP,.4,.8);quake(g,.5);frz(g,200);slowmo(g,.4,.9);Snd.duck(.15,2.4);g.heartT=g.t;say(g,[`${uname(g,e.i)} did not get up.`],9);for(let k=0;k<3;k++)later(g,k*520+200,()=>Snd.syn.heart())},
+ heartbeat(g,e,f,c){Snd.syn.heart();S0.awaken();vox(g,e.i,'rise');Fz.flash(2);Fz.ring(e.x,e.y,6,c.gl,.5,.7);Fz.star(e.x,e.y,2,c.gl,{life:.25});quake(g,.4);g.flood={i:e.i,t:0};BAM(e.x,e.y-1.4,'ドクン','#ff5aa6',1.5);callout(g,e.i,0,'心臓','It had only stopped his heart');say(g,['Star Platinum had been holding his heart still.'],9);buzz([20,60,20])},
  room(g,e){const P=D.places[e.id];Fz.flash(1);if(g.clip)return;later(g,g.mode?.id==='fate'?1750:30,()=>{const o=$('.vs-open');o.className='vs-open on room';o.innerHTML=`<div class="vs-room ${e.side===undefined||e.side?'r':'l'}"><i>${P.jp}</i><b>${P.name}</b></div>`;later(g,1300,()=>{if(o.classList.contains('room')){o.className='vs-open';o.innerHTML=''}})});Snd.syn.whoosh(e.side?1:-1);say(g,[P.line],6);modeHud(g)},
  leaving(g){const m=g.S.m,id=m.l[m.n%m.l.length];if(!g.clip)A.backdrop(id,g.bp,H);S0.wind(W/2)}};
 /* things the rules put into the picture */
@@ -4836,9 +4950,27 @@ let moonC=null;
 function modeFx(g,x,t,dt,al){const S=g.S,m=S.m;if(!S.mode)return;
  if(m.h!==undefined&&!(m.wait>0)&&!S.over){const f=S.F[m.h],X=lerp(f.rx??f.x,f.x,al)+f.face*-.75,Y=lerp(f.ry??f.y,f.y,al)-.75,left=m.fuse-m.t,k=left<240?1-left/240:0,b=1+.12*k*Math.sin(t*(8+k*30));x.save();x.translate(X,Y);x.scale(b,b);const gq=x.createRadialGradient(0,0,.1,0,0,1.1);gq.addColorStop(0,`rgba(255,90,40,${.25+.5*k})`);gq.addColorStop(1,'rgba(255,90,40,0)');x.fillStyle=gq;x.fillRect(-1.1,-1.1,2.2,2.2);x.beginPath();x.arc(0,0,.4,0,TAU);x.fillStyle=k>0&&Math.floor(t*(5+k*14))%2?'#ff2e58':'#2b1a3d';x.fill();x.lineWidth=.08;x.strokeStyle=K;x.stroke();x.beginPath();x.arc(-.1,-.12,.18,3.4,5);x.lineWidth=.06;x.strokeStyle='#b9a9c9';x.stroke();x.fillStyle='#8f9db8';x.fillRect(-.12,-.52,.24,.16);x.strokeRect(-.12,-.52,.24,.16);x.lineWidth=.06;x.strokeStyle='#d8b06a';x.beginPath();x.moveTo(0,-.52);x.quadraticCurveTo(.16,-.8,.34,-.72);x.stroke();x.fillStyle='#ffe14a';x.beginPath();for(let i=0;i<10;i++){const a=i*TAU/10+t*9,q=i%2?.07:.19+.06*Math.sin(t*40);x.lineTo(.36+Math.cos(a)*q,-.72+Math.sin(a)*q)}x.fill();x.font='400 .4px "Dela Gothic One","Noto Sans CJK JP",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#e0ff4a';x.fillText('爆',0,.03);x.textAlign='left';x.restore();if(dt&&Math.random()<.4)Fz.ember(X+.36,Y-.72,'#ffe14a')}
  if(m.card==='moon'){const c=moonC||(moonC=cv(360,180)),y=c.getContext('2d');y.globalCompositeOperation='source-over';y.clearRect(0,0,360,180);y.fillStyle='rgba(6,4,20,.86)';y.fillRect(0,0,360,180);y.globalCompositeOperation='destination-out';for(const f of S.F)for(const[X,Y,q]of[[f.x,f.y,2.6],[f.sx,f.sy,2.4]]){const gx=X*20,gy=(Y+.3)*20,r_=q*20,gr=y.createRadialGradient(gx,gy,r_*.3,gx,gy,r_);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(1,'rgba(0,0,0,0)');y.fillStyle=gr;y.fillRect(gx-r_,gy-r_,r_*2,r_*2)}x.drawImage(c,0,-.3,18,9)}
- if(m.wall){for(const k of[0,1]){const d=1-m.wall[k]/100;if(d<=.01)continue;const X=k?W:0,s=k?-1:1,R=rng(k*7+S.places*31+3);x.strokeStyle=K;x.lineCap='round';for(let n=0;n<Math.ceil(d*9);n++){let px=X,py=1+R()*6.4;x.lineWidth=.05+.06*R();x.beginPath();x.moveTo(px,py);for(let j=0;j<4;j++){px+=s*(.2+R()*.45)*(.5+d);py+=(R()-.5)*.9;x.lineTo(px,py)}x.stroke()}x.fillStyle=K;x.fillRect(k?W-.34:.08,1.4,.26,5.6);x.fillStyle=m.wall[k]<40?'#ff2e58':'#ffb02e';const h=5.5*m.wall[k]/100;x.fillRect(k?W-.29:.13,1.45+5.5-h,.16,h)}}
- if(S.lull>0&&m.pend>=0&&g.trail.length){const k=1-S.lull/84,n=g.trail.length-1-Math.floor(Math.min(.999,Math.max(0,k*1.25-.2))*g.trail.length),q=g.trail[Math.max(0,n)];x.fillStyle='rgba(20,10,60,.35)';x.fillRect(-1,-1,W+2,H+3);if(q)q.forEach((p,i)=>{body(x,g.uf[i],p[0],p[1],p[4],0,{a:.75});if(!g.pt[i]&&!g.pl[i].s.modes)body(x,g.sf[i],p[2],p[3],p[4],0,{a:.5})});x.strokeStyle='rgba(176,138,255,.7)';x.lineWidth=.08;for(let i=0;i<3;i++){x.beginPath();x.arc(W/2,H/2,1+((1-k)*9+i*2.4)%8,-t*7+i,-t*7+i+4.2);x.stroke()}}
- for(const f of S.F)if(f.sage){x.save();x.translate(f.x,f.y);x.rotate(-t*2);x.strokeStyle='#b08aff';x.lineWidth=.06;x.globalAlpha=.8;x.beginPath();x.arc(0,0,1.25,0,TAU);x.stroke();for(let i=0;i<12;i++){const a=i*TAU/12;x.beginPath();x.moveTo(Math.cos(a)*1.1,Math.sin(a)*1.1);x.lineTo(Math.cos(a)*1.24,Math.sin(a)*1.24);x.stroke()}x.beginPath();x.moveTo(0,0);x.lineTo(.85,0);x.moveTo(0,0);x.lineTo(0,-.6);x.stroke();x.restore()}}
+ if(m.wall&&!S.sudden)for(const k of[0,1]){const d=1-m.wall[k]/100;if(d<=.01)continue;const X=k?W:0,s=k?-1:1,R=rng(k*7+m.pos*31+3);x.strokeStyle=K;x.lineCap='round';for(let n=0;n<Math.ceil(d*11);n++){let px=X,py=.7+R()*7;x.lineWidth=.05+.07*R();x.beginPath();x.moveTo(px,py);for(let j=0;j<5;j++){px+=s*(.2+R()*.5)*(.4+d*1.2);py+=(R()-.5)*.95;x.lineTo(px,py)}x.stroke()}if(d>.6&&dt&&Math.random()<.03)Fz.dust(X+s*.2,1+Math.random()*6,1,s,.6,.6)}}
+/* what is left of the wall between two rooms */
+function ragged(y,seed,q=1){const R=rng(seed),p=[];for(let i=0;i<=8;i++)p.push([(R()-.5)*.28*q,y-1.5+i*.375]);return p}
+/* the room behind, as it was left, and the wall between with a hole straight through it */
+function farRoom(g,x,t,dt){const F=g.far,S=g.S,q={...S,...F.room,F:S.F,L:0,R:W,ev:[]};x.save();x.translate(F.off,0);x.fillStyle=PAP;x.fillRect(-.28,-.28,W+.56,H+.98);x.beginPath();x.rect(-.12,-.12,W+.24,H+.66);x.clip();x.drawImage(F.bg,A.X0,A.Y0,A.PW,A.PH);try{A.PLACE[q.place.id].live?.(x,t,q,g)}catch(_){}
+ for(const b of q.obs){if(b.rope){x.strokeStyle=K;x.lineWidth=.1;x.beginPath();x.moveTo(b.rope.x,Math.max(-1,b.rope.y));x.lineTo(b.x,b.y-b.br*.55);x.stroke()}if(b.held<0)A.thing(x,b,q.place.id)}
+ for(const m of F.marks)x.drawImage(m.c,m.x-1.43,m.y-1.43,2.86,2.86);x.lineWidth=.26;x.strokeStyle=K;x.strokeRect(-.12,-.12,W+.24,H+.66);x.restore()}
+/* a hole right through: the floor of one room on this side, of the other on that */
+function holeThrough(g,x){const F=g.far,s=F.k?1:-1,x1=F.k?0:W,x0=x1-s*D.GAP,y=F.y,a=ragged(y,11),b=ragged(y,29);
+ x.fillStyle=K;x.fillRect(Math.min(x0,x1)-.02,-.28,D.GAP+.04,H+.98);x.fillStyle='#2b1a3d';for(let j=0;j<12;j++)for(let i=0;i<3;i++)x.fillRect(Math.min(x0,x1)+.08+i*.5+(j%2)*.16,-.1+j*.74,.4,.6);
+ const pts=[...a.map(p=>[x0-s*.18+p[0],p[1]]),...b.reverse().map(p=>[x1+s*.18+p[0],p[1]])];A.poly2(x,pts);const gr=x.createLinearGradient(x0,0,x1,0);gr.addColorStop(0,F.ink.floor);gr.addColorStop(.5,'#120a18');gr.addColorStop(1,g.ink.floor);x.fillStyle=gr;x.fill();x.lineWidth=.16;x.lineJoin='miter';x.strokeStyle=K;x.stroke();x.lineWidth=.06;x.strokeStyle=PAP;x.stroke()}
+/* and afterwards: filled with what fell out of it */
+function holes(g,x){const m=g.S.m;if(!m.hole)return;for(const k of[0,1]){const y=m.hole[k];if(y===null||y===undefined)continue;if(g.far&&g.far.k===1-k&&g.panT<1.1)continue;const X=k?W+.12:-.12,s=k?-1:1,a=ragged(y,k*9+m.pos*5+3,1.4);A.poly2(x,[[X,y-1.6],...a.map((p,i)=>[X+s*(.42+.2*Math.sin(i*2.1)+p[0]),p[1]]),[X,y+1.6]]);x.fillStyle=K;x.fill();const R=rng(k*3+m.pos*17+5);for(let i=0;i<9;i++){const r_=.16+R()*.2,py=y+1.3-i*.3+(R()-.5)*.2,px=X+s*(.1+R()*.26);x.beginPath();for(let j=0;j<6;j++){const q=j/6*TAU+R();x.lineTo(px+Math.cos(q)*r_,py+Math.sin(q)*r_)}x.closePath();x.fillStyle=i%3?g.ink.edge:g.ink.floor;x.globalAlpha=.9;x.fill();x.globalAlpha=1;x.lineWidth=.05;x.strokeStyle=K;x.stroke()}}}
+/* time standing still: the colour goes out of everything but one of them */
+function stillFx(g,x,bx,by,bw,bh,dt){const q=g.still;if(!q)return 0;q.t+=dt;if(q.out){q.out+=dt;if(q.out>.34){g.still=null;return 0}}const f=g.S.F[q.i],R=q.out?24*(1-Math.min(1,q.out/.32)):24*Math.min(1,q.t*2.6),X=f.x,Y=f.y;if(R<.1)return 0;
+ x.save();if(R<23){x.beginPath();x.arc(X,Y,R,0,TAU);x.clip()}/* one pass: every colour becomes the same cold one, only its light is kept */x.globalCompositeOperation='color';x.fillStyle='#8f86b4';x.fillRect(bx,by,bw,bh);x.restore();
+ if(q.t<.5||q.out){x.save();x.beginPath();x.arc(X,Y,R,0,TAU);x.arc(X,Y,Math.max(0,R-1.6),0,TAU,true);x.clip('evenodd');x.globalCompositeOperation='difference';x.fillStyle='#fff';x.fillRect(bx,by,bw,bh);x.restore();x.beginPath();x.arc(X,Y,R,0,TAU);x.lineWidth=.14;x.strokeStyle='#ffe14a';x.stroke()}return 1}
+/* what a legend says, when it really said it */
+function vox(g,i,k,o={}){let v=g.look[i].vox?.[k];if(Array.isArray(v))v=pickOf(v);if(v&&!S0.mute)Snd.voice(v,{g:.95,...o})}
+/* the name of the room, small, once everybody is in it */
+function tab(g,P){if(g.phase!=='fight')return;const o=$('.vs-call'),e=document.createElement('div');e.className='vs-tab';e.innerHTML=`<i>${P.jp}</i><b>${P.name}</b>`;o.append(e);setTimeout(()=>e.remove(),1700)}
 /* ---------- the tournament ---------- */
 const cupNow=()=>ch.cup;
 function cupState(g,w){const c=ch.cup;if(!c||!c.live||g.cfg.cup!==c.id)return null;if(w>=0){const m=c.rounds[c.live[0]][c.live[1]];m.w=w;m.hp=Math.round(g.S.F[w].hp/g.S.F[w].maxhp*100);cupNext(c)}c.live=null;return c}
@@ -4866,6 +4998,7 @@ function happen(g,e){const S=g.S,F=S.F,f=e.i!==undefined?F[e.i]:null;said(g,e);c
    if(by>=0&&by!==me){g.combo[by]++;g.comboT[by]=1.1;g.stat[by].hits++;if(e.d>g.stat[by].max)g.stat[by].max=e.d}
    const C=oc?[oc.gl,oc.f,PAP,K]:['#ffc21a','#ff5a1a',PAP,K];
    if(e.kind==='pressure')break;if(e.kind==='burn'){for(let i=0;i<6;i++)Fz.flame(e.x,e.y,.4);S0.hiss(e.x);break}
+   if(e.kind==='stopped'){Fz.star(e.x,e.y,r(.5,.9),C[0],{life:.2});Fz.burst(e.x,e.y,5,8,C,{dx:e.dx,dy:e.dy});Fz.streak(e.x+e.dx*1.6,e.y+e.dy*1.6,e.dx,e.dy,r(1.4,2.8),PAP,.12);S0.fists();break}
    if(e.kind==='barrage'){S0.flurry(e.x,(g.combo[by]%30)/30);Fz.star(e.x,e.y,r(.35,.6),C[0],{life:.1});if(g.combo[by]%2)Fz.spark(e.x,e.y,3,[C[0],PAP]);Fz.streak(e.x+e.dx*1.6,e.y+e.dy*1.6,e.dx,e.dy,r(1,2.2),PAP,.07);quake(g,.05);if(g.combo[by]%9===0){Fz.kana(e.x+r(-.8,.8),e.y+r(-1,0),pickOf(KANA.light),r(.6,.9),C[1]);S0.fists()}break}
    const s=.52+k*1.4;Fz.star(e.x,e.y,s,e.crit?'#ffe14a':C[0],{life:.14+k*.1});Fz.ring(e.x,e.y,.8+k*2,C[0],.1+k*.14);Fz.burst(e.x,e.y,6+k*16|0,5+k*8,C,{dx:e.dx,dy:e.dy});Fz.ink(e.x,e.y,3+k*10|0,5+k*9,e.dx,e.dy);
    e.kind==='finish'||e.kind==='clash'?(S0.fin(e.x),S0.heavy()):S0.hit(e.x,k);if(e.kind==='thorn')S0.stick(e.x);if(k>.35&&e.kind!=='finish')S0.fists();
@@ -4875,7 +5008,7 @@ function happen(g,e){const S=g.S,F=S.F,f=e.i!==undefined?F[e.i]:null;said(g,e);c
    if(k>.4&&e.d>30)moment(g,e.d*(e.kind==='finish'?1.3:1),e,e.kind);
    if(e.kind==='object'&&by>=0&&e.obj&&e.d>45)say(g,[`The ${word(e.obj)} found ${uname(g,me)}.`,`${name(g,by)} turned a ${word(e.obj)} into a weapon.`,`Nobody told ${uname(g,me)} about the ${word(e.obj)}.`],2);
    if(e.kind==='place'&&e.obj==='gas')say(g,['The gas bottle chose no side.'],3);else if(e.kind==='place'&&e.d>40)say(g,[`The ${word(e.obj)} belonged to no one. It fell anyway.`,`${uname(g,me)} forgot about the ${word(e.obj)}.`],2);
-   if(e.kind==='finish')say(g,[`The last blow carried everything the others had promised.`,`${uname(g,me)} left the ground.`,`That one was meant.`],3);break}
+   if(e.kind==='finish'&&by>=0)vox(g,by,'finish');if(e.kind==='finish')say(g,[`The last blow carried everything the others had promised.`,`${uname(g,me)} left the ground.`,`That one was meant.`],3);break}
  case'mini':{S0.refract(e.x);const s=e.big?.5:.36,o=F[1-e.i];Fz.mring(e.x,e.y,Math.atan2(e.dy,e.dx),s);Fz.fist(g.pl[1-e.i].s.id,g.look[1-e.i].fist,e.x,e.y,o.x,o.y,e.big?.95:.72,.17);Fz.spark(e.x,e.y,e.big?8:3,['#8fffc8','#e6b422',PAP]);if(e.big){frz(g,50);quake(g,.1);Fz.kana(e.x,e.y-.9,'クルッ',.8,'#8fffc8');say(g,['The fist went in. It came out facing its owner.','Its own blow, given straight back.'],4);if(S.t-(g.miniT||-999)>200){g.miniT=S.t;callout(g,e.i,0)}moment(g,98,e,'refract')}else say(g,['Fist after fist, sent back where it came from.'],2);break}
  case'missring':Fz.mring(e.x,e.y,0,.3);Fz.spark(e.x,e.y,2,['#e6b422']);break;
  case'wave':Fz.ring(e.x,e.y,4,'#7ff0e0',.4,.5);Fz.ring(e.x,e.y,2.8,PAP,.3,.4);Fz.dust(e.x,e.y+.6,14,0,-1,1.5);quake(g,.25);S0.slam(e.x,.7);break;
@@ -4886,12 +5019,13 @@ function happen(g,e){const S=g.S,F=S.F,f=e.i!==undefined?F[e.i]:null;said(g,e);c
  case'exchange':{S0.evolve(e.x);S0.refract(e.x2);const P=LOOKS.crossfade.P[e.p];for(const[X,Y]of[[e.x,e.y],[e.x2,e.y2]]){Fz.ring(X,Y,1.7,P[4],.2,.45);Fz.star(X,Y,.9,P[4],{life:.16})}Fz.kana(e.x,e.y-.8,e.up?P[1]:P[0],1.05,P[4],{life:1.2,vx:0});Fz.kana(e.x2,e.y2-.8,e.up?P[0]:P[1],1.05,P[4],{life:1.2,vx:0});frz(g,60);g.beam={x:e.x,y:e.y,x2:e.x2,y2:e.y2,c:P[4],t:.6};
   const w={weight:'weight',sharp:'sharpness',heat:'heat',hard:'hardness',bounce:'spring',size:'size',clear:'visibility',firm:'toughness'}[e.p],sf=[e.ta,e.tb].find(q=>/^(floor|wall|ceiling)$/.test(q)),ot=e.ta===sf?e.tb:e.ta;say(g,sf&&e.p!=='weight'?[`The ${sf} was not ${sf==='wall'?'a wall':'only a '+sf} any more.`,`The ${word(ot)} gave its ${w} to the ${sf}. The ${sf} did not mind who touched it.`]:e.spoil?[`The ${e.ta} was suddenly as soft as a ${word(e.tb)}.`]:[`The ${word(e.ta)} and the ${word(e.tb)} traded their ${w}.`,`Nothing moved. Only the ${w} did.`],4);moment(g,104,e,'exchange');break}
  case'graze':Fz.streak(e.x+e.dx,e.y+e.dy,e.dx,e.dy,r(.8,1.6),PAP,.05);S0.graze(e.x);break;
- case'wind':kick(g,e.i*2,1.2);if(e.kind==='hammer'||e.kind==='weapon')S0.wind(f.sx);break;
- case'swing':{const o=F[1-e.i],rc=f.act?.reach||f.reach,tx=e.at?e.at[0]:f.x+e.dx*Math.min(D.gapTo(f,o)+.3,rc+.4),ty=e.at?e.at[1]:f.y+e.dy*Math.min(D.gapTo(f,o)+.3,rc+.4),big=e.kind==='hammer'?1.75:e.kind==='medium'?1.4:e.kind==='longarm'?1:e.kind==='weapon'?0:e.kind==='spike'?.01:1.05;g.swing=g.swing||[0,0];g.swing[e.i]=1;
+ case'wind':kick(g,e.i*2,1.2);if(e.kind==='hammer'||e.kind==='ora'||e.kind==='weapon')S0.wind(f.sx);break;
+ case'swing':{const o=F[1-e.i],rc=f.act?.reach||f.reach,tx=e.at?e.at[0]:f.x+e.dx*Math.min(D.gapTo(f,o)+.3,rc+.4),ty=e.at?e.at[1]:f.y+e.dy*Math.min(D.gapTo(f,o)+.3,rc+.4),big=e.kind==='hammer'||e.kind==='ora'?1.75:e.kind==='finger'?0:e.kind==='medium'?1.4:e.kind==='longarm'?1:e.kind==='weapon'?0:e.kind==='spike'?.01:1.05;g.swing=g.swing||[0,0];g.swing[e.i]=1;
    if(big){Fz.fist(g.pl[e.i].s.id,g.look[e.i].fist,f.sx,f.sy,tx,ty,big,.2);Fz.streak(tx,ty,e.dx,e.dy,2.2,c.gl,.12)}else Fz.slash((f.sx+tx)/2,(f.sy+ty)/2,Math.atan2(e.dy,e.dx),1.7,c.gl);
+   if(e.kind==='finger')g.finger={i:e.i,x:tx,y:ty,t:.3};if(e.kind==='ora')vox(g,e.i,'ora');
    if(e.kind==='longarm'||e.kind==='spike')g.arm={i:e.i,x:tx,y:ty,t:.22,spike:e.kind==='spike'};S0.swing(e.x,big>1.2?1:.4);break}
  case'whiff':Fz.dust(e.x,e.y,3);S0.swing(e.x,.2);break;
- case'barrage':S0.wind(f.sx);Fz.kana(f.sx,f.sy-1.2,'ドドド',.8,c.gl,{life:.9});break;
+ case'barrage':vox(g,e.i,'barrage');S0.wind(f.sx);Fz.kana(f.sx,f.sy-1.2,'ドドド',.8,c.gl,{life:.9});break;
  case'windfin':S0.wind(f.sx);Fz.ring(f.sx,f.sy,1.6,c.gl,.14,.3);slowmo(g,.45,.22);break;
  case'break free':Fz.ring(e.x,e.y,2,PAP,.2,.35);Fz.kana(e.x,e.y-1,'ガッ',.9,g.col[e.i].f);S0.guard(e.x);say(g,[`${uname(g,e.i)} tore free.`],1);break;
  case'clash':{g.clash={i:e.i,t:0};punchIn(g,e.x,e.y,1.42,4);S0.clashUp(e.x);const p=toScr(g,e.x,e.y);Fz.lines(p.x,p.y,80,.5,K,1);Fz.flash(1);frz(g,120);say(g,['Fist met fist.','Neither would give a step.'],4);Snd.duck(.6,2);moment(g,120,e,'clash');break}
@@ -4958,7 +5092,7 @@ function happen(g,e){const S=g.S,F=S.F,f=e.i!==undefined?F[e.i]:null;said(g,e);c
  case'line':if(!e.foe)S0.ring(f.sx);break;
  /* both */
  case'call':if(e.soft){if(S.t-(g.softT||-999)>420){g.softT=S.t;callout(g,e.i,e.ab)}}else callout(g,e.i,e.ab);break;
- case'awaken':{S0.awaken();callout(g,e.i,0,'覚醒','Awakening');g.flood={i:e.i,t:0};Fz.flash(2);frz(g,260);quake(g,.5);Fz.ring(e.x,e.y,6,c.gl,.5,.8);Fz.ring(e.x,e.y,4,PAP,.3,.6);Fz.burst(e.x,e.y,30,11,[c.gl,c.f,PAP]);const p=toScr(g,e.x,e.y);Fz.lines(p.x,p.y,90,.7,c.gl);for(let i=0;i<5;i++)Fz.kana(e.x+r(-2,2),e.y+r(-1.5,1),'ゴ',r(.8,1.4),c.gl,{life:1.4});say(g,[`${uname(g,e.i)} was not finished.`,`Something in ${name(g,e.i)} woke up.`],6);moment(g,125,e,'awaken');buzz([20,40,60]);Snd.duck(.5,1.4);break}
+ case'awaken':{if(isLegend(g.pl[1-e.i]))later(g,500,()=>vox(g,1-e.i,'shut'));S0.awaken();callout(g,e.i,0,'覚醒','Awakening');g.flood={i:e.i,t:0};Fz.flash(2);frz(g,260);quake(g,.5);Fz.ring(e.x,e.y,6,c.gl,.5,.8);Fz.ring(e.x,e.y,4,PAP,.3,.6);Fz.burst(e.x,e.y,30,11,[c.gl,c.f,PAP]);const p=toScr(g,e.x,e.y);Fz.lines(p.x,p.y,90,.7,c.gl);for(let i=0;i<5;i++)Fz.kana(e.x+r(-2,2),e.y+r(-1.5,1),'ゴ',r(.8,1.4),c.gl,{life:1.4});say(g,[`${uname(g,e.i)} was not finished.`,`Something in ${name(g,e.i)} woke up.`],6);moment(g,125,e,'awaken');buzz([20,40,60]);Snd.duck(.5,1.4);break}
  case'sudden':S0.rumble();g.root.classList.add('sudden');banner(g,'The walls close in','刻');say(g,['There was less and less room to be wrong in.'],6);quake(g,.3);for(let i=0;i<6;i++){Fz.kana(1+r(0,1),r(1,7),'ゴ',1.1,PAP,{life:1.6});Fz.kana(W-1-r(0,1),r(1,7),'ゴ',1.1,PAP,{life:1.6})}break;
  case'time':finish(g);break;
  case'after':if(g.phase==='fight'&&S.over&&S.over.by!=='time')finish(g);break;
@@ -4967,15 +5101,15 @@ const WORDS={cone:'traffic cone',vending:'vending machine',sign:'road sign',acun
 const word=t=>WORDS[t]||t||'thing',an=n=>{const w=NM(n).toLowerCase();return/^(wings|armour|jaw trap)$/.test(w)?(w==='jaw trap'?'a jaw trap':w):(/^[aeiou]/.test(w)?'an ':'a ')+w};
 const list=t=>{const w=t.map(word);const s=w.length<2?`a ${w[0]}`:w.slice(0,-1).map(x=>'a '+x).join(', ')+' and a '+w[w.length-1];return(s[0].toUpperCase()+s.slice(1)).replace(/\ba (ice|icicle|anvil)/gi,(m,w)=>(m[0]==='A'?'An ':'an ')+w)};
 function slowmo(g,k,t){if(g.calm||g.phase!=='fight')return;g.slow=k;g.slowT=t}
-const toScr=(g,x,y)=>({x:(g.cx+(x-g.cam.x)*g.cam.s)*g.d,y:(g.cy+(y-g.cam.y)*g.cam.s)*g.d});
+const toScr=(g,x,y)=>({x:(g.cx+(x-g.cam.x-(g.panX||0))*g.cam.s)*g.d,y:(g.cy+(y-g.cam.y)*g.cam.s)*g.d});
 function say(g,lines,pr){const n=g.nar,t=g.t;if(g.phase!=='fight'&&pr<9)return;if(t<n.until&&pr<=n.pr)return;if(t<n.min)return;let l=pickOf(lines);if(l===n.last&&lines.length>1)l=lines.find(q=>q!==l);if(l===n.last&&pr<4)return;n.last=l;l=l.replace(/(\S )The user of/g,'$1the user of');n.pr=pr;n.until=t+3;n.min=t+1.2;const b=$('.vs-nar');if(!b)return;const p=$('p',b);p.textContent=l;b.classList.remove('on');void b.offsetWidth;b.classList.add('on');g.log=(g.log||[]);g.log.push(l);clearTimeout(g.narT);g.narT=setTimeout(()=>b.classList.remove('on'),3600);if(pr>2)Snd.syn.paper()}
-function banner(g,t,j){const o=$('.vs-open');o.className='vs-open on ban';o.innerHTML=`<div class="vs-ban"><i>${j}</i><b>${t}</b></div>`;later(g,1900,()=>{o.className='vs-open';o.innerHTML=''})}
+function banner(g,t,j){const o=$('.vs-open');o.className='vs-open on ban';o.innerHTML=`<div class="vs-ban"><i>${j}</i><b>${t}</b></div>`;const me=o.firstChild;later(g,1900,()=>{if(o.firstChild===me){o.className='vs-open';o.innerHTML=''}})}
 /* a panel cuts across the page */
 function callout(g,i,ab,kj,title){if(g.phase!=='fight'||(g.t-g.callT<2.6&&!kj))return;g.callT=g.t;const L=g.look[i],c=g.col[i],o=$('.vs-call'),p=g.pl[i];let k=pickOf(L.frames);if(k===g.lastFrame)k=L.frames[(L.frames.indexOf(k)+1)%L.frames.length];g.lastFrame=k;
  const e=document.createElement('div');e.className=`vs-pan p-${k} s${i}`;e.style.cssText=`--g:${c.g};--f:${c.f};--gl:${c.gl};--gk:${onColor(c.gl)}`;
  e.innerHTML=`<span class="vpb"><i>${kj||L.kj[ab]||L.kj[0]}</i></span><b class="face-${p.s.look.face}">${esc(title||L.calls[ab]||p.s.name)}</b>`;$('.vpb',e).prepend(panel(g,i,k==='split'));o.replaceChildren(e);
  Snd.syn.slash();Snd.pluck(p.s,g.callN=(g.callN||0)+1);slowmo(g,.4,.3);setTimeout(()=>{if(e.isConnected)e.remove()},980)}
-function panel(g,i,tall){const key=i+(tall?'t':'w');g.pans=g.pans||{};if(g.pans[key])return g.pans[key];const L=g.look[i],c=g.col[i],w=tall?420:720,h=tall?560:240,cn=cv(w,h),x=cn.getContext('2d');x.fillStyle=c.f;x.fillRect(0,0,w,h);x.fillStyle=c.g;const cx=w*(i?.62:.38),cy=h*.45;for(let q=0;q<46;q++){const a=q/46*TAU+Math.random()*.06,z=.02+Math.random()*.05;x.beginPath();const q0=Math.min(w,h)*.4,q1=Math.max(w,h)*1.1;x.moveTo(cx+Math.cos(a)*q0,cy+Math.sin(a)*q0);x.lineTo(cx+Math.cos(a-z)*q1,cy+Math.sin(a-z)*q1);x.lineTo(cx+Math.cos(a+z)*q1,cy+Math.sin(a+z)*q1);x.fill()}
+function panel(g,i,tall){const key=i+(tall?'t':'w')+fkey(g.pl[i],g.alt[i])+(g.big?.[i]?'B':'');g.pans=g.pans||{};if(g.pans[key])return g.pans[key];const L=g.look[i],c=g.col[i],w=tall?420:720,h=tall?560:240,cn=cv(w,h),x=cn.getContext('2d');x.fillStyle=c.f;x.fillRect(0,0,w,h);x.fillStyle=c.g;const cx=w*(i?.62:.38),cy=h*.45;for(let q=0;q<46;q++){const a=q/46*TAU+Math.random()*.06,z=.02+Math.random()*.05;x.beginPath();const q0=Math.min(w,h)*.4,q1=Math.max(w,h)*1.1;x.moveTo(cx+Math.cos(a)*q0,cy+Math.sin(a)*q0);x.lineTo(cx+Math.cos(a-z)*q1,cy+Math.sin(a-z)*q1);x.lineTo(cx+Math.cos(a+z)*q1,cy+Math.sin(a+z)*q1);x.fill()}
  x.save();x.translate(i?w*.1:-w*.1,tall?-h*.1:0);head(x,g.big?.[i]||g.sf[i],L.face,w,h,i===1,tall?.8:1);x.restore();return g.pans[key]=cn}
 /* moments are found afterwards, from the record: see reel.js */
 function moment(){}
@@ -4994,17 +5128,21 @@ function camera(g,dt){const S=g.S,F=S.F,c=g.cam;let tx=W/2,ty=H/2+.12,s=g.fit;
  const hh=g.area.h/2/c.s;if(hh*2<H+1)c.y=Math.max(hh-.25,Math.min(H+.75-hh,c.y));else c.y=H/2+.18;
  /* and nobody slips under the numbers on top or off the bottom */
  if((g.phase==='fight'||g.clip)&&!f){const y0=Math.min(F[0].y,F[1].y)-2,y1=Math.max(F[0].y,F[1].y)+1.35,lo=y1-hh,hi=y0+hh;if(lo<hi){const q=Math.max(lo,Math.min(hi,c.y));c.y+=(q-c.y)*(1-Math.pow(.0004,dt))}}
+ /* through a wall: the view has as far to go as they had */
+ if(g.pan){g.panT+=dt;const k=Math.min(1,g.panT/(g.calm?.3:1.15)),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;g.panX=g.pan*(1-e);if(k>=1){g.pan=0;g.panX=0}}else g.panX=0;if(g.far){g.far.t+=dt;if(!g.pan&&!g.S.F.some(f=>f.pass)){g.far.a=(g.far.a??1)-dt*2.6;if(g.far.a<=0)g.far=null}}
  g.shake*=Math.pow(.002,dt);if(g.shake<.004)g.shake=0}
 const lerp=(a,b,k)=>a+(b-a)*k;
-function draw(g,dt){const x=g.x,S=g.S,t=g.t;camera(g,dt);const c=g.cam,d=g.d,al=g.phase==='fight'||g.phase==='over'||g.clip?Math.min(1,g.acc/D.DT):1;
+function draw(g,dt){const x=g.x,S=g.S;camera(g,dt);/* nothing moves while time does not */if(S.stop||g.still&&!g.still.out)g.held=(g.held||0)+dt;const t=g.t-(g.held||0);if(g.clash&&!S.clash)g.clash=null;const c=g.cam,d=g.d,al=g.phase==='fight'||g.phase==='over'||g.clip?Math.min(1,g.acc/D.DT):1;
  x.setTransform(1,0,0,1,0,0);x.drawImage(g.gut,0,0,g.c.width,g.c.height);
  const sx=g.shake?r(-g.shake,g.shake):0,sy=g.shake?r(-g.shake,g.shake):0,s=c.s*d;
- x.setTransform(s,0,0,s,g.cx*d-(c.x+sx)*s,g.cy*d-(c.y+sy)*s);
+ x.setTransform(s,0,0,s,g.cx*d-(c.x+(g.panX||0)+sx)*s,g.cy*d-(c.y+sy)*s);
  /* the panel: the walls of the room are its borders */
  const bx=-.12,by=-.12,bw=W+.24,bh=H+.66;
- x.fillStyle=K;x.fillRect(bx-.16+.14,by-.16+.16,bw+.32,bh+.32);x.fillStyle=PAP;x.fillRect(bx-.16,by-.16,bw+.32,bh+.32);x.save();x.beginPath();x.rect(bx,by,bw,bh);x.clip();
+ if(g.far){x.globalAlpha=g.far.a??1;farRoom(g,x,t,dt);x.globalAlpha=1}
+ x.fillStyle=K;x.fillRect(bx-.16+.14,by-.16+.16,bw+.32,bh+.32);x.fillStyle=PAP;x.fillRect(bx-.16,by-.16,bw+.32,bh+.32);x.save();x.beginPath();if(g.far)x.rect(Math.min(bx,bx+g.far.off),by,bw+Math.abs(g.far.off),bh);else x.rect(bx,by,bw,bh);x.clip();
+ if(g.far){x.save();x.beginPath();x.rect(bx,by,bw,bh);x.clip()}
  {const P=A.PLACE[S.place.id];/* a place whose view moves covers the painting itself */if(P.solid&&!g.flood&&P.live){const k=g.bg.height/A.PH,y=(H-A.Y0)*k;x.drawImage(g.bg,0,y,g.bg.width,g.bg.height-y,A.X0,H,A.PW,A.PH-(H-A.Y0))}else x.drawImage(g.bg,A.X0,A.Y0,A.PW,A.PH)}
- if(!g.flood)A.PLACE[S.place.id].live?.(x,t,S,g);backFx(g,x,t,dt);patches(g,x,t);spots(g,x,al);
+ if(!g.flood)A.PLACE[S.place.id].live?.(x,t,S,g);backFx(g,x,t,S.stop?0:dt);patches(g,x,t);holes(g,x);if(g.far){x.restore();x.lineJoin='miter';x.strokeStyle=K;x.lineWidth=.26;x.strokeRect(bx,by,bw,bh);x.globalAlpha=g.far.a??1;holeThrough(g,x);x.globalAlpha=1}spots(g,x,al);
  /* ropes */
  for(const b of S.obs)if(b.rope){const X=lerp(b.rx??b.x,b.x,al),Y=lerp(b.ry??b.y,b.y,al);for(const[col,w]of[[K,.12],[b.type==='lamp'?'#2a2038':'#c79a52',.06]]){x.strokeStyle=col;x.lineWidth=w;x.beginPath();x.moveTo(b.rope.x,Math.max(-1,b.rope.y));x.lineTo(X,Y-b.br*.55);x.stroke()}if(b.type==='lamp'){x.save();x.globalCompositeOperation='screen';const q=x.createRadialGradient(X,Y+.2,.1,X,Y+.2,3.4);q.addColorStop(0,'rgba(255,240,168,.42)');q.addColorStop(1,'rgba(255,240,168,0)');x.fillStyle=q;x.fillRect(X-3.4,Y-3.2,6.8,6.8);x.restore()}}
  for(const b of S.obs){if(b.held>=0&&!b.part)continue;A.thing(x,b,S.place.id,b.type==='bolt'?Math.atan2(b.vy,b.vx):lerp(b.ra??b.a,b.a,al),lerp(b.rx??b.x,b.x,al),lerp(b.ry??b.y,b.y,al))}
@@ -5013,16 +5151,17 @@ function draw(g,dt){const x=g.x,S=g.S,t=g.t;camera(g,dt);const c=g.cam,d=g.d,al=
  if(g.clash){x.fillStyle='rgba(18,10,24,.45)';x.fillRect(bx,by,bw,bh);const C=S.clash;if(C){x.save();x.translate(C.x,C.y);x.globalAlpha=.8;for(let i=0;i<16;i++){const a=i/16*TAU+t*.6,q=.05+.025*Math.sin(i*7+t*9);x.fillStyle=i%2?g.col[0].gl:g.col[1].gl;x.beginPath();x.moveTo(Math.cos(a)*2.6,Math.sin(a)*2.6);x.lineTo(Math.cos(a-q)*14,Math.sin(a-q)*14);x.lineTo(Math.cos(a+q)*14,Math.sin(a+q)*14);x.fill()}x.restore()}}
  for(const b of S.obs)if(b.alt&&b.held<0)tag(g,x,b,al);
  const order=S.F[0].act?.n==='barrage'||S.F[0].act?.n==='punch'?[1,0]:[0,1];
- Fz.draw(x,g.hold>0?dt*.25:dt*(g.phase==='over'?Math.max(.35,g.slow):1),H,0);
- for(const i of order)if(!out(S,i))stand(g,x,S.F[i],t,al,dt);
- for(const i of order)user(g,x,S.F[i],t,al,dt);
+ Fz.draw(x,g.hold>0?dt*.25:g.still&&!g.still.out?dt*.22:dt*(g.phase==='over'?Math.max(.35,g.slow):1),H,0);const lit=g.still?g.still.i:-1;
+ /* whoever is held still leaves no trail */const dn=i=>lit>=0&&i!==lit&&!g.still.out?0:dt;for(const i of order)if(!out(S,i))stand(g,x,S.F[i],t,al,dn(i));
+ for(const i of order)user(g,x,S.F[i],t,al,dn(i));
  for(const b of S.obs)if(b.held>=0&&!b.part)A.thing(x,b,S.place.id,b.a,lerp(b.rx??b.x,b.x,al),lerp(b.ry??b.y,b.y,al));
- for(const i of order)if(out(S,i))stand(g,x,S.F[i],t,al,dt);
- for(const i of order)extras(g,x,S.F[i],t,dt);
+ for(const i of order)if(out(S,i))stand(g,x,S.F[i],t,al,dn(i));
+ for(const i of order)extras(g,x,S.F[i],t,dn(i));
+ if(lit>=0&&stillFx(g,x,Math.min(bx,bx+(g.far?.off||0)),by,bw+Math.abs(g.far?.off||0),bh,dt)){const f=S.F[lit];user(g,x,f,g.t,al,0);stand(g,x,f,g.t,al,0)}
  Fz.draw(x,0,H,1);
- A.PLACE[S.place.id].fore?.(x,t,S,g);puffs(g,x,t);modeFx(g,x,t,dt,al);frontFx(g,x,t,dt);walls(g,x,t);if(g.phase==='fight'||g.phase==='over'||g.clip)for(const f of S.F)plate(g,x,f,t,al,dt);
+ A.PLACE[S.place.id].fore?.(x,t,S,g);puffs(g,x,t);modeFx(g,x,t,dt,al);frontFx(g,x,t,dt);walls(g,x,t);if(g.phase==='fight'||g.phase==='over'||g.clip)for(const f of S.F)if(!f.pass)plate(g,x,f,t,al,dt);
  x.restore();
- x.lineJoin='miter';x.strokeStyle=K;x.lineWidth=.13;x.strokeRect(bx,by,bw,bh);
+ x.lineJoin='miter';x.strokeStyle=K;x.lineWidth=.13;if(!g.far)x.strokeRect(bx,by,bw,bh);
  for(const m of g.wallMarks)x.drawImage(m.c,m.x-1.43,m.y-1.43,2.86,2.86);
  x.setTransform(1,0,0,1,0,0);Fz.over(x,g.c.width,g.c.height,dt)}
 /* a sack of spice, all over the air */
@@ -5043,7 +5182,7 @@ function spots(g,x,al){if(!g.spot){const c=g.spot=cv(128,128),y=c.getContext('2d
  for(const f of g.S.F){const X=lerp(f.rx??f.x,f.x,al),Y=lerp(f.ry??f.y,f.y,al),sx=lerp(f.rsx??f.sx,f.sx,al),sy=lerp(f.rsy??f.sy,f.sy,al);x.drawImage(g.spot,X-2.1,Y-2.1,4.2,4.2);if(g.rise[f.i]>.2&&!g.pl[f.i].s.modes&&!g.pt[f.i]){x.drawImage(g.spot,sx-2.7,sy-2.7,5.4,5.4);
   const l=Math.hypot(sx-X,sy-Y);if(l>1.5){x.fillStyle=g.col[f.i].gl;x.globalAlpha=.75;for(let q=.4+(g.t*1.6%.42);q<l-.3;q+=.42){const r=.07*(1-Math.abs(q/l-.5));x.beginPath();x.arc(X+(sx-X)*q/l,Y+(sy-Y)*q/l,r+.02,0,TAU);x.fill()}x.globalAlpha=1}}}}
 /* health and energy carried over the user's head, and one word for the state they are in */
-const state=f=>f.k.crack>0?['OVERLOADED','#ff5aa6']:f.bound>0?['BOUND','#d8b06a']:f.stun>9?['STUNNED','#ffe14a']:f.launched>0?['THROWN','#ff9d2e']:f.guard>0?['GUARDING','#9fd8ff']:f.k.armor>0?['WRAPPED','#f4e6c8']:f.awake>0?['AWAKENED','#ffe14a']:f.chill>0?['CHILLED','#9fe6f2']:null;
+const state=f=>f.k.dead>0?['NO PULSE','#ff5aa6']:f.k.crack>0?['OVERLOADED','#ff5aa6']:f.bound>0?['BOUND','#d8b06a']:f.stun>9?['STUNNED','#ffe14a']:f.launched>0?['THROWN','#ff9d2e']:f.guard>0?['GUARDING','#9fd8ff']:f.k.armor>0?['WRAPPED','#f4e6c8']:f.awake>0?['AWAKENED','#ffe14a']:f.chill>0?['CHILLED','#9fe6f2']:null;
 function plate(g,x,f,t,al,dt){const i=f.i,S=g.S,o=S.F[1-i],c=g.col[i],k=Math.max(.72,Math.min(g.tight?.95:1.3,(g.tall?38:60)/g.cam.s)),w=2.1*k,at=q=>[lerp(q.rx??q.x,q.x,al),lerp(q.ry??q.y,q.y,al)];let[X,Y]=at(f);const[oX,oY]=at(o),dx=X-oX;Y-=1.5+.1*k;
  /* never on top of each other */
  if(Math.abs(Y-oY+1.5)<.8*k&&Math.abs(dx)<w*1.08)X+=Math.sign(dx||i-.5)*(w*1.08-Math.abs(dx))/2;
@@ -5056,15 +5195,17 @@ function plate(g,x,f,t,al,dt){const i=f.i,S=g.S,o=S.F[1-i],c=g.col[i],k=Math.max
 /* say what a Stand just did, beside it */
 function word_(g,i,txt,col,pr=1,user){if(g.phase!=='fight'&&!g.clip)return;const w=g.wd=g.wd||[{t:-9,pr:0,n:0},{t:-9,pr:0,n:0}],q=w[i];if(g.t-q.t<(pr>q.pr?.18:.55))return;q.t=g.t;q.pr=pr;q.n++;const f=g.S.F[i],k=Math.max(.8,Math.min(1.6,60/g.cam.s)),X=user?f.x:f.sx,Y=(user?f.y-1.1:f.sy-1.75)-(q.n%2)*.2;Fz.word(Math.max(1.4,Math.min(W-1.4,X)),Math.max(.9,Y),txt,col||g.col[i].gl,.46*k)}
 const out=(S,i)=>{const a=S.F[i].act;return S.F[i].front>.45||a&&/^(barrage|punch|clash|guard|bind|throw|fire|ringshot)$/.test(a.n)};
+/* a Stand goes when its user does */
+const gone_=(g,i)=>{const S=g.S,f=S.F[i];return S.over&&S.over.win===1-i?Math.max(0,1-(S.t-S.over.t)/40):S.m.next===i?Math.max(0,Math.min(1,(S.lull-78)/40)):f.k.dead>0?(f.k.dead>90?(f.k.dead-90)/14:f.k.dead<14?1-f.k.dead/14:0):1};
 function spring(q,dt){q.v+=(-q.x*260-q.v*17)*dt;q.x+=q.v*dt;if(q.x>.3)q.x=.3;if(q.x<-.34)q.x=-.34}
 function body(x,fig,X,Y,face,sq,o={}){x.save();x.translate(X,Y);if(o.z)x.scale(o.z,o.z);x.scale(face*fig.faces*(1-sq*.8),1+sq);if(o.a!==undefined)x.globalAlpha=o.a;
  if(o.aura){x.globalAlpha=(o.a??1)*o.aura;const k=1.05+.025*Math.sin(o.t*7);x.drawImage(fig.glow,-fig.w/2*k,-fig.h*.5*k-.06,fig.w*k,fig.h*k);x.globalAlpha=o.a??1}
  x.drawImage(o.flash?fig.white:fig.c,-fig.w/2,-fig.h/2,fig.w,fig.h);
  if(o.over){x.save();o.over(x,fig.w-.24,fig.h-.24);x.restore()}x.restore()}
-function stand(g,x,f,t,al,dt){const i=f.i,fig=g.sf[i],rise=g.rise[i];if(rise<=0||g.pl[i].s.modes)return;if(g.pt[i]){plates(g,x,f,t,al,dt,rise);return}const q=g.sq[i*2];spring(q,dt||.0001);
+function stand(g,x,f,t,al,dt){const i=f.i,fig=g.sf[i],rise=g.rise[i];if(rise<=0||g.pl[i].s.modes||!fig)return;if(g.pt[i]){if(!f.k.orbs)return;plates(g,x,f,t,al,dt,rise);return}const q=g.sq[i*2];spring(q,dt||.0001);
  const X=lerp(f.rsx??f.sx,f.sx,al),Y=lerp(f.rsy??f.sy,f.sy,al)+Math.sin(t*2.1+i*2)*.09+(1-rise)*1.2-.22,aw=f.awake>0;
  if(aw&&Math.random()<.5&&dt)X_ember(g,i,X,Y+.8);else if(dt&&Math.random()<.14)X_ember(g,i,X,Y+1);
- const stun=f.stun>0&&!g.S.over;body(x,fig,X+(stun?r(-.05,.05):0),Y,f.face,q.x,{z:f.big,a:rise*(g.S.over&&g.S.over.win===1-i?Math.max(0,1-(g.S.t-g.S.over.t)/40):1),aura:(aw?.7:.28)+.08*Math.sin(t*5+i),t,flash:g.flash[i]>.03&&f.act?.n==='guard',over:(c,w,h)=>g.look[i].over?.(c,f,w,h,t)});
+ const stun=f.stun>0&&!g.S.over;body(x,fig,X+(stun?r(-.05,.05):0),Y,f.face,q.x,{z:f.big,a:rise*gone_(g,i),aura:(aw?.7:.28)+.08*Math.sin(t*5+i),t,flash:g.flash[i]>.03&&f.act?.n==='guard',over:(c,w,h)=>g.look[i].over?.(c,f,w,h,t)});
  const a=f.act;if(a&&(a.n==='barrage'&&a.ph===1||a.n==='clash'))fury(g,x,f,X,Y,t);
  if(a&&a.n==='barrage'&&a.ph===2&&a.p<14){const d=D.norm(g.S.F[1-i].x-f.x,g.S.F[1-i].y-f.y),fi=A.fist(g.pl[i].s.id,g.look[i].fist);x.save();x.translate(X-d[0]*.6,Y-d[1]*.6);x.rotate(Math.atan2(d[1],d[0]));if(d[0]<0)x.scale(1,-1);const s=1.2+a.p*.05;x.scale(s,s);x.drawImage(fi.c,-fi.ox,-fi.oy,fi.w,fi.h);x.restore()}
  if(a&&a.n==='barrage'&&a.ph===2&&a.p===14&&dt){const o=g.S.F[1-i];Fz.fist(g.pl[i].s.id,g.look[i].fist,X,Y,o.x,o.y,2.1,.26)}}
@@ -5072,7 +5213,7 @@ const X_ember=(g,i,x,y)=>Fz.ember(x+r(-.7,.7),y,Math.random()<.5?g.col[i].gl:g.c
 /* a Stand in pieces: each one goes where it is needed */
 function plates(g,x,f,t,al,dt,rise){const i=f.i,q=g.sq[i*2];spring(q,dt||.0001);f.k.orbs.forEach((o,n)=>{const fig=g.pt[i][n]||g.pt[i][0],X=lerp(o.rx??o.x,o.x,al),Y=lerp(o.ry??o.y,o.y,al)+(1-rise)*1.2,v=Math.hypot(o.vx,o.vy);if(dt&&v>9&&g.S.t%2===0)Fz.ghost(fig,X-o.vx*.03,Y-o.vy*.03,f.face,.16,.4);if(dt&&Math.random()<.1)X_ember(g,i,X,Y+.4);
  if(o.job&&o.job.n!=='strike'){x.globalAlpha=.5;x.fillStyle='#6acdfb';const d=Math.hypot(o.tx-X,o.ty-Y);for(let s=(t*4)%.7;s<d;s+=.7)x.fillRect(X+(o.tx-X)*s/d-.06,Y+(o.ty-Y)*s/d-.06,.12,.12);x.globalAlpha=1}
- body(x,fig,X,Y,f.face,q.x*.6,{a:rise*(o.dazed>0?.6:1)*(g.S.over&&g.S.over.win===1-i?Math.max(0,1-(g.S.t-g.S.over.t)/40):1),aura:(f.awake>0?.75:.35)+.1*Math.sin(t*6+n*2),t,z:f.big})})}
+ body(x,fig,X,Y,f.face,q.x*.6,{a:rise*(o.dazed>0?.6:1)*gone_(g,i),aura:(f.awake>0?.75:.35)+.1*Math.sin(t*6+n*2),t,z:f.big})})}
 /* what a thing has become since the trade */
 function tag(g,x,b,al){const P=LOOKS.crossfade?.P[b.alt.p];if(!P)return;const age=(g.S.t-b.alt.t)/60,c=Fz.kc2(b.alt.up?P[1]:P[0],P[4]),X=lerp(b.rx??b.x,b.x,al),Y=lerp(b.ry??b.y,b.y,al)-b.br-.16;x.globalAlpha=age<3?1:Math.max(.5,1-(age-3)*.2);x.drawImage(c,X-.27*c.width/c.height,Y-.27,.54*c.width/c.height,.54);x.globalAlpha=1}
 /* every blow says what it did; a rush adds up */
@@ -5091,17 +5232,18 @@ function trainStep(g){const T=g.tr,e=$('.vs-tr');if(!e)return;if(g.forceB&&!g.S.
 function fury(g,x,f,X,Y,t){const i=f.i,o=g.S.F[1-i],S=g.S,C=S.clash,tx=C?C.x:o.x,ty=C?C.y:o.y,d=D.norm(tx-X,ty-Y),L=Math.max(1.1,Math.min(3.6,D.len(tx-X,ty-Y))),fi=A.fist(g.pl[i].s.id,g.look[i].fist),n=C?7:8,a=Math.atan2(d[1],d[0]),tick=Math.floor(t*32);
  for(let k=0;k<n;k++){const R=rng(tick*31+k*977+i*5)(),R2=rng(tick*17+k*313+i*9)(),R3=rng(tick*53+k*101+i*3)(),e=.35+R*.7,off=(R2-.5)*(C?2.1:2.4),px=X+d[0]*L*e-d[1]*off,py=Y+d[1]*L*e+d[0]*off;x.save();x.globalAlpha=.35+R3*.65;x.translate(px,py);x.rotate(a+(R2-.5)*.5);
   x.fillStyle=k%2?PAP:g.col[i].gl;x.globalAlpha*=.5;x.fillRect(-1.7-R*1.2,-.07,1.9+R*1.2,.14);x.globalAlpha=.5+R3*.5;if(d[0]<0)x.scale(1,-1);const s=.7+R3*.45;x.scale(s,s);x.drawImage(fi.c,-fi.ox,-fi.oy,fi.w,fi.h);x.restore()}}
-function user(g,x,f,t,al,dt){const i=f.i,fig=g.uf[i],q=g.sq[i*2+1];spring(q,dt||.0001);let X=lerp(f.rx??f.x,f.x,al),Y=lerp(f.ry??f.y,f.y,al);
+function user(g,x,f,t,al,dt){const i=f.i,fig=g.uf[i],q=g.sq[i*2+1];if(!fig)return;spring(q,dt||.0001);let X=lerp(f.rx??f.x,f.x,al),Y=lerp(f.ry??f.y,f.y,al);
  if(g.enter)X+=(i?1:-1)*(1-g.enter)*9;if(f.stun>0&&!g.S.over)X+=r(-.04,.04);
- const v=D.len(f.vx,f.vy);if(dt&&v>9.5&&g.S.t%3===0)X_ghost(g,i,f);
+ const v=D.len(f.vx,f.vy);if(dt&&v>9.5&&g.S.t%(g.still?9:3)===0)X_ghost(g,i,f);
  if(f.chill>0){x.globalAlpha=.5;x.fillStyle='#9fe6f2';x.beginPath();x.arc(X,Y,1,0,TAU);x.globalAlpha=.16;x.fill();x.globalAlpha=1}
- body(x,fig,X,Y-.06,f.face,q.x,{z:f.big,a:f.inv>90?Math.max(0,.35+S_lull(g)*.65):1,flash:g.flash[i]>0&&Math.floor(t*40)%2===0});if(g.flash[i]>0)g.flash[i]-=dt;
+ body(x,fig,X,Y-.06,f.face,q.x,{z:f.big,a:f.inv>150?Math.max(0,.35+S_lull(g)*.65):1,flash:g.flash[i]>0&&Math.floor(t*40)%2===0});if(g.flash[i]>0)g.flash[i]-=dt;
  if(f.bound>0){x.lineWidth=.15;for(const[c,w]of[[K,.16],['#d8b06a',.09]]){x.strokeStyle=c;x.lineWidth=w;x.beginPath();for(let k=-1;k<2;k++){x.moveTo(X-.62,Y+k*.36+.1);x.quadraticCurveTo(X,Y+k*.36+.34,X+.62,Y+k*.36-.05)}x.stroke()}}
  if(f.inv>6&&f.act?.n==='dodge'){x.globalAlpha=.25;body(x,fig,X-f.vx*.05,Y-f.vy*.05,f.face,0,{a:.25})}x.globalAlpha=1}
 const X_ghost=(g,i,f)=>Fz.ghost(g.uf[i],f.x,f.y,f.face,.2,.32);
 function extras(g,x,f,t,dt){const i=f.i,L=g.look[i];if(g.swing){g.swing[i]=Math.max(0,g.swing[i]-dt*6)}
  const X=f.sx,Y=f.sy-.2;if(f.guard>0&&g.rise[i]>.5&&!g.S.over){const a=f.act,k=Math.min(1,(a?a.t:6)/6);x.save();x.translate(f.x,f.y-.05);x.scale(f.face,1);x.globalAlpha=a&&a.len?Math.min(1,(a.len-a.t)/6+.15):1;(L.guard||slabs)(x,.7+.3*(1-Math.pow(1-k,3)),t,g.col[i],Math.max(0,g.flash[i])*2);x.restore()}if(g.rise[i]>.5)L.front?.(x,f,X,Y,t,{place:g.S.place.id,swing:g.swing?g.swing[i]:0});
  if(g.arm&&g.arm.i===i){const a=g.arm;a.t-=dt;if(a.t<=0)g.arm=null;else{const k=Math.min(1,(.2-a.t)*12),ex=X+(a.x-X)*k,ey=Y+(a.y-Y)*k;const ax=X+f.face*.5,mx=(X+ex)/2,my=(Y+ey)/2-(a.spike?0:.4),P=q=>[(1-q)*(1-q)*ax+2*q*(1-q)*mx+q*q*ex,(1-q)*(1-q)*Y+2*q*(1-q)*my+q*q*ey],up=[],dn=[];for(let j=0;j<=12;j++){const q=j/12,[px,py]=P(q),[nx,ny]=P(Math.min(1,q+.02)),[lx,ly]=P(Math.max(0,q-.02)),l=Math.hypot(nx-lx,ny-ly)||1,ww=.26-.13*Math.sin(q*Math.PI)+(q>.8?(q-.8)*.5:0);up.push([px-(ny-ly)/l*ww,py+(nx-lx)/l*ww]);dn.unshift([px+(ny-ly)/l*ww,py-(nx-lx)/l*ww])}A.poly2(x,[...up,...dn]);A.fs(x,'#c8623a',.1);A.poly2(x,[...up.slice(0,13),...up.map((q,j)=>[q[0]*.6+dn[12-j][0]*.4,q[1]*.6+dn[12-j][1]*.4]).reverse()]);x.fillStyle='#e8a070';x.fill();x.lineCap='round';for(let j=7;j<13;j++){x.strokeStyle='#f0e2c2';x.lineWidth=.1;x.beginPath();x.moveTo(...up[j]);x.lineTo(...dn[12-j]);x.stroke();x.strokeStyle=K;x.lineWidth=.025;x.stroke()}if(a.spike){const q=Math.atan2(ey-Y,ex-X);x.save();x.translate(ex,ey);x.rotate(q);A.poly2(x,[[-.5,-.34],[.9,0],[-.5,.34]]);x.lineWidth=.09;x.strokeStyle=K;x.lineJoin='round';x.stroke();x.fillStyle='#f4e6c8';x.fill();A.poly2(x,[[-.5,.02],[.9,0],[-.5,.34]]);x.fillStyle='#b4512d';x.fill();x.restore()}}}
+ if(g.finger&&g.finger.i===i){const a=g.finger;a.t-=dt;if(a.t<=0)g.finger=null;else{const k=Math.min(1,(.3-a.t)*14),bk=a.t<.1?a.t/.1:1,ax=X+f.face*.5,ay=Y+.05,an=Math.atan2(a.y-ay,a.x-ax),L_=Math.hypot(a.x-ax,a.y-ay)*k*bk;x.save();x.translate(ax,ay);x.rotate(an);x.lineJoin='round';for(const o of[-.085,.085]){A.poly2(x,[[-.2,o-.1],[L_*.5,o-.075],[L_,o*.6-.03],[L_+.2,o*.4],[L_,o*.6+.04],[L_*.5,o+.075],[-.2,o+.1]]);A.fs(x,'#8f76de',.06);x.strokeStyle='#d8caff';x.lineWidth=.03;x.beginPath();x.moveTo(0,o-.03);x.lineTo(L_,o*.5-.01);x.stroke();for(const q of[.33,.66]){x.strokeStyle=K;x.lineWidth=.035;x.beginPath();x.moveTo(L_*q,o-.08);x.lineTo(L_*q+.05,o+.08);x.stroke()}}x.restore()}}
  if(g.combo[i]>0){g.comboT[i]-=dt;if(g.comboT[i]<=0)g.combo[i]=0}}
 /* what most Stands put up when they guard: three slabs of their own colour on an arc */
 function slabs(x,k,t,c,hit){for(let n=-1;n<2;n++){x.save();x.rotate(n*.62*k+Math.sin(t*5+n)*.03);x.translate(1.45+hit*.4+(n?0:.12),0);A.poly2(x,[[-.16,-.5],[.14,-.6],[.3,-.1],[.26,.44],[-.02,.6],[-.2,.36]]);A.fs(x,c.pl||PAP,.07);A.poly2(x,[[-.16,-.5],[.02,-.55],[.08,.5],[-.02,.6],[-.2,.36]]);x.fillStyle=c.gl;x.fill();x.strokeStyle=K;x.lineWidth=.035;x.beginPath();x.moveTo(.06,-.3);x.lineTo(.22,-.34);x.moveTo(.08,.05);x.lineTo(.25,.03);x.moveTo(.08,.34);x.lineTo(.2,.34);x.stroke();x.restore()}}
@@ -5134,7 +5276,7 @@ function hud(g){const S=g.S;S.F.forEach((f,i)=>{const p=Math.max(0,f.hp/f.maxhp)
  /* the narrator steps back when somebody is standing in the words */
  if(S.t%6===0){const n=$('.vs-nar p');if(n){const b=n.getBoundingClientRect(),in_=S.F.some(f=>{const p=toScr(g,f.x,f.y),X=p.x/g.d,Y=p.y/g.d,m=g.cam.s*1.1;return X>b.left-m&&X<b.right+m&&Y>b.top-m});n.style.opacity=in_?.3:''}}
  if(S.t%5===0||!g.ic){g.ic=g.ic||$$('.vs-ic').map(c=>c.getContext('2d',{willReadFrequently:true}));g.ic.forEach((x,i)=>{x.setTransform(2,0,0,2,0,0);x.clearRect(0,0,220,56);x.save();if(i){/* keep the things readable, only their order mirrors */}g.look[i].hud?.(x,S.F[i],220,56,g.t);x.restore()})}
- if(g.mode&&S.t%6===0)modeHud(g);const left=S.noSud?-1:Math.max(0,Math.ceil((D.SUD-(S.t-S.t0))/60)),m=$('.vs-mid b');if(g.left!==left){g.left=left;m.textContent=g.train?'練':S.noSud?'突':S.sudden?'刻':left;if(!g.train&&left<=5&&left>0&&!S.over)S0.tick(W/2)}}
+ if(g.mode&&S.t%6===0)modeHud(g);const left=S.sudden?-1:Math.max(0,Math.ceil((D.SUD-(S.t-S.t0))/60)),m=$('.vs-mid b');if(g.left!==left){g.left=left;m.textContent=g.train?'練':S.sudden?'刻':left;g.root.classList.toggle('sudden',!!S.sudden&&!g.train);if(!g.train&&left<=5&&left>0&&!S.over)S0.tick(W/2)}}
 
 /* ---------- the opening ---------- */
 async function opening(g){const o=$('.vs-open'),pl=g.place,wait=ms=>new Promise(k=>{g.go=k;later(g,ms,k)});let skipped=false;g.phase='open';g.enter=.0001;g.rise=[0,0];g.skip=()=>{skipped=true;g.go?.()};
@@ -5146,18 +5288,18 @@ async function opening(g){const o=$('.vs-open'),pl=g.place,wait=ms=>new Promise(
  await step(620,()=>{o.className='vs-open';o.innerHTML='';const t0=performance.now();(function f(){if(g.dead||!g.enter)return;const k=Math.min(1,(performance.now()-t0)/480);g.enter=Math.max(.0001,1-Math.pow(1-k,3));if(k<1)requestAnimationFrame(f);else g.enter=0})();Snd.syn.whoosh(-1);later(g,430,()=>{S0.slam(3,.4);S0.slam(15,.4);quake(g,.16);for(const f of g.S.F)Fz.dust(f.x,f.y+.9,8)})});
  await step(1250,()=>{o.className='vs-open on eyes';o.innerHTML='<div class="vs-eyes e0"></div><div class="vs-eyes e1"></div>';$$('.vs-eyes',o).forEach((e,i)=>e.append(eyes(i)));Snd.play('menace2',{g:.6});S0.count(W/2,0)});
  g.enter=0;
- await step(1150,()=>{o.className='vs-open';o.innerHTML='';g.open={x:W/2,y:H/2,z:1.12};const t0=performance.now();(function f(){if(g.dead||g.phase!=='open')return;const k=Math.min(1,(performance.now()-t0)/620);g.rise=[k,k];if(Math.random()<.3)for(const q of g.S.F){Fz.kana(q.sx+r(-1,1),q.sy+r(-1,1),'ゴ',r(.5,.9),g.col[q.i].gl,{life:1.1});Fz.ring(q.sx,q.sy,1.6,g.col[q.i].gl,.06,.4)}if(k<1)requestAnimationFrame(f)})();Snd.play('summon',{g:.8});later(g,320,()=>Snd.pluck(g.pl[0].s,0));later(g,620,()=>Snd.pluck(g.pl[1].s,2))});
+ await step(1150,()=>{o.className='vs-open';o.innerHTML='';g.open={x:W/2,y:H/2,z:1.12};const t0=performance.now();(function f(){if(g.dead||g.phase!=='open')return;const k=Math.min(1,(performance.now()-t0)/620);g.rise=[k,k];if(Math.random()<.3)for(const q of g.S.F){Fz.kana(q.sx+r(-1,1),q.sy+r(-1,1),'ゴ',r(.5,.9),g.col[q.i].gl,{life:1.1});Fz.ring(q.sx,q.sy,1.6,g.col[q.i].gl,.06,.4)}if(k<1)requestAnimationFrame(f)})();Snd.play('summon',{g:.8});for(const i of[0,1])if(isLegend(g.pl[i]))later(g,260,()=>vox(g,i,'summon'));later(g,320,()=>Snd.pluck(g.pl[0].s,0));later(g,620,()=>Snd.pluck(g.pl[1].s,2))});
  await step(1150,()=>{o.className='vs-open on names';o.innerHTML=[0,1].map(i=>`<div class="vs-name n${i}" style="--g:${g.col[i].g};--gl:${g.col[i].gl};--on:${onColor(g.col[i].gl)}"><b class="face-${g.pl[i].s.look.face}" data-fit><span><span class="ln">${letters(showName(g.pl[i].s))}</span></span></b><span>${esc(g.pl[i].u.name)}</span></div>`).join('');fitAll(o);Snd.motif(g.pl[0].s);S0.slam(W/2,.5);quake(g,.2)});
  await step(760,()=>{o.className='vs-open on kanji';o.innerHTML='<div class="vs-kan"><b>決</b><b>闘</b></div>';S0.count(W/2,1);S0.fin(W/2);Fz.flash(1);quake(g,.35)});
- if(g.dead)return;g.skip=null;o.className='vs-open';o.innerHTML='';g.enter=0;g.open=null;g.rise=[1,1];g.phase='fight';if(!g.train){Snd.scene('fight',{top:true,in:.03,out:.09});Snd.mood('full',.12);later(g,9000,()=>Snd.prepare('end'))}g.acc=0;g.last=performance.now();g.root.classList.add('live');Fz.lines(g.c.width/2,g.c.height/2,50,.4,K)}
+ if(g.dead)return;g.skip=null;o.className='vs-open';o.innerHTML='';g.enter=0;g.open=null;g.rise=[1,1];g.phase='fight';if(!g.train){Snd.scene('fight',{top:true,in:.03,out:.09});Snd.mood('full',.12);later(g,9000,()=>Snd.prepare('end'))}g.acc=0;g.last=performance.now();g.root.classList.add('live');Fz.lines(g.c.width/2,g.c.height/2,50,.4,K);for(const i of[0,1])if(isLegend(g.pl[i]))vox(g,i,'near')}
 
 /* ---------- the end ---------- */
 function finish(g){if(g.phase!=='fight')return;g.phase='over';const S=g.S,ov=S.over;g.paused=false;g.slow=.16;g.slowT=99;g.root.classList.add('over');$('.vs-call').replaceChildren();
  if(!g.train){Snd.mood('ko',.12);Snd.drag(.55,1500);later(g,2150,()=>{Snd.scene('end',{top:true,in:.5,out:.4});Snd.mood('full',.7)})}
  const x=ov.x??W/2,y=ov.y??H/2;punchIn(g,x,y,1.5,2.4);if(ov.by!=='time'){S0.ko(x);Fz.star(x,y,2.5,PAP,{life:.32,col2:'#ffe14a'});Fz.ring(x,y,7,PAP,.6,1);Fz.ring(x,y,5,g.col[ov.win<0?0:ov.win].gl,.4,.9);Fz.kana(x,y-1.4,'ドッゴォォン',1.5,'#ffe14a',{life:1.6,shake:.03});Fz.flash(2);quake(g,.9);frz(g,340);buzz([60,40,140]);Snd.duck(.25,2.6);const p=toScr(g,x,y);Fz.lines(p.x,p.y,110,1.1,K)}else{S0.rumble();banner(g,'Time','刻')}
- later(g,1500,()=>{g.slow=.5});later(g,3000,()=>ending(g))}
+ if(ov.win>=0&&isLegend(g.pl[ov.win]))later(g,1300,()=>vox(g,ov.win,'won'));later(g,1500,()=>{g.slow=.5});later(g,3000,()=>ending(g))}
 function ending(g){if(g.dead)return;g.phase='end';cancelAnimationFrame(g.raf);const S=g.S,ov=S.over,w=ov.win,dbl=w<0,i=dbl?0:w,p=g.pl[i],c=g.col[i];const M=g.M=best(g);
- const next=(sw,pl)=>mlink(g.cfg.mode,sw?g.team[1]:g.team[0],sw?g.team[0]:g.team[1],pl,Math.floor(Math.random()*4294967295)),one=g.mode&&/^(gauntlet|colossus)$/.test(g.mode.id),cup=cupState(g,w);const sec=Math.round(ov.t/60);
+ const next=(sw,pl)=>mlink(g.cfg.mode,sw?g.team[1]:g.team[0],sw?g.team[0]:g.team[1],pl,Math.floor(Math.random()*4294967295)),one=g.mode&&/^(gauntlet|colossus|legend)$/.test(g.mode.id),cup=cupState(g,w);const sec=Math.round(ov.t/60);
  const called=pledge.get(),right=called!==null&&!dbl&&called===w;if(called!==null&&!dbl)pledge.done(right);
  const e=document.createElement('div');e.className='vs-end'+(dbl?' dbl':'');e.style.cssText=`--g:${c.g};--f:${c.f};--gl:${c.gl};--gk:${onColor(c.gl)};--fk:${onColor(c.f)}`;
  e.innerHTML=`<div class="ve-win"><canvas class="ve-bg"></canvas><canvas class="ve-fig" width="1100" height="1000"></canvas><span class="ve-jp" aria-hidden="true">${dbl?'相打ち':'勝利'}</span>
@@ -5169,17 +5311,17 @@ function ending(g){if(g.dead)return;g.phase='end';cancelAnimationFrame(g.raf);co
  e.addEventListener('click',q=>{const b=q.target.closest('[data-m]');if(b)clip(g,M,+b.dataset.m)});e.addEventListener('pointerover',q=>{const b=q.target.closest('[data-m]');$$('.ve-p',e).forEach(z=>z.classList.toggle('lit',!!b&&z.dataset.m===b.dataset.m));$$('.ve-course button',e).forEach(z=>z.classList.toggle('on',!!b&&z.dataset.m===b.dataset.m))});
  setTimeout(()=>{if(!g.dead)stills(g,M,k=>{const p=$(`.ve-p.p${k}`,e);return p?[p.clientWidth,p.clientHeight]:[600,400]},(k,c)=>{const p=$(`.ve-p.p${k}`,e);if(p){const q=$('canvas',p);q.width=c.width;q.height=c.height;q.getContext('2d').drawImage(c,0,0);p.classList.add('in')}})},still()?0:700);
  const bg=$('.ve-bg',e);bg.width=bg.clientWidth||900;bg.height=bg.clientHeight||600;Ground.over(bg,[c.g,c.f,c.gl,PAP],10,null);
- const fc=$('.ve-fig',e),x=fc.getContext('2d');if(dbl){for(const j of[0,1]){x.save();x.translate(j?800:320,560);x.scale(j?-200:200,200);x.drawImage(g.sf[j].c,-g.sf[j].w/2*g.sf[j].faces*(j?1:1),-g.sf[j].h/2,g.sf[j].w,g.sf[j].h);x.restore()}}
+ const fc=$('.ve-fig',e),x=fc.getContext('2d');if(dbl){for(const j of[0,1]){if(!g.sf[j])continue;x.save();x.translate(j?800:320,560);x.scale(j?-200:200,200);x.drawImage(g.sf[j].c,-g.sf[j].w/2*g.sf[j].faces*(j?1:1),-g.sf[j].h/2,g.sf[j].w,g.sf[j].h);x.restore()}}
  Promise.all([sfig(p,270,g.alt[i]),ufig(p,270,g.alt[i])]).then(([s,u])=>{if(!s||!u||dbl||!fc.isConnected)return;const k=980/(s.h+.2);x.save();x.translate(640,1000-s.h*k*.5);x.scale(s.faces*k,k);x.drawImage(s.c,-s.w/2,-s.h/2,s.w,s.h);x.restore();const q=600/u.h;x.save();x.translate(900,1000-u.h*q*.5);x.scale(u.faces*q,q);x.drawImage(u.c,-u.w/2,-u.h/2,u.w,u.h);x.restore()});
  fitAll(e);$('#vcopy',e).onclick=async()=>{const l=location.href;try{await navigator.clipboard.writeText(l);toast('Link copied. It replays this exact fight.')}catch{prompt('Copy this link',l)}};
  S0.slam(W/2,.8);if(!dbl){Snd.motif(p.s);setTimeout(()=>{if(!g.dead)FX.burst({x:innerWidth*.35,y:innerHeight*.4},34,900)},200);if(right)FX.rain(60)}$('#vagain',e).focus({preventScroll:true})}
 /* who do you think? kept on this device only */
 const pledge={v:null,get(){return this.v},set(v){this.v=v},done(ok){try{const o=JSON.parse(localStorage.getItem('stand-calls')||'{"r":0,"n":0}');o.n++;if(ok)o.r++;localStorage.setItem('stand-calls',JSON.stringify(o));this.o=o}catch{}this.v=null},score(){const o=this.o||{r:0,n:0};return`${o.r} of ${o.n}`}};
 /* ---------- what is worth remembering: read from everything that happened ---------- */
-const HITW={punch:'a punch',barrage:'a barrage',finish:'the last blow of a rush',clash:'the blow that won the clash',medium:'a heavy fist',hammer:'a hammer fist',spike:'a spike',longarm:'a long arm',release:'a ground strike',weapon:'a creation',object:'a thrown thing',place:'the room',slam:'a wall',ownfist:'their own fist',orb:'a sphere',surface:'a changed wall',thorn:'the thorns of a creation',burn:'the fire',body:'a collision',pressure:'the closing walls'};
+const HITW={punch:'a punch',barrage:'a barrage',finish:'the last blow of a rush',clash:'the blow that won the clash',medium:'a heavy fist',hammer:'a hammer fist',spike:'a spike',longarm:'a long arm',release:'a ground strike',weapon:'a creation',object:'a thrown thing',place:'the room',ora:'one punch',finger:'Star Finger',stopped:'fists nobody saw',slam:'a wall',ownfist:'their own fist',orb:'a sphere',surface:'a changed wall',thorn:'the thorns of a creation',burn:'the fire',body:'a collision',pressure:'the closing walls'};
 const hitw=h=>h.kind==='weapon'&&h.obj?an(h.obj):(h.kind==='object'||h.kind==='place')&&h.obj&&WORDS[h.obj]!==undefined?(/^[aeiou]/.test(word(h.obj))?'an ':'a ')+word(h.obj):(h.kind==='object'||h.kind==='place')&&h.obj?(/^[aeiou]/.test(h.obj)?'an ':'a ')+word(h.obj):HITW[h.kind]||'a blow';
 function note(g,e){const R=g.rec=g.rec||{h:[],e:[],s:[]};if(e.e==='hit'){if(e.d>=.5&&e.kind!=='pressure')R.h.push({t:e.t,i:e.i,by:e.by,mx:g.S.F[e.i].maxhp,k:e.kind,kind:e.kind,obj:e.obj,d:e.d,hp:e.hp,x:e.x,y:e.y,crit:e.crit})}
- else if(/^(clash|clashEnd|awaken|evolve|release|exchange|bound|boom|refract|mini|jaws|twang|patch|pincer|dodge|overload|break free|made|fell|undo|again|breach|bomb boom|scythe|trade|card|enter)$/.test(e.e))R.e.push({...e,n:e.n,k:e.e})}
+ else if(/^(clash|clashEnd|awaken|evolve|release|exchange|bound|boom|refract|mini|jaws|twang|patch|pincer|dodge|overload|break free|made|fell|breach|bomb boom|scythe|card|enter|stop|resume|caught|feign|heartbeat)$/.test(e.e))R.e.push({...e,n:e.n,k:e.e})}
 function sample(g){const S=g.S;if(S.t%6)return;const R=g.rec=g.rec||{h:[],e:[],s:[]};R.s.push([S.t,Math.max(0,S.F[0].hp/S.F[0].maxhp),Math.max(0,S.F[1].hp/S.F[1].maxhp),S.F[0].energy,S.F[1].energy,standing(g,0),standing(g,1)])}
 const who=(g,t,i)=>{let p=g.pl[i];for(const q of g.roster)if(q.t<=t)p=q.pl[i];return p};
 function best(g){const R=g.rec||{h:[],e:[],s:[]},S=g.S,ov=S.over,w=ov.win,M=[],mx=S.F.map(f=>f.maxhp),H=R.h.filter(h=>h.t<=ov.t),mine=H.filter(h=>h.by>=0&&h.by!==h.i),at=t=>R.s[Math.max(0,Math.min(R.s.length-1,Math.floor(t/6)-1))]||[0,1,1,60,60],add=(t,t0,t1,title,line,score,type,by,hit)=>M.push({t,t0,t1,title,line,score,type,by,x:hit?.x,y:hit?.y});
@@ -5215,34 +5357,34 @@ function best(g){const R=g.rec||{h:[],e:[],s:[]},S=g.S,ov=S.over,w=ov.win,M=[],m
   if(lo){let b=null;for(const h of mine)if(h.by===w&&h.t>lo.t&&h.t<ov.t-30){const v=sum(w,h.t-140,h.t);if(!b||v>b.v)b={v,h}}const h=b?b.h:{t:lo.t};add(h.t,h.t-160,h.t+70,'Clutch',`${pc(lo.p)} left against ${pc(lo.q)}, and still won`,120+lo.g*130,'clutch',w,b&&top(w,h.t-140,h.t))}
   const lead=R.s.find(s=>s[0]>ov.t*.5&&0);void lead}
  /* what only happens in some modes */
- for(const e of R.e){if(e.t>ov.t-60)continue;const V=who(g,e.t-1,e.i??0);if(e.k==='fell'){const k=S.t&&who(g,e.t-1,1-e.i);add(e.t,e.t-110,e.t+95,`${V.s.name} falls`,`${k.s.name} is still standing`,84+(e.n||0)*6,'fell'+e.i+e.n,1-e.i,e)}else if(e.k==='breach')add(e.t,e.t-95,e.t+60,e.ko?'Driven back':'Through the wall',`Out of one room and into the next`,60+(e.ko?14:0),'breach',1-e.i,e);else if(e.k==='bomb boom')add(e.t,e.t-130,e.t+95,'Still holding it',`${V.s.name} had it last`,92,'bomb',1-e.i,e);else if(e.k==='again')add(e.t+30,Math.max(60,e.t-20),e.t+190,'One more second',`${V.s.name} came back knowing`,128,'again',e.i,e);else if(e.k==='scythe')add(e.t,e.t-95,e.t+85,'Death',`${n0(e.d)} from one blow`,118,'scythe',1-e.i,e);else if(e.k==='trade')add(e.t,e.t-40,e.t+130,'Wrong hands',`Each with the other's Stand`,58,'trade',-1,null)}
+ for(const e of R.e){if(e.t>ov.t-60)continue;const V=who(g,e.t-1,e.i??0);if(e.k==='fell'){const k=S.t&&who(g,e.t-1,1-e.i);add(e.t,e.t-110,e.t+95,`${V.s.name} falls`,`${k.s.name} is still standing`,84+(e.n||0)*6,'fell'+e.i+e.n,1-e.i,e)}else if(e.k==='breach')add(e.t,e.t-95,e.t+60,'Through the wall',`${V.s.name} went from one room into another`,96,'breach',1-e.i,e);else if(e.k==='bomb boom')add(e.t,e.t-130,e.t+95,'Still holding it',`${V.s.name} had it last`,92,'bomb',1-e.i,e);else if(e.k==='resume'&&e.n){const v=sum(e.i,e.t-1,e.t+3);add(e.t,e.t-128,e.t+70,'Stopped time',`${e.n} blows between one moment and the next${v>1?': '+n0(v):''}`,116+v*.1,'stop',e.i,e)}else if(e.k==='heartbeat')add(e.t,e.t-120,e.t+70,'Not dead',`${V.u.name} had stopped his own heart`,124,'heart',e.i,e);else if(e.k==='scythe')add(e.t,e.t-95,e.t+85,'Death',`${n0(e.d)} from one blow`,118,'scythe',1-e.i,e);}
  const last=H.filter(h=>h.t===ov.t&&h.i===(w<0?0:1-w)).pop(),left=w>=0?S.F[w].hp/S.F[w].maxhp:0;
- const fin={t:ov.t,t0:ov.t-130,t1:ov.t+95,title:ov.by==='breach'?'Out of rooms':ov.by==='time'?'Time':w>=0&&left<.07?'By a thread':'The last blow',line:ov.by==='breach'?`${nm(1-w)} had nowhere left to go`:ov.by==='time'?'Decided by what was left':w<0?'Both went down together':`${last?hitw(last)[0].toUpperCase()+hitw(last).slice(1)+(last.d>=1?', '+n0(last.d):''):'One more'}. ${pc(left)} to spare`,score:999,type:'final',by:w,x:ov.x,y:ov.y};
+ const fin={t:ov.t,t0:ov.t-130,t1:ov.t+95,title:ov.by==='time'?'Time':w>=0&&left<.07?'By a thread':'The last blow',line:ov.by==='time'?'Decided by what was left':w<0?'Both went down together':`${last?hitw(last)[0].toUpperCase()+hitw(last).slice(1)+(last.d>=1?', '+n0(last.d):''):'One more'}. ${pc(left)} to spare`,score:999,type:'final',by:w,x:ov.x,y:ov.y};
  /* the best of them, all different, none on top of another */
  const out=[],seen=new Set();for(const m of M.sort((a,b)=>b.score-a.score)){if(out.length>=4)break;m.t0=Math.max(50,Math.floor(m.t0));m.t1=Math.min(ov.t+95,Math.floor(Math.max(m.t1,m.t0+110)));if(m.t1-m.t0>330)m.t0=m.t1-330;if(seen.has(m.type)||out.some(q=>Math.abs(q.t-m.t)<100)||Math.abs(m.t-ov.t)<70&&m.type!=='clutch')continue;seen.add(m.type);out.push(m)}
  return[...out.sort((a,b)=>a.t-b.t),fin]}
 
 /* ---------- the same fight again: the same seed is the same fight, so any moment can be gone back to ---------- */
 function reel(g,cw,chh){const c=cv(cw,chh),fit=Math.min(cw/(W+.9),chh/(H+.95));
- const q={...g,c,x:c.getContext('2d',{alpha:false}),S:null,phase:'clip',clip:true,dead:false,tall:false,paused:false,hold:0,acc:0,slow:1,slowT:0,shake:0,focus:null,flood:null,clash:null,arm:null,lash:null,beam:null,gust:null,open:null,enter:0,rise:[1,1],combo:[0,0],comboT:[0,0],dsum:[0,0],flash:[0,0],swing:[0,0],wallMarks:[],sq:[0,1,2,3].map(()=>({x:0,v:0})),pl:[...g.pl],col:[...g.col],look:[...g.look],sf:[...g.sf],uf:[...g.uf],pt:[...g.pt],pans:{},trail:[],cam:{x:W/2,y:H/2,z:1},lean:1,lagp:null,wd:null,rec:null,ambient:[],fire:g.fire,wheel:g.wheel,vw:cw,vh:chh,d:1,top:0,bot:0,fit,cx:cw/2,cy:chh/2,area:{w:cw,h:chh},calm:g.calm,t:0,callT:1e9,nar:{t:0,until:0}};
+ const q={...g,c,x:c.getContext('2d',{alpha:false}),S:null,phase:'clip',clip:true,dead:false,tall:false,paused:false,hold:0,acc:0,slow:1,slowT:0,shake:0,focus:null,flood:null,clash:null,arm:null,lash:null,beam:null,gust:null,open:null,enter:0,rise:[1,1],combo:[0,0],comboT:[0,0],dsum:[0,0],flash:[0,0],swing:[0,0],wallMarks:[],sq:[0,1,2,3].map(()=>({x:0,v:0})),pl:[...g.pl],col:[...g.col],look:[...g.look],sf:[...g.sf],uf:[...g.uf],pt:[...g.pt],pans:{},figK:null,far:null,pan:0,panX:0,panT:0,still:null,held:0,finger:null,frozen:false,marks:{},alt:[...g.alt],at:[0,0],cam:{x:W/2,y:H/2,z:1},lean:1,lagp:null,wd:null,rec:null,ambient:[],fire:g.fire,wheel:g.wheel,vw:cw,vh:chh,d:1,top:0,bot:0,fit,cx:cw/2,cy:chh/2,area:{w:cw,h:chh},calm:g.calm,t:0,callT:1e9,nar:{t:0,until:0}};
  const shape=(w,h,ox=.5,oy=.5)=>{cw=w;chh=h;c.width=w;c.height=h;const fit=Math.min(w/(W+.9),h/(H+.95));Object.assign(q,{vw:w,vh:h,fit,cx:w*ox,cy:h*oy,area:{w,h},lean:1});paper()},paper=()=>{q.gut=cv(cw,chh);const y=q.gut.getContext('2d');y.fillStyle=g.col[0].g;y.fillRect(0,0,cw,chh);y.fillStyle=g.col[1].g;A.poly2(y,[[cw*.56,0],[cw,0],[cw,chh],[cw*.44,chh]]);y.fill()};paper();ambient(q);
- const fresh=()=>{q.S=D.start(setup(g,g.S.m?.fate));for(const i of[0,1])seat(q,i,g.team[i][0],true);q.ink=A.PLACE[q.S.place.id];q.bg=A.backdrop(q.S.place.id,g.bp,H);mark(q)};
- const clean=()=>{Fz.clear();Object.assign(q,{hold:0,shake:0,focus:null,flood:null,clash:null,arm:null,lash:null,beam:null,gust:null,combo:[0,0],comboT:[0,0],dsum:[0,0],flash:[0,0],swing:[0,0],sq:[0,1,2,3].map(()=>({x:0,v:0})),lagp:[0,1].map(i=>Math.max(0,q.S.F[i].hp/q.S.F[i].maxhp)),wd:null,acc:0,slow:1,wallMarks:[]});for(const i of[0,1])if(q.S.F[i].awake>0)q.flood={i,t:2,a:.5}};
- const step=loud=>{mark(q);q.S=D.step(q.S);for(const e of q.S.ev){reseat(q,e);if(loud)happen(q,e)}};
+ const fresh=()=>{q.S=D.start(setup(g));q.at=[0,0];q.alt=[...q.alt];q.figK=null;q.marks={};for(const i of[0,1])seat(q,i,g.team[i][0],true);q.ink=A.PLACE[q.S.place.id];q.bg=A.backdrop(q.S.place.id,g.bp,H);mark(q)};
+ const clean=()=>{Fz.clear();Object.assign(q,{far:null,pan:0,panX:0,still:q.S.stop?{i:q.S.stop.i,t:2,out:0}:null,finger:null,hold:0,shake:0,focus:null,flood:null,clash:null,arm:null,lash:null,beam:null,gust:null,combo:[0,0],comboT:[0,0],dsum:[0,0],flash:[0,0],swing:[0,0],sq:[0,1,2,3].map(()=>({x:0,v:0})),lagp:[0,1].map(i=>Math.max(0,q.S.F[i].hp/q.S.F[i].maxhp)),wd:null,acc:0,slow:1});for(const i of[0,1])if(q.S.F[i].awake>0)q.flood={i,t:2,a:.5}};
+ const step=loud=>{mark(q);D.step(q.S);for(const e of q.S.ev){reseat(q,e);if(loud)happen(q,e)}};
  const snap=()=>{q.acc=0;q.lean=0;q.cam.b=0;for(let k=0;k<14;k++)camera(q,.3)};
  return{q,c,fresh,clean,step,snap,shape,
   /* quietly forward, a little at a time so nothing stutters */
-  async to(t){if(!q.S||q.S.t>t)fresh();while(q.S.t<t){const t0=performance.now();while(q.S.t<t&&performance.now()-t0<9){q.S=D.step(q.S);for(const e of q.S.ev)reseat(q,e)}if(q.S.t<t)await new Promise(requestAnimationFrame)}mark(q)},
+  async to(t){if(!q.S||q.S.t>t)fresh();while(q.S.t<t){const t0=performance.now();while(q.S.t<t&&performance.now()-t0<9){D.step(q.S);for(const e of q.S.ev)reseat(q,e)}if(q.S.t<t)await new Promise(requestAnimationFrame)}mark(q)},
   paint(dt){draw(q,dt)}}}
 /* one clear picture of each: a moment after it landed, both of them in frame */
-async function stills(g,M,size,put){const R=reel(g,720,480);S0.mute=true;try{for(const[k,m]of M.map((m,k)=>[k,m]).sort((a,b)=>a[1].t-b[1].t)){R.q.tight=true;const[w,h]=size(k),z=Math.min(1.5,900/Math.max(w,1));R.shape(Math.round(w*z),Math.round(h*z),.54,.43);
- await R.to(Math.max(1,m.t-30));if(g.dead)return;R.clean();R.snap();const q=R.q,end=m.t+(m.type==='final'?5:6);while(q.S.t<end&&!(q.S.over&&q.S.t>end)){R.step(true);q.t+=D.DT;q.hold=0;Fz.draw(q.x,D.DT,H,0)}
+async function stills(g,M,size,put){const R=reel(g,720,480);try{for(const[k,m]of M.map((m,k)=>[k,m]).sort((a,b)=>a[1].t-b[1].t)){R.q.tight=true;const[w,h]=size(k),z=Math.min(1.5,900/Math.max(w,1));R.shape(Math.round(w*z),Math.round(h*z),.54,.43);
+ await R.to(Math.max(1,m.t-30));if(g.dead)return;while(clipNow){await new Promise(requestAnimationFrame);if(g.dead)return}S0.mute=true;R.clean();R.snap();const q=R.q,end=m.t+(m.type==='final'?5:6);while(q.S.t<end&&!(q.S.over&&q.S.t>end)){R.step(true);q.t+=D.DT;q.hold=0;Fz.draw(q.x,D.DT,H,0)}
  q.shake=0;q.focus=null;q.flash=[0,0];Fz.calm();R.snap();R.paint(0);
  /* who is who, and what it did */
  const x=R.c.getContext('2d'),s=q.cam.s,to=(X,Y)=>[q.cx+(X-q.cam.x)*s,q.cy+(Y-q.cam.y)*s],th=Math.max(17,R.c.height*.075);x.setTransform(1,0,0,1,0,0);
  for(const f of q.S.F){const pp=q.pl[f.i],t=Fz.tag(pp.u.name==='Unknown User'?pp.s.name:pp.u.name.split(' ')[0].toUpperCase(),q.col[f.i].gl),[X,Y]=to(f.x,f.y+1.25),w=th*t.width/t.height;x.drawImage(t,Math.max(4,Math.min(R.c.width-w-4,X-w/2)),Math.max(4,Math.min(R.c.height*.72,Y)),w,th)}
  const L=g.rec.h.filter(e=>e.t<=m.t+2&&e.t>m.t-14&&e.d>=3),e=L.reduce((p,e)=>!p||e.d>p.d?e:p,null);if(e){const t=Fz.tag('−'+n0(e.d),'#ff5aa6'),[X,Y]=to(e.x,e.y-1.2),hh=th*1.75,w=hh*t.width/t.height;x.drawImage(t,Math.max(6,Math.min(R.c.width-w-60,X-w/2)),Math.max(6,Math.min(R.c.height*.5,Y-hh/2)),w,hh)}
- put(k,R.c);Fz.clear();await new Promise(requestAnimationFrame);if(g.dead)return}}finally{S0.mute=false;Fz.clear()}}
+ put(k,R.c);Fz.clear();S0.mute=false;await new Promise(requestAnimationFrame);if(g.dead)return}}finally{S0.mute=false;if(!clipNow)Fz.clear()}}
 /* the clip itself: what led to it, what happened, what it did */
 let clipNow=null;
 function clip(g,M,k){clipNow?.close(true);const o=document.createElement('div');o.className='vs-clip';o.style.cssText=`--gl:${g.col[0].gl};--g:${g.col[0].g}`;o.innerHTML=`<div class="vc-box" role="dialog" aria-modal="true" aria-label="Replay"><div class="vc-scr"><canvas></canvas><i class="vc-bar"><b></b><u></u></i><span class="vc-s0"></span><span class="vc-s1"></span></div><div class="vc-t"><b></b><span></span></div><div class="vc-c"><button class="vs-b" data-k="prev">Earlier</button><button class="vs-b" data-k="again">Again</button><button class="vs-b" data-k="slow">½×</button><button class="vs-b" data-k="next">Later</button><button class="vs-b x" data-k="x">Close</button></div></div>`;document.body.append(o);
@@ -5271,26 +5413,29 @@ const ch={a:null,b:null,pl:null,want:'',mode:'duel',A:[],B:[],f:[0,0],cup:null,c
 function able(){return all().filter(ready)}
 function route(rest){stop();document.body.classList.remove('vsdone');if(rest==='/cup')return cup();
  const P=q=>{const[s,u]=q.split('~');return pair(s,u)},R=rest&&decodeURIComponent(rest),q=R&&R.match(/^\/@([a-z]+)\/([^/]+)\/([^/]+)\/([^/]+)\/([0-9a-z]+)\.([0-9a-z]+)$/);
- if(q){const A_=q[2].split(',').map(P),B_=q[3].split(',').map(P);if(D.modes[q[1]]&&A_.every(Boolean)&&B_.every(Boolean)&&D.places[q[4]]){if(stamp(A_,B_)!==q[6])return old(A_,B_,q[4],q[1]);Object.assign(ch,{mode:q[1],A:A_,B:B_,a:A_[0],b:B_[0],f:[0,0],pl:q[4]});document.title=`${A_[0].s.name} vs ${B_[0].s.name}`;return fight({a:A_[0],b:B_[0],A:A_,B:B_,mode:q[1],place:q[4],seed:parseInt(q[5],36)>>>0})}return old(null)}
+ if(q){const A_=q[2].split(',').map(P),B_=q[3].split(',').map(P);if(/^(rewind|trade|break)$/.test(q[1]))return old(null,null,null,null,'That mode is gone');if(D.modes[q[1]]&&A_.every(Boolean)&&B_.every(Boolean)&&D.places[q[4]]&&A_.every(p=>!isLegend(p))&&B_.every(p=>isLegend(p)===(q[1]==='legend'))){if(stamp(A_,B_)!==q[6])return old(A_,B_,q[4],q[1]);Object.assign(ch,{mode:q[1],A:A_,B:B_,a:A_[0],b:B_[0],f:[0,0],pl:q[4]});document.title=`${A_[0].s.name} vs ${B_[0].s.name}`;return fight({a:A_[0],b:B_[0],A:A_,B:B_,mode:q[1],place:q[4],seed:parseInt(q[5],36)>>>0})}return old(null)}
  const m=R&&R.match(/^\/([^/@][^/]*)\/([^/]+)\/([^/]+)\/([0-9a-z]+)\.([0-9a-z]+)$/);
- if(m){const a=P(m[1]),b=P(m[2]);if(a&&b&&D.places[m[3]]){if(stamp(a,b)!==m[5])return old([a],[b],m[3],'duel');Object.assign(ch,{mode:'duel',A:[a],B:[b],a,b,f:[0,0],pl:m[3]});document.title=`${a.s.name} vs ${b.s.name}`;const c=ch.cupGo;ch.cupGo=null;return fight({a,b,place:m[3],seed:parseInt(m[4],36)>>>0,cup:c})}
+ if(m){const a=P(m[1]),b=P(m[2]);if(a&&b&&D.places[m[3]]&&!isLegend(a)&&!isLegend(b)){if(stamp(a,b)!==m[5])return old([a],[b],m[3],'duel');Object.assign(ch,{mode:'duel',A:[a],B:[b],a,b,f:[0,0],pl:m[3]});document.title=`${a.s.name} vs ${b.s.name}`;const c=ch.cupGo;ch.cupGo=null;return fight({a,b,place:m[3],seed:parseInt(m[4],36)>>>0,cup:c})}
   return old(null)}
  if(R&&R.split('/').length>4)return old(null);
- const t=rest&&rest.match(/^\/([^/~]+)(?:~([^/]+))?$/);if(t){const p=pair(t[1],t[2]);if(p){ch.a=p;ch.A=[p];ch.f[0]=0;if(ch.b&&ch.b.s.id===p.s.id)ch.b=null}}
+ const t=rest&&rest.match(/^\/([^/~]+)(?:~([^/]+))?$/);if(t){const p=pair(t[1],t[2]);if(p&&!isLegend(p)){ch.a=p;ch.A=[p];ch.f[0]=0;if(ch.b&&ch.b.s.id===p.s.id)ch.b=null}}
  pick()}
-function old(A_,B_,pl,md){app.innerHTML=`<div class="vs vs-err"><i>旧</i><h2>${A_?'This fight was recorded under older rules':'This fight cannot be found'}</h2><p>${A_?'A grade or the rules have changed since, so it would not end the same way.':'A fighter in it is no longer on file.'}</p><div>${A_?`<a class="slab" href="#${mlink(md,A_,B_,pl,Math.floor(Math.random()*4294967295))}">Fight it again</a>`:''}<a class="slab plain" href="#duel">New duel</a></div></div>`}
+function old(A_,B_,pl,md,why){app.innerHTML=`<div class="vs vs-err"><i>旧</i><h2>${A_?'This fight was recorded under older rules':why||'This fight cannot be found'}</h2><p>${A_?'A grade or the rules have changed since, so it would not end the same way.':why?'The fight this link was for can no longer be held.':'A fighter in it is no longer on file.'}</p><div>${A_?`<a class="slab" href="#${mlink(md,A_,B_,pl,Math.floor(Math.random()*4294967295))}">Fight it again</a>`:''}<a class="slab plain" href="#duel">New duel</a></div></div>`}
+/* the originals only ever stand on the far side of their own mode */
+const may=(i,p)=>isLegend(p)===(i===1&&ch.mode==='legend');
 /* how many may stand on each side */
-const cap=i=>!isRelay(ch.mode)?1:/^(gauntlet|colossus)$/.test(ch.mode)&&i===0?1:ch.mode==='gauntlet'?16:ch.mode==='colossus'?6:8;
+const cap=i=>!isRelay(ch.mode)||i===1&&ch.mode==='legend'?1:/^(gauntlet|colossus)$/.test(ch.mode)&&i===0?1:ch.mode==='gauntlet'?16:ch.mode==='colossus'?6:8;
 const shuf=l=>{l=[...l];for(let i=l.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[l[i],l[j]]=[l[j],l[i]]}return l};
-function fit(fill){const L=able();for(const i of[0,1]){const k=i?'B':'A',f=i?'b':'a';let T=ch[k].filter(p=>p&&getS(p.s.id)).map(p=>pair(p.s.id,p.u.id));if(ch[f]&&!T.some(p=>p.s.id===ch[f].s.id))T=[ch[f],...T];if(isRelay(ch.mode))T=T.filter(p=>!isDummy(p));const n=cap(i);
-  if(fill&&n>1){const o=shuf(L.filter(s=>!T.some(p=>p.s.id===s.id)));if(n>=16||ch.mode==='colossus'){T=[];const me=ch.A[0];for(const s of shuf(L.filter(s=>!me||s.id!==me.s.id)))if(T.length<n)T.push(pair(s.id))}else while(T.length<Math.min(3,Math.ceil(L.length/2),n)&&o.length)T.push(pair(o.pop().id))}
+function fit(fill){const L=able();for(const i of[0,1]){const k=i?'B':'A',f=i?'b':'a';let T=ch[k].filter(p=>p&&getS(p.s.id)).map(p=>pair(p.s.id,p.u.id)).filter(p=>may(i,p));if(ch[f]&&may(i,ch[f])&&!T.some(p=>p.s.id===ch[f].s.id))T=[ch[f],...T];if(isRelay(ch.mode))T=T.filter(p=>!isDummy(p));const n=cap(i);
+  if(i&&ch.mode==='legend'){if(!T.length)T=[pair(legends()[0].id)]}
+  else if(fill&&n>1&&ch.mode!=='legend'){const o=shuf(L.filter(s=>!T.some(p=>p.s.id===s.id)));if(n>=16||ch.mode==='colossus'){T=[];const me=ch.A[0];for(const s of shuf(L.filter(s=>!me||s.id!==me.s.id)))if(T.length<n)T.push(pair(s.id))}else while(T.length<Math.min(3,Math.ceil(L.length/2),n)&&o.length)T.push(pair(o.pop().id))}
   if(!T.length&&L.length)T=[pair(pickOf(L).id)];T=T.slice(0,n);ch[k]=T;ch.f[i]=Math.min(ch.f[i],T.length-1);ch[f]=T[ch.f[i]]}}
 function pick(){
  document.title='Duel';const L=able();if(L.length){if(!ch.a||!getS(ch.a.s.id))ch.a=pair(pickOf(L).id);else ch.a=pair(ch.a.s.id,ch.a.u.id);if(!ch.b||!getS(ch.b.s.id)){const o=L.filter(s=>s.id!==ch.a.s.id);ch.b=pair(pickOf(o.length?o:L).id)}else ch.b=pair(ch.b.s.id,ch.b.u.id);fit()}
  const tr=()=>isDummy(ch.a)||isDummy(ch.b);const places=Object.keys(D.places);if(!ch.pl)ch.pl=pickOf(places);pledge.v=null;
  if(!L.length){app.innerHTML='<div class="vs vs-err"><i>決闘</i><h2>No Stand is ready to fight yet</h2><a class="slab" href="#archive">Archive</a></div>';return}
  const half=i=>`<section class="vk-half h${i}" aria-label="${i?'Right':'Left'} fighter"><canvas class="vk-bg"></canvas><span class="vk-jp" aria-hidden="true"></span><canvas class="vk-fig"></canvas><div class="vk-tx"><div class="vk-tm"></div><b class="vk-n"></b><button type="button" class="vk-u"></button><button type="button" class="vk-i" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v3H3ZM3 10.500h13v3H3ZM3 17h16v3H3Z" fill="currentColor"/></svg>Moves and stats</button><span class="vk-old" hidden>Battle kit is older than the profile</span><div class="vk-d"></div></div></section>`;
- const rost=i=>`<div class="vk-r r${i} ${all().length>7?'many':''}" role="group" aria-label="${i?'Right':'Left'} fighter">${[...all(),DUMMY()].map(s=>{const ok=ready(s);return`<button type="button" class="vk-c ${ok?'':'no'}" data-i="${i}" data-s="${esc(s.id)}" ${ok?'':'disabled'} style="--g:${s.look.g1};--f:${fieldOf(s.look)};--gl:${s.look.glow}" aria-label="${esc(s.name)}${ok?'':', not battle ready'}"><canvas width="150" height="150"></canvas><span>${ok?esc(s.name):'Not battle ready'}</span><em></em></button>`}).join('')}</div>`;
+ const rost=i=>`<div class="vk-r r${i} ${all().length>7?'many':''}" role="group" aria-label="${i?'Right':'Left'} fighter">${[...(i?legends():[]),...all(),DUMMY()].map(s=>{const ok=ready(s);return`<button type="button" class="vk-c ${ok?'':'no'} ${s.legend?'lg':''}" data-i="${i}" data-s="${esc(s.id)}" ${ok?'':'disabled'} style="--g:${s.look.g1};--f:${fieldOf(s.look)};--gl:${s.look.glow}" aria-label="${esc(s.name)}${ok?'':', not battle ready'}"><canvas width="150" height="150"></canvas><span>${ok?esc(s.name):'Not battle ready'}</span><em></em></button>`}).join('')}</div>`;
  app.innerHTML=`<div class="vs vs-pick">${half(0)}${half(1)}<div class="vk-slash" aria-hidden="true"></div>
  <div class="vk-top"><a class="slab back" href="#archive">Archive</a><span><button type="button" class="slab plain" id="vswap">Swap sides</button><button type="button" class="slab plain" id="vrand">Random</button></span></div>
  ${rost(0)}${rost(1)}
@@ -5299,29 +5444,30 @@ function pick(){
  <div class="vk-ch"><button type="button" class="vk-md" id="vmode" aria-haspopup="dialog"><i></i><span>Mode</span><b></b></button><button type="button" class="vk-pb" id="vplace" aria-haspopup="dialog"><canvas width="520" height="230"></canvas><i></i><span>Place</span><b></b></button></div></div></div>`;
  const root=$('.vs-pick');
  $$('.vk-c',root).forEach(c=>{const s=getS(c.dataset.s),x=$('canvas',c).getContext('2d');x.fillStyle=fieldOf(s.look);x.fillRect(0,0,150,150);x.fillStyle=s.look.g1;A.poly2(x,[[0,150],[0,70],[150,20],[150,150]]);x.fill();if(ready(s)){const k=LOOK(s.id);sfig({s}).then(f=>{if(f&&x.canvas.isConnected)head(x,f,k.face,150,150,c.dataset.i==='1',1)})}else{A.loadImg(ssrc(s)).then(im=>{x.filter='brightness(0)';const h=190,w=h*(im.naturalWidth||400)/(im.naturalHeight||560);x.drawImage(im,75-w/2,12,w,h);x.filter='none'}).catch(()=>{});}});
- const choose=()=>{const m=MODE(ch.mode),b=$('#vmode');b.style.cssText=`--c:${m[4]};--k:${m[5]}`;$('i',b).textContent=m[1];$('i',b).className='l'+m[1].length;$('b',b).textContent=m[2];const p=D.places[ch.pl],q=$('#vplace');$('b',q).textContent=p?p.name:'Anywhere';$('i',q).textContent=p?p.jp:'運任せ';const x=$('canvas',q).getContext('2d');if(p)x.drawImage(A.postcard(ch.pl,520,230,H),0,0);else{x.fillStyle='#2b1a3d';x.fillRect(0,0,520,230);x.fillStyle='#3a2650';for(let k=-6;k<16;k++)A.poly2(x,[[k*52,0],[k*52+26,0],[k*52-60,230],[k*52-86,230]]),x.fill();x.font='400 130px "Dela Gothic One","Noto Sans CJK JP",sans-serif';x.fillStyle='#ffc21a';x.textAlign='center';x.fillText('？',260,160);x.textAlign='left'}root.classList.toggle('teams',isRelay(ch.mode))};
- const team=()=>{for(const i of[0,1]){const k=i?'B':'A',h=$('.h'+i+' .vk-tm',root),n=cap(i);$$(`.vk-c[data-i="${i}"]`,root).forEach(b=>{const at=ch[k].findIndex(p=>p.s.id===b.dataset.s),on=at>=0;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);$('em',b).textContent=n>1&&on?at+1:'';if(b.dataset.s==='dummy')b.hidden=isRelay(ch.mode)||ch.mode!=='duel'});
-   h.hidden=n===1;if(n>1){h.innerHTML=ch[k].map((p,j)=>`<span class="${j===ch.f[i]?'on':''}" style="--gl:${p.s.look.glow};--f:${fieldOf(p.s.look)}"><button type="button" data-j="${j}" aria-label="${esc(p.s.name)}"><canvas width="80" height="80"></canvas><u>${j+1}</u></button>${ch[k].length>1&&j===ch.f[i]?`<button type="button" class="x" data-x="${j}" aria-label="Leave out ${esc(p.s.name)}"></button>`:''}</span>`).join('');ch[k].forEach((p,j)=>sfig(p).then(f=>{const c=$$('canvas',h)[j];if(!f||!c)return;const x=c.getContext('2d');x.fillStyle=fieldOf(p.s.look);x.fillRect(0,0,80,80);head(x,f,LOOK(p.s.id).face,80,80,i===1,1.05)}))}}};
+ const choose=()=>{const m=MODE(ch.mode),b=$('#vmode');b.style.cssText=`--c:${m[4]};--k:${m[5]}`;$('i',b).textContent=m[1];$('i',b).className='l'+m[1].length;$('b',b).textContent=m[2];const p=D.places[ch.pl],q=$('#vplace');$('b',q).textContent=p?p.name:'Anywhere';$('i',q).textContent=p?p.jp:'運任せ';const x=$('canvas',q).getContext('2d');if(p)x.drawImage(A.postcard(ch.pl,520,230,H),0,0);else{x.fillStyle='#2b1a3d';x.fillRect(0,0,520,230);x.fillStyle='#3a2650';for(let k=-6;k<16;k++)A.poly2(x,[[k*52,0],[k*52+26,0],[k*52-60,230],[k*52-86,230]]),x.fill();x.font='400 130px "Dela Gothic One","Noto Sans CJK JP",sans-serif';x.fillStyle='#ffc21a';x.textAlign='center';x.fillText('？',260,160);x.textAlign='left'}root.classList.toggle('teams',isRelay(ch.mode));$('#vswap').hidden=ch.mode==='legend'};
+ const team=()=>{for(const i of[0,1]){const k=i?'B':'A',h=$('.h'+i+' .vk-tm',root),n=cap(i);$$(`.vk-c[data-i="${i}"]`,root).forEach(b=>{const at=ch[k].findIndex(p=>p.s.id===b.dataset.s),on=at>=0;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);$('em',b).textContent=n>1&&on?at+1:'';b.hidden=b.classList.contains('lg')?ch.mode!=='legend':i===1&&ch.mode==='legend'||b.dataset.s==='dummy'&&ch.mode!=='duel'});
+   h.hidden=n===1;if(n>1){h.innerHTML=ch[k].map((p,j)=>`<span class="${j===ch.f[i]?'on':''}" style="--gl:${p.s.look.glow};--f:${fieldOf(p.s.look)}"><button type="button" data-j="${j}" aria-label="${esc(p.s.name)}"><canvas width="80" height="80"></canvas><u>${j+1}</u></button>${ch[k].length>1?`<button type="button" class="x" data-x="${j}" aria-label="Leave out ${esc(p.s.name)}"></button>`:''}</span>`).join('');ch[k].forEach((p,j)=>sfig(p).then(f=>{const c=$$('canvas',h)[j];if(!f||!c)return;const x=c.getContext('2d');x.fillStyle=fieldOf(p.s.look);x.fillRect(0,0,80,80);head(x,f,LOOK(p.s.id).face,80,80,i===1,1.05)}))}}};
  const turn=(i,hit)=>{ch[i?'b':'a']=ch[i?'B':'A'][ch.f[i]];team();put(i,hit)};
  root.onclick=e=>{const c=e.target.closest('.vk-c');if(c&&!c.disabled){const i=+c.dataset.i,k=i?'B':'A',p=pair(c.dataset.s),T=ch[k],n=cap(i),at=T.findIndex(q=>q.s.id===p.s.id);
    if(n===1){if(T[0]&&T[0].s.id===p.s.id){Snd.pluck(p.s,0);return}ch[k]=[p];ch.f[i]=0;const z=1-i,o=z?'B':'A';if(isDummy(p)&&isDummy(ch[o][0])){ch[o]=[pair(pickOf(able()).id)];turn(z,true)}}
-   else if(at>=0){if(ch.f[i]!==at)ch.f[i]=at;else if(T.length>1){T.splice(at,1);ch.f[i]=Math.min(at,T.length-1)}else{Snd.pluck(p.s,0);return}}
-   else{if(T.length>=n)T[n-1]=p;else T.push(p);ch.f[i]=Math.min(n,T.length)-1}
+   /* choosing somebody never takes them out again: that is what the cross on their picture is for */
+   else if(at>=0){if(ch.f[i]===at){Snd.pluck(p.s,0);Snd.syn.lock();return}ch.f[i]=at}
+   else if(T.length>=n)T[ch.f[i]]=p;else{T.push(p);ch.f[i]=T.length-1}
    turn(i,true);return}
   const fi=e.target.closest('.vk-i');if(fi){openFile(fi.closest('.h1')?1:0);return}
-  const tb=e.target.closest('.vk-tm [data-j]'),tx=e.target.closest('.vk-tm [data-x]');if(tb||tx){const i=e.target.closest('.h1')?1:0,k=i?'B':'A';if(tx){ch[k].splice(+tx.dataset.x,1);ch.f[i]=Math.min(ch.f[i],ch[k].length-1);Snd.syn.paper()}else ch.f[i]=+tb.dataset.j;turn(i,!tx);return}
+  const tb=e.target.closest('.vk-tm [data-j]'),tx=e.target.closest('.vk-tm [data-x]');if(tb||tx){const i=e.target.closest('.h1')?1:0,k=i?'B':'A';if(tx){const j=+tx.dataset.x;ch[k].splice(j,1);if(j<ch.f[i])ch.f[i]--;ch.f[i]=Math.min(ch.f[i],ch[k].length-1);Snd.syn.paper()}else ch.f[i]=+tb.dataset.j;turn(i,!tx);return}
   const u=e.target.closest('.vk-u');if(u){const i=u.closest('.h1')?1:0,k=i?'b':'a',l=usersFor(ch[k].s);if(l.length>1){const q={s:ch[k].s,u:l[(l.findIndex(q=>q.id===ch[k].u.id)+1)%l.length]};ch[i?'B':'A'][ch.f[i]]=q;turn(i,true)}return}
   const w=e.target.closest('[data-w]');if(w){const v=+w.dataset.w;pledge.v=pledge.v===v?null:v;calls();Snd.syn.stamp();return}};
  const calls=()=>$$('.vk-call button',root).forEach((b,i)=>{const T=i?ch.B:ch.A;b.textContent=T[0].s.name+(T.length>1?' +'+(T.length-1):'');b.classList.toggle('on',pledge.v===i);b.setAttribute('aria-pressed',pledge.v===i)});
  const both=hit=>{ch.a=ch.A[ch.f[0]];ch.b=ch.B[ch.f[1]];choose();team();put(0,hit);put(1,hit)};
- $('#vswap').onclick=()=>{[ch.A,ch.B]=[ch.B,ch.A];ch.f=[ch.f[1],ch.f[0]];if(pledge.v!==null)pledge.v=1-pledge.v;for(const i of[0,1]){const k=i?'B':'A';ch[k]=ch[k].slice(0,cap(i));ch.f[i]=Math.min(ch.f[i],ch[k].length-1)}both(true);Snd.syn.whoosh(1)};
- $('#vrand').onclick=()=>{const l=able(),n=[0,1].map(i=>Math.min(cap(i),Math.max(1,isRelay(ch.mode)?cap(i)===1?1:/^(gauntlet|colossus)$/.test(ch.mode)?l.length-1:Math.min(3,Math.ceil(l.length/2)):1)));const s=shuf(l);ch.A=s.slice(0,n[0]).map(q=>pair(q.id,pickOf(usersFor(q)).id));let o=s.slice(n[0]);if(o.length<n[1])o=[...o,...shuf(l.filter(q=>!o.includes(q)))];ch.B=o.slice(0,n[1]).map(q=>pair(q.id,pickOf(usersFor(q)).id));ch.f=[0,0];ch.pl=pickOf(places);both(true)};
+ $('#vswap').onclick=()=>{if(ch.mode==='legend')return;[ch.A,ch.B]=[ch.B,ch.A];ch.f=[ch.f[1],ch.f[0]];if(pledge.v!==null)pledge.v=1-pledge.v;for(const i of[0,1]){const k=i?'B':'A';ch[k]=ch[k].slice(0,cap(i));ch.f[i]=Math.min(ch.f[i],ch[k].length-1)}both(true);Snd.syn.whoosh(1)};
+ $('#vrand').onclick=()=>{const l=able();if(ch.mode==='legend'){const n=Math.max(1,Math.min(ch.A.length,l.length));ch.A=shuf(l).slice(0,n).map(q=>pair(q.id,pickOf(usersFor(q)).id));ch.B=[pair(pickOf(legends()).id)];ch.f=[0,0];ch.pl=pickOf(places);both(true);return}const n=[0,1].map(i=>Math.min(cap(i),Math.max(1,isRelay(ch.mode)?cap(i)===1?1:/^(gauntlet|colossus)$/.test(ch.mode)?l.length-1:Math.min(3,Math.ceil(l.length/2)):1)));const s=shuf(l);ch.A=s.slice(0,n[0]).map(q=>pair(q.id,pickOf(usersFor(q)).id));let o=s.slice(n[0]);if(o.length<n[1])o=[...o,...shuf(l.filter(q=>!o.includes(q)))];ch.B=o.slice(0,n[1]).map(q=>pair(q.id,pickOf(usersFor(q)).id));ch.f=[0,0];ch.pl=pickOf(places);both(true)};
  $('#vgo').onclick=()=>{const b=$('#vgo');if(b.classList.contains('fired'))return;b.classList.add('fired');S0.fin(W/2);Snd.play('punch1',{g:.9,rate:.8});FX.burst(mid(b),40,950);FX.lines(mid(b),500,INK);shake(14,360,root);buzz([30,30,70]);const pl=ch.pl==='any'?pickOf(places):ch.pl,md=tr()?'duel':ch.mode;setTimeout(()=>{location.hash=mlink(md,ch.A,ch.B,pl,Math.floor(Math.random()*4294967295))},still()?0:420)};
  /* a page of its own for choosing: every mode, or every place */
  const book=(title,jp,cls,html,on)=>{$('.vk-ov')?.remove();const o=document.createElement('div'),from=document.activeElement;o.className='vk-ov '+cls;o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label',title);o.innerHTML=`<header><i aria-hidden="true">${jp}</i><h2>${title}</h2><button type="button" class="ov-x" aria-label="Close"></button></header><div class="ov-b">${html}</div>`;(phone()?document.body:root).append(o);let lay=false;
   const close=()=>{if(!o.isConnected||o.classList.contains('off'))return;removeEventListener('keydown',key,true);removeEventListener('hashchange',gone);o.classList.add('off');Snd.syn.whoosh(1);setTimeout(()=>o.remove(),still()?0:230);from?.focus?.({preventScroll:true})},shut=()=>lay&&phone()?history.back():close(),key=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();shut()}else if(/^Arrow(Left|Right)$/.test(e.key)){const l=$$('[data-k]',o),n=l.indexOf(document.activeElement);if(n>=0){l[(n+(e.key==='ArrowRight'?1:-1)+l.length)%l.length].focus();e.preventDefault()}}};const gone=()=>{if(!location.hash.startsWith('#duel')||location.hash!=='#duel')close()};addEventListener('keydown',key,true);addEventListener('hashchange',gone);if(phone()){lay=true;layer(close)}
   o.onclick=e=>{const b=e.target.closest('[data-k]');if(e.target.closest('.ov-x'))return shut();if(b){const k=b.dataset.k;shut();setTimeout(()=>on(k),lay?60:0)}};($('.on',o)||$('[data-k]',o))?.focus({preventScroll:true});Snd.syn.slash();return o};
- $('#vmode').onclick=()=>book('Modes','選','modes',MODES.map((m,n)=>`<button type="button" class="ov-m ${m[0]===ch.mode?'on':''}" data-k="${m[0]}" style="--c:${m[4]};--k:${m[5]};--n:${n}"><i class="l${m[1].length}" aria-hidden="true">${[...m[1]].map(q=>`<u>${q}</u>`).join('')}</i><span><b>${m[2]}</b><em>${m[3]}</em></span></button>`).join(''),k=>{if(k==='cup'){location.hash='duel/cup';return}const was=ch.mode;ch.mode=k;if(k!=='duel'){for(const[q,f]of[['A','a'],['B','b']])if(isDummy(ch[q][0]||DUMMY())){ch[q]=[pair(pickOf(able()).id)];ch[f]=ch[q][0]}}if(was!==k){ch.f=[0,0];ch.a=ch.A[0];ch.b=ch.B[0];fit(isRelay(k))}both(was!==k);S0.slam(W/2,.4)});
+ $('#vmode').onclick=()=>book('Modes','選','modes',MODES.map((m,n)=>`<button type="button" class="ov-m ${m[0]===ch.mode?'on':''}" data-k="${m[0]}" style="--c:${m[4]};--k:${m[5]};--n:${n}"><i class="l${m[1].length}" aria-hidden="true">${[...m[1]].map(q=>`<u>${q}</u>`).join('')}</i><span><b>${m[2]}</b><em>${m[3]}</em></span></button>`).join(''),k=>{if(k==='cup'){location.hash='duel/cup';return}const was=ch.mode;ch.mode=k;if(k!=='duel'){for(const[q,f]of[['A','a'],['B','b']])if(isDummy(ch[q][0]||DUMMY())){ch[q]=[pair(pickOf(able()).id)];ch[f]=ch[q][0]}}if(was!==k){ch.f=[0,0];ch.a=ch.A[0];ch.b=ch.B[0];fit(isRelay(k));pledge.v=null}both(was!==k);S0.slam(W/2,.4)});
  $('#vplace').onclick=()=>{const o=book('Places','場','atlas',[...places,'any'].map((k,n)=>{const p=D.places[k];return`<button type="button" class="ov-p ${k===ch.pl?'on':''}" data-k="${k}" style="--n:${n}">${p?'<canvas width="420" height="220"></canvas>':'<em>？</em>'}<i aria-hidden="true">${p?p.jp:'運任せ'}</i><b>${p?p.name:'Anywhere'}</b><span>${p?p.line:'Let it be decided for you.'}</span></button>`}).join(''),k=>{ch.pl=k;choose();Snd.syn.paper();S0.thud(W/2,k==='kitchen'?'pan':k==='bamboo'?'bamboo':k==='cathedral'?'bell':'stone',9)});
   const l=$$('.ov-p canvas',o);let n=0;(function f(){if(!o.isConnected||n>=l.length)return;const c=l[n++],k=c.parentNode.dataset.k;c.getContext('2d').drawImage(A.postcard(k,420,220,H),0,0);c.classList.add('in');requestAnimationFrame(()=>setTimeout(f,0))})()};
  async function put(i,hit){const p=i?ch.b:ch.a,alt=i===1&&ch.a.s.id===ch.b.s.id,c=tone2(p,alt),h=$('.vk-half.h'+i,root),L=p.s.look;h.style.cssText=`--g:${c.g};--f:${c.f};--gl:${c.gl};--on:${onColor(c.gl)};--ong:${onColor(c.g)};${vars(p.s)}`;
@@ -5338,7 +5484,7 @@ function pick(){
   if(isDummy(p)){at(u.ink,u,560,uy,uk,11);at(u.c,u,560,uy,uk)}
   else{x.globalAlpha=.55;at(u.ink,u,ux,uy,uk,11);x.globalAlpha=1;at(u.c,u,ux,uy,uk);x.globalAlpha=.6;at(s.ink,s,sx,sy,k,12);x.globalAlpha=.55;x.save();x.translate(i?w-sx:sx,sy);x.scale(m*s.faces*k*1.05,k*1.06);x.drawImage(s.glow,-s.w/2,-s.h/2,s.w,s.h);x.restore();x.globalAlpha=1;at(s.c,s,sx,sy,k)}
   if(!still()){fig.animate([{translate:(i?60:-60)+'% 6%',scale:1.25,opacity:0},{translate:'0 0',scale:.97,opacity:1,offset:.6},{scale:1}],{duration:hit?460:620,easing:'cubic-bezier(.1,.9,.2,1)'})}
-  if(hit){setTimeout(()=>{if(!fig.isConnected)return;const q=mid(fig);pal=[c.g,c.f,c.gl,PAP];FX.burst(q,20,700);shake(7,220,root);S0.slam(i?14:4,.35);Snd.play('punch2',{g:.6,rate:.9});Snd.motif(p.s)},still()?0:150)}}
+  if(hit){setTimeout(()=>{if(!fig.isConnected)return;const q=mid(fig);pal=[c.g,c.f,c.gl,PAP];FX.burst(q,20,700);shake(7,220,root);S0.slam(i?14:4,.35);Snd.play('punch2',{g:.6,rate:.9});if(isLegend(p))Snd.voice(LOOK(p.s.id).vox.summon,{g:.9});else Snd.motif(p.s)},still()?0:150)}}
  choose();team();put(0);put(1);Snd.scene('menu');Snd.mood('full');Snd.prepare('fight');Snd.play('menace2',{g:.6});fitAll(root)}
 /* ---------- what each one can do, in words. Numbers are read from the fighter, so a changed grade changes the page ---------- */
 const n0=v=>Math.round(v),MOVES={
@@ -5353,6 +5499,9 @@ const n0=v=>Math.round(v),MOVES={
  parallax:[['Refraction',[['Ring',f=>`At most two, five seconds each, within 5 m. What passes through leaves another way, just as fast.`],['Deflect',f=>`Sends a thrown thing back.`],['Turned punch',f=>`Their own fist comes out facing them, with all its force.`],['Ring shot',f=>`Throws through its own ring, from where nobody is looking.`],['Divert',f=>`Sends them into the floor, or something worse.`]]],
   ['Afterline',[['Trace',f=>`Sees where one moving thing is going. Deflect and Divert need it. Feints break it.`]]],
   ['By hand',[['Punch',f=>`${n0(33*f.pw)} from ${f.reach.toFixed(1)} m.`],['Barrage',f=>`${(60/f.gap).toFixed(1)} hits a second, ${(f.bLen/60).toFixed(1)} s, then ${n0(30*f.pw)}.`]]]],
+ starplatinum:[['Star Platinum: The World',[['Stop time',f=>`Two seconds, no longer. Nothing lands until time moves again, and then everything lands at once. ${n0(34/60*10)/10} s to call, and it can be knocked out of him while he does.`],['How often',f=>`About every ${n0(1150/(60*f.pace))} s. Sooner once he is angry.`],['Turn things round',f=>`Whatever hangs in the air within reach is facing somebody else when time moves.`]]],
+  ['Close range',[['ORA ORA ORA',f=>`${(60/f.gap).toFixed(1)} hits a second, ${(f.bLen/60).toFixed(1)} s, then ${n0(30*f.pw)}.`],['ORA!',f=>`${n0(50*f.pw)}. They leave the ground.`],['Star Finger',f=>`Two fingers, ${(f.reach+2.3).toFixed(1)} m, ${n0(31*f.pw)}, through a guard.`]]],
+  ['Eyes and hands',[['Catch',f=>`Takes a thrown thing out of the air and gives it back. ${n0(f.acc*100)}% of the time.`],['Deep breath',f=>`Draws in the air, and whatever is in it, from 8 m.`],['Stop the heart',f=>`Once: when he should be finished, he is only pretending.`]]]],
  crossfade:[['Property Exchange',[['Throw and trade',f=>`One thing is thrown, and trades a property with another on the way: weight, sharpness, heat, spring, size, toughness or visibility.`],['Break a creation',f=>`A sphere goes for what they have built: ${n0(52*f.pw)}.`],['Change the wall',f=>`Walls, floor and ceiling count. A stretch of them can become sharp, hot, frozen or springy, right where they are about to land.`],['Nobody is spared',f=>`What it has changed hurts its own user just the same.`],['Make it weightless',f=>`Something heavy coming at it suddenly weighs what a pebble weighs.`],['Set off the gas',f=>`Trades heat into a gas bottle near them.`],['Spoil a creation',f=>`A creation gets the hardness of the softest thing around.`]]],
   ['The two spheres',[['Plate strike',f=>`${n0(23*f.pw)} up close, 4% less for each metre. Up to ${Math.min(16,f.reach*2.4).toFixed(0)} m.`],['Pincer',f=>`Both at once from both sides: ${n0(34*f.pw)} and a stun.`],['Revolve',f=>`Round and round them, ${n0(8.2*f.pw)} a hit, then ${n0(28*f.pw)}.`],['Sling',f=>`Whirls a thing round and lets go, a third faster.`],['Volley',f=>`Sends every small thing near, one after another.`],['Drop',f=>`Cuts down what hangs above them, heavier than it was.`],['Intercept',f=>`Knocks things out of the air.`],['Spheres in front',f=>`A guard.`],['Circle',f=>`Throws back whoever is too close: ${n0(22*f.pw)}.`]]],
   ['Property Perception',[['See the difference',f=>`Knows what differs from what, and which trade is worth making. A sharper user guesses better where they will land.`]]]]};

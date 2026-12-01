@@ -144,7 +144,7 @@ function barricade(S,f,o,c){const b=c.wall;if(!b||b.dead||!S.obs.includes(b)){bu
 function wings(S,f,o,c){f.cruise=f.k.cr0*(c.evolved?1.45:1.18);f.evade=f.k.ev0+(c.evolved?.22:.08);f.vy-=.02;if(c.cd>0)c.cd--;if(!c.evolved&&(f.n.evade||0)>c.ev0)used(S,f,c,20);else if((f.n.evade||0)>c.ev0){c.ev0=f.n.evade;wear(S,f,26);if(f.k.made!==c)return}
  if(c.cd<=0&&!S.over&&gapTo(f,o)<1.3&&f.stun<=0&&f.launched<=0){/* one hard beat of them, and it is out of there */c.cd=c.evolved?120:230;const d=norm(f.x-o.x,f.y-o.y),v=c.evolved?11:8;f.vx=d[0]*v;f.vy=d[1]*v-2;f.inv=Math.max(f.inv,c.evolved?16:8);if(!o.inv&&!(o.act&&o.act.solid)){o.vx-=d[0]*(c.evolved?8:4);o.vy-=d[1]*(c.evolved?6:3)}ev(S,{e:'beat',i:f.i,x:f.x,y:f.y,dx:-d[0],dy:-d[1]});wear(S,f,16);if(f.k.made===c&&!c.evolved)used(S,f,c)}}
 function puppet(S,f,o,c){if(c.cd>0)c.cd--;const tx=f.x+f.face*.95,ty=f.y+.15;c.px=(c.px??tx)+(tx-(c.px??tx))*.14;c.py=(c.py??ty)+(ty-(c.py??ty))*.14;if(c.evolved&&c.cd<=0&&!S.over&&f.stun<=0&&!o.inv&&len(o.x-c.px,o.y-c.py)<o.r+1.5){c.cd=64;c.hitT=12;const d=norm(o.x-c.px,o.y-c.py);ev(S,{e:'swing',i:f.i,kind:'weapon',x:c.px,y:c.py,dx:d[0],dy:d[1]});if(strike(S,f,o,c,power(f,9),o.x-d[0]*.7,o.y-d[1]*.7,d[0],d[1],{stun:7})>0){o.vx+=d[0]*4;wear(S,f,12)}}if(c.hitT>0)c.hitT--}
-const HAND=/^(punch|barrage|hammer|medium|longarm|spike|orb|weapon|ownfist)$/;
+const HAND=/^(punch|barrage|hammer|medium|longarm|spike|orb|weapon|ownfist|ora|finger)$/;
 /* what it has built stands between its user and the blow */
 function cover(S,f,d,info){const c=f.k.made;if(!c||info.kind==='pressure'||info.kind==='burn'||info.kind==='thorn')return d;let pass=1,ok=false;const at=info.by>=0&&info.by!==f.i?S.F[info.by]:null;
  /* held out in front, it takes knocks too */
@@ -171,7 +171,9 @@ D.kit('evolution',{id:'evolution',temper:-.12,
   const q=body(f,c);if(q&&!c.wall)for(const b of S.obs){if(b.dead||b.held>=0||b.tool===c.id||b.owner===f.i&&S.t-b.ownT<90)continue;const v=len(b.pvx,b.pvy);if(v<4.5||S.t-(b.dentT||-99)<20)continue;const l=q.seg?toSeg(b.x,b.y,seg(c)):len(b.x-q.x,b.y-q.y);if(l>b.br+q.r*.75)continue;b.dentT=S.t;c.dentT=0;if(!q.seg){const n=norm(b.x-q.x,b.y-q.y);b.vx+=n[0]*v*.7;b.vy+=n[1]*v*.7}dent(S,f,b.owner>=0?S.F[b.owner]:null,b.x,b.y,b.br+.2,(v-3)*Math.sqrt(b.m)*2.3*(1+b.sharp*.4),false);if(f.k.made!==c)return}
   DEF[c.n].step?.(S,f,o,c)},
  dent,target:(S,f,by)=>{const c=f.k.made,b=c&&body(f,c);if(!b)return null;if(b.seg){const s=seg(c),dx=s[2]-s[0],dy=s[3]-s[1],t=clamp(((by.x-s[0])*dx+(by.y-s[1])*dy)/(dx*dx+dy*dy||1),.1,.9);return{x:s[0]+dx*t,y:s[1]+dy*t,r:.2,c}}return{...b,c}},
- leave(S,f){if(f.k.made)fall(S,f,'time')},
+ /* through a wall it takes along whatever it is holding or wearing */
+ leave(S,f,soft){const c=f.k.made;if(c&&!(soft&&!c.put&&!c.wall&&!c.fly))fall(S,f,'time')},
+ shift(f,dx){const c=f.k.made;if(c)for(const q of['x','px','bx'])if(c[q]!==undefined)c[q]+=dx},
  struck:cover,
  acts:{
   build:{start(S,f,a){spend(f,18);f.cd.build=110;f.k.count++;a.steady=true;a.len=Math.floor((30+a.parts.length*8)/f.spd*(f.awake>0?.45:1));for(const b of a.parts){b.held=f.i;b.part=1;b.sleep=false;b.stuck=0;b._x=b.x;b._y=b.y}check(S,a.parts.length<=3,'parts');for(const b of a.parts)check(S,len(b.x-f.sx,b.y-f.sy)<=R+.01,'reach 5 m');ev(S,{e:'call',i:f.i,ab:0,n:a.n2,x:f.sx,y:f.sy});bump(f,'build')},

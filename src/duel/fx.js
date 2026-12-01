@@ -34,11 +34,13 @@ const F={
  num(x,y,n,s,col){add({k:'num',d:digits(col),n:String(n),x,y,vx:r(-.7,.7),vy:-2.6,g:3.2,drag:.97,s,life:1.05})},
  word(x,y,txt,col,s=.4){add({k:'word',c:tag(txt,col),x,y,vx:0,vy:-.9,g:0,drag:.93,s,life:.95})},
  mring(x,y,a,s){add({k:'mring',x,y,a,s,life:.26})},
- ghost(fig,x,y,face,life=.22,al=.4){add({k:'ghost',fig,x,y,face,life,al,soft:1})},
+ ghost(fig,x,y,face,life=.22,al=.4){if(fig)add({k:'ghost',fig,x,y,face,life,al,soft:1})},
  slash(x,y,rot,s,col){add({k:'slash',x,y,rot,s,col,life:.22})},
  flame(x,y,w){add({k:'flame',x:x+r(-w,w),y,vx:r(-.3,.3),vy:r(-4.6,-2.4),g:-3,drag:.985,s:r(.1,.26),col:['#ffe14a','#ff9d2e','#ff5a1a','#e0218a'][Math.random()*4|0],life:r(.25,.55),rot:0,vr:0,soft:1})},
  lines(sx,sy,n,life,col=K,inw=0){if(still())return;lines.push({x:sx,y:sy,t:0,life,col,l:Array.from({length:Math.round(n*.5)},()=>({a:r(0,TAU),w:r(.006,.03),r:r(.16,.42)})),inw})},
  flash(n=1){if(still())return;const t=performance.now();if(t-flashT<360)return;flashT=t;flashN=n},
+ /* the ground under everything has moved */
+ shift(dx){for(const p of P){p.x+=dx;if(p.x0!==undefined)p.x0+=dx}},
  clear(){P=[];lines=[];flashN=0},
  /* for a picture: no flash, no speed lines, and the stars of an impact already small */
  calm(){lines=[];flashN=0;for(const p of P)if(p.k==='impact')p.s*=.62},get n(){return P.length},set cap(v){cap=v}};

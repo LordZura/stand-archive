@@ -15,6 +15,7 @@ Two Stand Users, each with their Stand behind them, fight on their own in a room
 | `world.js` | What each place's events look and sound like. |
 | `modes.js` | The modes: pure rules on top of `sim.js`. |
 | `match.js` | The modes on screen: who is in and out, cards, the bomb, room changes, the tournament. |
+| `legends.js` | The originals (Star Platinum): only in the Legends mode, never in `site/data`. Pictures in `site/legends/`. |
 | `draw.js` | Cut pictures, things, fists, painted places. |
 | `reel.js` | What is worth remembering afterwards (`best`), its pictures (`stills`) and clips (`clip`): the same seed is run again to that moment. |
 | `file.js` | The fighter file on the challenge screen: every move in words (`MOVES`) and the numbers a fight uses, read from the fighter. |
@@ -34,7 +35,11 @@ Add `places/<id>.js` (`setup`, `step`, anything it needs in `S.pd`) and `stages/
 
 ## A new mode
 
-`D.mode(id, {start, step, down, late, hit, mood})`. `down` is asked before a fighter is beaten and returns true if that is not the end (a relay, a lost room, a rewind). `D.enter` brings somebody in, `D.move` changes the room, `S.lull` is a pause nobody can be hurt in. `D.step` may return another fight: that is how time is turned back. Add its card to `MODES` in `match.js` and its events to `MATCH`. Links: `#duel/@<mode>/<a~u,a~u>/<b~u>/<place>/<seed>.<stamp>`.
+`D.mode(id, {start, step, down, late, hit, mood})`. `down` is asked before a fighter is beaten and returns true if that is not the end (a relay). `D.enter` brings somebody in, `D.move` changes the room at once, `D.through` goes through a wall into the next one (the room behind is kept as it was; `f.pass` while they are on their way; the view follows with `g.pan`), `S.lull` is a pause nobody can be hurt in, `S.stop` is stopped time (`kit.still` while it lasts, `kit.resume` when it ends). Add its card to `MODES` in `match.js` and its events to `MATCH`. Links: `#duel/@<mode>/<a~u,a~u>/<b~u>/<place>/<seed>.<stamp>`.
+
+## A new legend
+
+One entry in `legends.js` (grades as printed in the story), a kit, a user file, two pictures in `site/legends/`. `kit.brink` is asked at 10% health. `vox` in its look says which clip belongs to what (`site/sounds`), recordings from the anime only.
 
 ## A new user
 

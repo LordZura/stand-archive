@@ -22,17 +22,6 @@ D.mode('inherit',{...relay({pass(S,i,was,spec){const a=was.spec,out={stand:{...s
 /* one far too big for anyone alone */
 D.mode('colossus',{...relay({start(S){const f=S.F[0],n=S.cfg.teams[1].length;f.big=1.42;f.maxhp=Math.round(f.maxhp*(1+.62*(n-1)));f.hp=f.maxhp;f.knock*=.45;f.stunK*=.6;f.reach*=1.25;f.evade*=.3;f.cruise*=.92;f.hand*=1.2}}),id:'colossus'});
 
-/* ---------- one more second ---------- */
-/* each may take their own death back, once: five seconds undone, and whatever comes next is not what came before */
-const BACK=300;
-D.mode('rewind',{id:'rewind',start(S){S.m={left:[1,1],fate:[...(S.cfg.fate||[])],at:0,pend:-1};for(const q of S.m.fate)S.m.left[q.i]--;S.m.todo=[...S.m.fate]},
- down(S,f,info){const m=S.m;if(S.lull||m.left[f.i]<=0||m.still)return false;if(S.t<120)return false;m.pend=f.i;f.hp=1;settle(S,f);f.stun=999;f.inv=999;const k=Math.max(12,info.launch||0);f.vx=(info.dx||0)*k;f.vy=(info.dy||0)*k-2;S.lull=84;const o=foe(S,f);if(o.act)cancel(S,o);ev(S,{e:'undo',i:f.i,x:f.x,y:f.y});return true},
- step(S){const m=S.m;
-  /* a point where time has already been turned: from here on it goes differently, and one of them remembers */
-  while(m.todo.length&&m.todo[0].t===S.t){const q=m.todo.shift();S.rand=D.mul(q.seed);const f=S.F[q.i];f.sage={t:420,smart:f.smart,react:f.react,evade:f.evade};f.smart=.99;f.react=4;f.evade=Math.max(f.evade,.14);f.inv=Math.max(f.inv,20);f.energy=Math.min(100,f.energy+35);if(f.act)cancel(S,f);f.stun=0;ev(S,{e:'again',i:q.i,x:f.x,y:f.y})}
-  for(const f of S.F)if(f.sage&&--f.sage.t<=0){f.smart=f.sage.smart;f.react=f.sage.react;f.evade=f.sage.evade;f.sage=null}
-  if(m.pend>=0&&!S.lull){const i=m.pend,last=m.fate.length?m.fate[m.fate.length-1].t:1,t=Math.max(last+1,S.t-84-BACK,60),fate=[...m.fate,{t,seed:(S.cfg.seed^(S.t*2654435761))|0,i}],Z=D.start({...S.cfg,fate});while(Z.t<t-1)D.step(Z);Z.ev=[];Z.back={from:S.t,i};S.next=Z}}});
-
 /* ---------- fate ---------- */
 /* a card every twelve seconds; until the next one, it is true */
 const DROP=['rock','anvil','barrel','saw','crate','ball','vase','tyre'];
@@ -72,14 +61,6 @@ D.mode('bomb',{id:'bomb',start(S){S.m={h:S.rand()<.5?0:1,t:0,fuse:540+Math.floor
  hit(S,f,info,d,a){const m=S.m;if(m.wait>0||m.cd>0||!a||a===f||a.i!==m.h||d<2||!/^(punch|barrage|finish|hammer|medium|longarm|spike|orb|weapon|release|clash|ownfist|body)$/.test(info.kind))return;m.h=f.i;m.cd=info.kind==='barrage'?95:55;bump(a,'handed');ev(S,{e:'bomb pass',i:f.i,x:f.x,y:f.y,left:m.fuse-m.t})},
  mood:(S,f)=>S.m.wait>0?0:S.m.h===f.i?.85:-.75});
 
-/* ---------- wrong hands ---------- */
-/* every eighteen seconds their Stands change hands. Health belongs to the user, so it stays */
-const TRADE=18*60;
-D.mode('trade',{id:'trade',start(S){S.m={t:0,n:0,sw:false}},
- step(S){const m=S.m;if(S.over||S.lull)return;m.t++;if(m.t===TRADE-80)ev(S,{e:'trade soon'});if(m.t<TRADE||S.clash)return;m.t=0;m.n++;m.sw=!m.sw;const sp=S.F.map((f,i)=>({stand:S.F[1-i].spec.stand,user:f.spec.user})),old=[...S.F];for(const f of old)settle(S,f);
-  for(const i of[0,1]){const o=old[i],f=enter(S,i,sp[i],{x:o.x,y:o.y,vx:o.vx,vy:o.vy,hp:o.hp,energy:Math.max(o.energy,40),inv:30});f.n=o.n;f.awoke=o.awoke;f.chain=o.chain;f.lastBy=o.lastBy}
-  ev(S,{e:'trade',n:m.n})}});
-
 /* ---------- all over the place ---------- */
 /* the room is another room every fifteen seconds */
 const STAY=15*60;
@@ -87,15 +68,20 @@ D.mode('tour',{id:'tour',start(S){const r=D.mul(S.cfg.seed^0x2545f491),l=Object.
  step(S){const m=S.m;if(S.over)return;m.t++;if(m.t===STAY-70)ev(S,{e:'leaving'});if(m.t<STAY||S.clash)return;m.t=0;move(S,m.l[m.n++%m.l.length],0);for(const f of S.F)f.inv=Math.max(f.inv,24)}});
 
 /* ---------- through the wall ---------- */
-/* five rooms in a row. Break a wall and the fight goes through it; be driven out of your own last room and it is lost */
-D.mode('break',{id:'break',rooms:5,start(S){S.noSud=true;const r=D.mul(S.cfg.seed^0x5bd1e995),l=Object.keys(D.places).filter(k=>k!==S.cfg.place);for(let i=l.length-1;i>0;i--){const j=Math.floor(r()*(i+1)),t=l[i];l[i]=l[j];l[j]=t}S.m={rooms:[l[0],l[1],S.cfg.place,l[2],l[3]],pos:2,wall:[100,100],t:0,go:0,side:0,n:0}},
- step(S){const m=S.m;if(S.over)return;m.t++;
-  /* each keeps their back to their own side, when nothing else is on their mind */
-  if(!S.lull)for(const f of S.F){const o=foe(S,f);if(!f.act&&f.stun<=0&&f.launched<=0&&f.hang<=0&&(f.x>o.x)===(f.i===0)&&Math.abs(f.x-o.x)<7)f.vx+=(f.i?1:-1)*(.035+.02*f.smart)}
-  if(!S.lull)for(const e of S.old||[])if(e.e==='slam'&&e.mat==='wall'&&e.nx){const k=e.nx>0?0:1,d=Math.max(6,(e.v-4)*5.2)*(1+m.n*.14+Math.max(0,m.t-5400)/3600);m.wall[k]=Math.max(0,m.wall[k]-d);ev(S,{e:'wall',k,left:m.wall[k],x:k?S.R:S.L,y:e.y});if(m.wall[k]<=0){m.side=k;m.go=1;S.lull=64;for(const f of S.F)if(f.act)cancel(S,f);const f=S.F[e.i];f.vx=(k?1:-1)*16;f.launched=70;f.stun=60;f.inv=70;ev(S,{e:'breach',k,i:e.i,x:k?S.R:S.L,y:e.y})}}
-  if(m.go&&!S.lull){m.go=0;m.n++;m.pos+=m.side?1:-1;if(m.pos<0||m.pos>4){const w=m.pos<0?1:0;S.over={t:S.t,win:w,by:'breach',x:m.side?S.R:S.L,y:H/2,dx:m.side?1:-1,dy:0};m.pos=clamp(m.pos,0,4);return}
-   m.wall=[100,100];m.t=Math.max(0,m.t);move(S,m.rooms[m.pos],m.side);const x=m.side?2:W-2,d=m.side?1:-1,v=m.up??1;S.F.forEach((f,n)=>{const deep=n===(m.up??0);f.x=x+d*(deep?3.6:.4);f.y=deep?4:3;f.vx=d*(deep?7:4);f.vy=-2;f.sx=f.x;f.sy=f.y;f.stun=deep?16:0;f.inv=30;f.launched=0});m.up=undefined}
-  if(m.t>170*60&&!S.lull){const d=m.pos-2,a=frac(S.F[0]),b=frac(S.F[1]);S.over={t:S.t,win:d>0?0:d<0?1:a===b?-1:a>b?0:1,by:'time',x:W/2,y:H/2,dx:0,dy:0};ev(S,{e:'time'})}},
- /* beaten down is not beaten: it costs a room */
- down(S,f,info){const m=S.m;if(S.lull||m.go)return S.lull>0;m.side=f.i?1:0;const end=m.pos+(m.side?1:-1);if(end<0||end>4)return false;settle(S,f);f.hp=f.maxhp*.5;f.stun=90;f.inv=99;f.vx=(m.side?1:-1)*15;f.vy=-5;f.launched=80;m.up=f.i;m.go=1;S.lull=92;const o=foe(S,f);if(o.act)cancel(S,o);ev(S,{e:'breach',k:m.side,i:f.i,ko:true,x:m.side?S.R:S.L,y:f.y});return true}});
+/* an ordinary duel, except that a wall only takes so much. Whoever is driven through one goes on into the next room, and so does the fight */
+D.mode('walls',{id:'walls',start(S){const r=D.mul(S.cfg.seed^0x5bd1e995),l=Object.keys(D.places).filter(k=>k!==S.cfg.place);for(let i=l.length-1;i>0;i--){const j=Math.floor(r()*(i+1)),t=l[i];l[i]=l[j];l[j]=t}S.m={l,n:0,pos:0,ids:{0:S.cfg.place},mem:{},wall:[100,100],hole:[null,null],go:false}},
+ /* which room is on the other side */
+ beyond(m,k){const p=m.pos+(k?1:-1);return m.ids[p]??m.l[m.n%m.l.length]},
+ step(S){const m=S.m;if(m.go){if(S.F.some(f=>f.pass))S.lull=Math.max(S.lull,4);else{m.go=false;S.lull=0;ev(S,{e:'through'})}return}
+  if(S.over||S.lull||S.sudden||S.stop||S.clash)return;
+  for(const e of S.old||[]){if(!(e.e==='slam'&&e.mat==='wall'&&e.nx)&&!(e.e==='thud'&&e.o==='wall'&&e.m>3.5&&e.v>7&&(e.x<.9||e.x>W-.9)))continue;const k=e.x<W/2?0:1,d=e.e==='slam'?Math.max(18,(e.v-3)*9.6):Math.min(26,(e.v-5)*Math.sqrt(e.m)*.9);
+   m.wall[k]=Math.max(0,m.wall[k]-d);ev(S,{e:'wall',k,left:m.wall[k],x:k?W:0,y:e.y});
+   if(m.wall[k]<=0&&e.e==='slam'){const f=S.F[e.i],y=clamp(e.y,1.5,H-1.5),from=S.place.id,p=m.pos+(k?1:-1),id=this.beyond(m,k);
+    m.wall[k]=50;m.hole[k]=y;const was=D.through(S,k,y,id,m.mem[p]&&m.mem[p].room,f.i);m.mem[m.pos]={room:was,wall:m.wall,hole:m.hole};
+    const mem=m.mem[p];if(!mem){m.ids[p]=id;m.n++}m.wall=mem?mem.wall:[100,100];m.hole=mem?mem.hole:[null,null];m.wall[1-k]=50;m.hole[1-k]=y;const far=m.pos;m.pos=p;m.go=true;S.lull=4;f.inv=Math.max(f.inv,40);bump(foe(S,f),'breach');
+    ev(S,{e:'breach',k,i:f.i,id,from,far,dx:(k?-1:1)*(W+D.GAP),x:k?0:W,y});return}}}});
+
+/* ---------- against a legend ---------- */
+/* one of the originals, exactly as strong as they were. Whoever falls on the other side is replaced */
+D.mode('legend',{...relay({rest(S,o){if(o.i===1){o.energy=Math.min(100,o.energy+10);o.vx*=.4}}}),id:'legend'});
 })(DuelSim);

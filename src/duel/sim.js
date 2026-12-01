@@ -152,11 +152,11 @@ function slice(S,h){
   for(const b of obs){if(stat(b)||b.sleep)continue;b.vx+=S.gx*h;b.vy+=S.gy*h;if(b.ax)b.vx+=b.ax*h;if(b.y>S.water){const k=min(1,(b.y-S.water)/(b.br+.1));b.vy-=S.gy*h*k*(b.mat==='wood'||b.mat==='rope'||b.mat==='bamboo'||b.mat==='rubber'?1.35:b.mat==='ice'?1.15:.62);b.vx*=1-1.7*h;b.vy*=1-2.3*h;b.w*=1-1.5*h}if(S.belt&&b.y+b.br>H-.5)b.vx+=(S.belt-b.vx)*.04;b.x+=b.vx*h;b.y+=b.vy*h;b.a+=b.w*h;b.w*=.998;const sp=len(b.vx,b.vy);if(sp>26){b.vx*=26/sp;b.vy*=26/sp}if(b.w>24)b.w=24;if(b.w<-24)b.w=-24;
     if(b.rope){const R=b.rope,dx=b.x-R.x,dy=b.y-R.y,d=len(dx,dy);if(d>R.len){const nx=dx/d,ny=dy/d;b.x=R.x+nx*R.len;b.y=R.y+ny*R.len;const vn=b.vx*nx+b.vy*ny;if(vn>0){b.vx-=vn*nx;b.vy-=vn*ny}}b.vx*=.9985;b.vy*=.9985;b.a*=.985;b.w*=.97;if(b.y<-.9){b.y=-.9;b.vy=Math.max(0,b.vy)}}
     verts(b)}
-  for(const f of U){if(f.hang>0){f.vx*=.9;f.vy*=.9}else{f.vx+=S.ux*h;f.vy+=S.uy*h;if(f.y>S.water){f.vy-=S.uy*h*.8;f.vx*=1-.8*h;f.vy*=1-.8*h}}f.x+=f.vx*h;f.y+=f.vy*h;wallsUser(S,f)}
+  for(const f of U){if(f.pass){f.x+=f.vx*h;f.y=clamp(f.y+f.vy*h,f.r,H-f.r);continue}if(f.hang>0){f.vx*=.9;f.vy*=.9}else{f.vx+=S.ux*h;f.vy+=S.uy*h;if(f.y>S.water){f.vy-=S.uy*h*.8;f.vx*=1-.8*h;f.vy*=1-.8*h}}f.x+=f.vx*h;f.y+=f.vy*h;wallsUser(S,f)}
   cs.length=0;
   for(let i=0;i<obs.length;i++){const a=obs[i],qa=a.sleep||stat(a);for(let j=i+1;j<obs.length;j++){const b=obs[j];if(qa&&(b.sleep||stat(b)))continue;touch(a,b)}if(!qa)room(S,a)}
-  for(const f of U)for(const b of obs){if(b.owner===f.i&&S.t-b.ownT<26)continue;if(b.ghost===f.i)continue;touch(f,b)}
-  touch(U[0],U[1]);
+  for(const f of U)if(!f.pass)for(const b of obs){if(b.owner===f.i&&S.t-b.ownT<26)continue;if(b.ghost===f.i)continue;touch(f,b)}
+  if(!U[0].pass&&!U[1].pass)touch(U[0],U[1]);
   for(const c of cs){const{a,b}=c;c.ax=c.x-a.x;c.ay=c.y-a.y;c.bx=b?c.x-b.x:0;c.by=b?c.y-b.y:0;
     const vax=a.vx-(a.w||0)*c.ay,vay=a.vy+(a.w||0)*c.ax,vbx=b?b.vx-(b.w||0)*c.by:0,vby=b?b.vy+(b.w||0)*c.bx:0,vn=(vbx-vax)*c.nx+(vby-vay)*c.ny;c.vn=-vn;
     if(c.vn>.7){if(a.sleep)wake(a);if(b&&b.sleep)wake(b)}
@@ -171,7 +171,7 @@ function slice(S,h){
     const tx=-ny,ty=nx;let jt=-(vx*tx+vy*ty)/(c.kt||1),ot=c.jt,mx=c.mu*c.jn;c.jt=clamp(ot+jt,-mx,mx);jt=c.jt-ot;push(c,-jt*tx,-jt*ty)}
   for(const c of cs){const{a,b}=c,k=c.ia+c.ib;if(!k)continue;const d=max(0,c.pen-.008)*.45/k;if(d<=0)continue;a.x-=c.nx*d*c.ia;a.y-=c.ny*d*c.ia;if(b){b.x+=c.nx*d*c.ib;b.y+=c.ny*d*c.ib}}
   for(const c of cs)if(c.vn>1.4){const k=(c.a.user?'u'+c.a.i:c.a.id)+'|'+(c.b?c.b.user?'u'+c.b.i:c.b.id:'w');const p=S.hits.get(k);if(!p||p.vn<c.vn)S.hits.set(k,c)}
-  for(const f of U)inside(S,f);
+  for(const f of U)if(!f.pass)inside(S,f);
   for(const b of obs)if(!stat(b)&&!b.sleep)verts(b)}
 function push(c,jx,jy){const{a,b}=c;a.vx+=jx*c.ia;a.vy+=jy*c.ia;if(c.ja)a.w+=(c.ax*jy-c.ay*jx)*c.ja;if(b){b.vx-=jx*c.ib;b.vy-=jy*c.ib;if(c.jb)b.w-=(c.bx*jy-c.by*jx)*c.jb}}
 function inside(S,f){f.x=clamp(f.x,S.L+f.r,S.R-f.r);f.y=clamp(f.y,f.r,H-f.r)}
@@ -215,12 +215,12 @@ function hurt(S,f,dmg,info){
   if(S.over&&S.t>S.over.t)return 0;if(S.lull>0)return 0;if(f.inv>0&&info.kind!=='pressure')return 0;
   const a=info.by>=0?S.F[info.by]:null;info.raw=dmg;
   /* a quick user is sometimes simply not there any more */
-  if(a&&a!==f&&f.stun<=0&&f.bound<=0&&f.hang<=0&&!f.act&&/^(punch|hammer|medium|longarm|spike|orb|weapon|object)$/.test(info.kind)&&!f.kit.catches?.(f)&&S.rand()<f.evade){bump(f,'evade');f.vx-=(info.dy||0)*5*(S.rand()<.5?1:-1);f.vy-=2;ev(S,{e:'dodge',i:f.i,x:f.x,y:f.y});return 0}
+  if(a&&a!==f&&f.stun<=0&&f.bound<=0&&f.hang<=0&&!f.act&&/^(punch|hammer|medium|longarm|spike|orb|weapon|object|ora|finger)$/.test(info.kind)&&!f.kit.catches?.(f)&&S.rand()<f.evade){bump(f,'evade');f.vx-=(info.dy||0)*5*(S.rand()<.5?1:-1);f.vy-=2;ev(S,{e:'dodge',i:f.i,x:f.x,y:f.y});return 0}
   info.front=abs(info.dx||0)>.12&&info.dx*f.face<0;info.stun=info.stun||0;info.launch=info.launch||0;
   if(S.fury!==1){dmg*=S.fury;if(info.extra)info.extra*=S.fury}if(S.heat>1)dmg*=S.heat;let ex=(info.extra||0)*(S.heat>1?S.heat:1);
   if(f.guard>0&&info.front&&!info.through){if(!f.kit.ownGuard){dmg=(dmg-ex)*.35+ex*.6;ex*=.6}info.stun=floor(info.stun*.3);info.launch*=.3;info.blocked=true;bump(f,'blocked')}
   /* a Stand already standing in front catches part of what comes by hand, if its grades are up to it */
-  else if(a&&a!==f&&info.front&&f.front>.7&&!f.kit.ownCover&&!info.through&&/^(punch|barrage|hammer|medium|longarm|weapon|orb)$/.test(info.kind)&&S.rand()<clamp((.1+.2*f.acc+.16*f.smart)*clamp(melee(S,f)/melee(S,a),.55,1.5),.04,.6)){dmg=(dmg-ex)*.6+ex;info.stun=floor(info.stun*.7);info.soak=.4;bump(f,'cover')}
+  else if(a&&a!==f&&info.front&&f.front>.7&&!f.kit.ownCover&&!info.through&&/^(punch|barrage|hammer|medium|longarm|weapon|orb|ora)$/.test(info.kind)&&S.rand()<clamp((.1+.2*f.acc+.16*f.smart)*clamp(melee(S,f)/melee(S,a),.55,1.5),.04,.6)){dmg=(dmg-ex)*.6+ex;info.stun=floor(info.stun*.7);info.soak=.4;bump(f,'cover')}
   {const was=dmg;if(f.kit.struck)dmg=f.kit.struck(S,f,dmg,info);ex=was>0?ex*dmg/was:0}
   /* long beatings weaken, so nobody is ever beaten from full to nothing in one go */
   const c=f.chain;if(S.t-c.t>34)c.d=0;c.t=S.t;
@@ -231,6 +231,7 @@ function hurt(S,f,dmg,info){
   ev(S,{e:'hit',i:f.i,by:info.by,kind:info.kind,x:info.x,y:info.y,dx:info.dx||0,dy:info.dy||0,d:dmg,f:info.force||0,blocked:!!info.blocked,soak:info.soak||0,obj:info.obj,crit:!!info.crit,launch:info.launch||0,hp:f.hp/f.maxhp});
   if(!f.awoke&&!S.train&&f.hp>0&&f.hp<f.maxhp*f.awakeAt&&foe(S,f).hp/foe(S,f).maxhp>f.hp/f.maxhp+.07){rouse(S,f);f.inv=max(f.inv,24);f.stun=0;f.energy=min(100,f.energy+45);f.cd.barrage=min(f.cd.barrage||0,30);const o=foe(S,f),d=norm(o.x-f.x,o.y-f.y);if(len(o.x-f.x,o.y-f.y)<4.2){o.vx=d[0]*8;o.vy=d[1]*8-1.5;if(o.act)cancel(S,o)}if(f.act)cancel(S,f);f.kit.awaken?.(S,f);bump(f,'awake');ev(S,{e:'awaken',i:f.i,x:f.x,y:f.y})}
   S.mode?.hit?.(S,f,info,dmg,a);
+  if(f.hp<f.maxhp*.1&&!S.over&&f.kit.brink?.(S,f,info))return dmg;
   if(f.hp<=0&&!S.over&&S.mode?.down?.(S,f,info)){f.hp=max(0,f.hp);return dmg}
   if(f.hp<=0&&!S.over){f.hp=0;S.over={t:S.t,win:1-f.i,by:info.kind,obj:info.obj||null,x:info.x,y:info.y,dx:info.dx||0,dy:info.dy||0};const l=max(13,info.launch||0);f.vx=(info.dx||0)*l;f.vy=(info.dy||0)*l-2;f.launched=90;f.stun=999;f.hang=0;drop(S,f,info)}
   else if(f.hp<=0&&S.over&&S.over.t===S.t&&S.over.win===f.i){f.hp=0;S.over.win=-1}
@@ -429,6 +430,12 @@ function decide(S,f,reflex){
   if(S.rand()<f.smart)r=L.reduce((a,b)=>b[1]>a[1]?b:a)[0];else{let k=S.rand()*sum;for(const[q,w]of L){r=q;if((k-=w)<=0)break}}
   if(r.w(S,f,o)<=0)return;bump(f,'d:'+r.id);r.do(S,f,o)}
 
+function follow(S,f){const K=f.sk,c=2*sqrt(K)*.9;for(let k=0;k<2;k++){f.svx+=((f.tx-f.sx)*K-f.svx*c)*DT/2;f.svy+=((f.ty-f.sy)*K-f.svy*c)*DT/2;f.sx+=f.svx*DT/2;f.sy+=f.svy*DT/2}
+  if(!f.pass)f.sx=clamp(f.sx,S.L+.3,S.R-.3);f.sy=clamp(f.sy,.6,H-.4)}
+/* flying through a hole in the wall, or running after whoever just did */
+function passing(S,f){const p=f.pass,s=p.s,deep=s>0?f.x:W-f.x;p.t++;f.hang=0;f.tx=f.x+(p.first?s*.6:-s*1.2);f.ty=f.y-.5;f.sk=420;
+  const v=p.first?15.5:max(13,min(21,(1.6-deep)*1.5));f.vx=s*v;f.vy=clamp((p.y-f.y)*(deep<-1?7:3),-11,11);
+  if(deep>=(p.first?4.4:1.7)){f.pass=null;if(p.first){f.vx=s*9;f.vy=-2;f.launched=34;f.stun=max(f.stun,20)}else{f.vx=s*6.5;f.vy=-2.5}}}
 function stepFighter(S,f){
   const o=foe(S,f);for(const k in f.cd)if(f.cd[k]>0)f.cd[k]-=f.pace;
   for(const k of['inv','calm','hang','chill','bound','launched','awake','guard'])if(f[k]>0)f[k]--;
@@ -447,8 +454,7 @@ function stepFighter(S,f){
     if(!f.act&&S.force&&S.force.i===f.i){const q=f.rules.find(z=>z.id===S.force.id);f.energy=100;for(const k in f.cd)f.cd[k]=0;f.avoid={};if(!q||--S.force.t<=0)S.force=null;else if(q.w(S,f,o)>0){S.force=null;q.do(S,f,o)}}
     if(!f.act&&--f.think<=0){f.think=floor(f.react*.6+S.rand()*9)+3;decide(S,f,false)}}}
   /* the Stand follows on a spring */
-  const K=f.sk,c=2*sqrt(K)*.9;for(let k=0;k<2;k++){f.svx+=((f.tx-f.sx)*K-f.svx*c)*DT/2;f.svy+=((f.ty-f.sy)*K-f.svy*c)*DT/2;f.sx+=f.svx*DT/2;f.sy+=f.svy*DT/2}
-  f.sx=clamp(f.sx,S.L+.3,S.R-.3);f.sy=clamp(f.sy,.6,H-.4);cruise(S,f);if(S.danger.length&&f.stun<=0&&f.bound<=0&&!(f.act&&f.act.solid))beware(S,f)}
+  follow(S,f);if(f.pass){passing(S,f);return}cruise(S,f);if(S.danger.length&&f.stun<=0&&f.bound<=0&&!(f.act&&f.act.solid))beware(S,f)}
 
 /* ---------- the fight ---------- */
 const kits={},places={},quirks={},modes={};
@@ -456,18 +462,29 @@ const DEFAULT={};
 function start(cfg){
   const rand=mul(cfg.seed),S={t:0,nid:0,rand,seed:cfg.seed,L:0,R:W,gx:0,gy:G,ux:0,uy:UG,slick:1,belt:0,water:H+9,danger:[],clouds:[],obs:[],ev:[],hits:new Map(),over:null,bad:[],heat:1,patch:[],clash:null,bodyT:0,wind:0,sudden:false,place:places[cfg.place],pd:{}};
   S.coin=rand()<.5?1:0;S.flip=rand()<.5;S.mx=x=>S.flip?W-x:x;S.ms=S.flip?-1:1;
-  S.cfg=cfg;S.mode=modes[cfg.mode]||null;S.m={};S.lull=0;S.t0=0;S.fury=1;S.noSud=false;S.next=null;S.places=0;
+  S.cfg=cfg;S.mode=modes[cfg.mode]||null;S.m={};S.lull=0;S.t0=0;S.fury=1;S.noSud=false;S.stop=null;S.places=0;
   S.F=[0,1].map(i=>arm(S,i,cfg.f[i]));
   S.train=S.F.some(f=>f.kit.dummy);S.force=null;
   for(const f of S.F){const o=foe(S,f);f.o=o;f.think=26+o.charm+floor(rand()*8);f.vx=f.face*(2.5+rand()*2);f.vy=-3-rand()*3}
   S.place.setup(S);S.mode?.start?.(S);return S}
 function arm(S,i,spec){const f=fighter(S,i,spec,kits[spec.stand.id]||DEFAULT,quirks[spec.user.id]);f.rules=[...COMMON.filter(r=>!(f.kit.skip||[]).includes(r.id)),...(f.kit.rules||[])];if(f.kit.only)f.rules=f.rules.filter(r=>f.kit.only(f).includes(r.id));return f}
 /* everything a fighter is in the middle of, let go of cleanly */
-function settle(S,f){if(S.clash){S.clash=null;for(const q of S.F)if(q.act&&q.act.n==='clash')q.act=null}if(f.act)cancel(S,f);f.kit.leave?.(S,f);for(const b of S.obs){if(b.held===f.i){b.held=-1;b.part=0;wake(b)}}f.hang=0;f.guard=0;f.bound=0;f.stun=0}
+function settle(S,f,soft){if(S.clash){S.clash=null;for(const q of S.F)if(q.act&&q.act.n==='clash')q.act=null}if(f.act)cancel(S,f);f.kit.leave?.(S,f,soft);for(const b of S.obs){if(b.held===f.i){b.held=-1;b.part=0;wake(b)}}f.hang=0;f.guard=0;f.bound=0;f.stun=0}
 /* somebody else steps in. The room stays as it is */
 function enter(S,i,spec,o={}){const old=S.F[i],q=S.F[1-i];settle(S,old);if(q.act)cancel(S,q);const f=arm(S,i,spec);S.F[i]=f;f.o=q;q.o=f;const left=o.x!==undefined?o.x<W/2:q.x>(S.L+S.R)/2;f.x=o.x??(left?S.L+1.6:S.R-1.6);f.y=o.y??2.6;f.sx=f.x;f.sy=f.y;f.vx=o.vx??(left?3:-3);f.vy=o.vy??-2;f.face=q.x>f.x?1:-1;f.inv=o.inv??50;f.energy=o.energy??60;f.think=26+q.charm;q.think=max(q.think,20+f.charm);if(o.hp)f.hp=o.hp;return f}
 /* the whole room is another room */
 function move(S,id,side){for(const f of S.F){settle(S,f);f.hang=0;f.launched=0}S.obs=[];S.patch=[];S.clouds=[];S.danger=[];S.hits.clear();S.gx=S.ux=0;S.gy=G;S.uy=UG;S.slick=1;S.belt=0;S.water=H+9;S.flame=null;S.wind=0;S.tilt=0;S.L=0;S.R=W;S.heat=1;S.sudden=false;S.t0=S.t;S.place=places[id];S.pd={};S.flip=S.rand()<.5;S.ms=S.flip?-1:1;S.mx=S.flip?x=>W-x:x=>x;S.place.setup(S);S.places++;ev(S,{e:'room',id,side})}
+/* through a broken wall: one room ends where the next begins. The one behind stays as it was left, and can be gone back to */
+const GAP=1.6,ROOM={obs:()=>[],patch:()=>[],clouds:()=>[],danger:()=>[],gx:()=>0,gy:()=>G,ux:()=>0,uy:()=>UG,slick:()=>1,belt:()=>0,water:()=>H+9,flame:()=>null,wind:()=>0,tilt:()=>0,place:()=>null,pd:()=>({}),flip:()=>false,ms:()=>1,mx:()=>x=>x};
+function through(S,k,y,id,mem,first){const s=k?1:-1,dx=-s*(W+GAP),was={};for(const f of S.F)settle(S,f,true);for(const q in ROOM){was[q]=S[q];S[q]=ROOM[q]()}S.hits.clear();
+  if(mem)Object.assign(S,mem);else{S.place=places[id];S.flip=S.rand()<.5;S.ms=S.flip?-1:1;S.mx=S.flip?x=>W-x:x=>x;S.place.setup(S)}
+  S.places++;for(const f of S.F){f.x+=dx;f.sx+=dx;f.kit.shift?.(f,dx);f.launched=0;f.stun=0;f.inv=max(f.inv,30);f.pass={s,y,t:0,first:f.i===first}}
+  /* whatever stood just behind the wall is in the way of it */
+  for(const b of S.obs){const deep=s>0?b.x:W-b.x;if(b.dead||b.held>=0||deep-b.br>2.2||abs(b.y-y)>b.br+1.5)continue;if(b.fix)shatter(S,b,-1,b.x,b.y,s,0);else{if(b.rope)cut(S,b);wake(b);b.stuck=0;b.vx=s*(7+S.rand()*5);b.vy-=2+S.rand()*2;b.owner=-1}}
+  for(let q=0;q<4&&S.obs.length<26;q++){const o=mk(S,was.place.chip||'chip',s>0?.5:W-.5,clamp(y+(q-1.5)*.6,.5,H-.5),{vx:s*(6+S.rand()*7),vy:-S.rand()*4,w:(S.rand()-.5)*12});o.ghost=0;o.ghostT=S.t+60}
+  return was}
+/* time stands still for everything but one. Nothing lands until it moves again */
+function stopped(S){const q=S.stop,f=S.F[q.i],o=foe(S,f);S.t0++;q.t--;q.n++;f.face=o.x>f.x?1:-1;f.tx=f.x+f.face;f.ty=f.y-.4;f.sk=260;f.kit.still(S,f,o,q);follow(S,f);f.x=clamp(f.x+f.vx*DT,S.L+f.r,S.R-f.r);f.y=clamp(f.y+f.vy*DT,f.r,H-f.r);if(q.t<=0){S.stop=null;f.kit.resume(S,f,o,q)}if(S.t%6===0)sane(S)}
 /* somewhere is about to be a bad place to stand; whoever is sharp enough sees it coming */
 function warn(S,x0,y0,x1,y1,t){S.danger.push({x0,y0,x1,y1,t,see:S.F.map(f=>S.rand()<.25+.7*f.smart)})}
 function beware(S,f){for(const z of S.danger){if(!z.see[f.i]||f.x<z.x0-1.1||f.x>z.x1+1.1||f.y<z.y0-1.1||f.y>z.y1+1.1)continue;const l=f.x-z.x0+1.1,r=z.x1+1.1-f.x,u=f.y-z.y0+1.1,d=z.y1+1.1-f.y,L=f.x-l>S.L+f.r?l:99,R=f.x+r<S.R-f.r?r:99,U=f.y-u>f.r?u:99,B=f.y+d<H-f.r?d:99,m=min(L,R,U,B);if(m>=99)continue;const a=.4+.25*f.smart;if(m===L)f.vx-=a;else if(m===R)f.vx+=a;else if(m===U)f.vy-=a;else f.vy+=a;return}}
@@ -477,10 +494,10 @@ const harmed=(S,f,d,o)=>hurt(S,f,d,{by:f.launched>0&&f.lastBy!==f.i?f.lastBy:-1,
 function layPatch(S,x,y,nx,ny,o){S.patch=S.patch.filter(p=>!(p.own&&p.nx===nx&&p.ny===ny&&abs(nx?p.y-y:p.x-x)<1.2));const p={id:++S.nid,surf:true,own:true,type:ny<0?'floor':ny>0?'ceiling':'wall',x,y,nx,ny,w:1.5,br:.6,r:.6,m:7,hard:1,sharp:0,heat:0,rest:.5,clear:0,hp:900,maxhp:900,fix:true,dead:false,held:-1,bw:0,bh:0,hitT:[-99,-99],by:-1,born:S.t,at:S.t,vx:0,vy:0,...o};S.patch.push(p);if(S.patch.length>6)S.patch.shift();return p}
 const SUD=75*60,END=108*60;
 function step(S){
-  if(S.next)return S.next;S.t++;S.old=S.ev;S.ev=[];S.hits.clear();if(S.lull>0)S.lull--;
+  S.t++;S.old=S.ev;S.ev=[];S.hits.clear();if(S.stop){stopped(S);return S}if(S.lull>0)S.lull--;
   /* whoever is first to move takes turns, so no side is favoured */
   const first=(S.t+S.coin)&1;stepFighter(S,S.F[first]);stepFighter(S,S.F[1-first]);stepClash(S);if(S.danger.length){for(const z of S.danger)z.t--;S.danger=S.danger.filter(z=>z.t>0)}if(S.clouds.length)clouds(S);S.place.step?.(S);S.mode?.step?.(S);
-  const clk=S.t-S.t0;if(!S.over&&!S.train&&!S.noSud&&!S.lull){if(clk===SUD){S.sudden=true;ev(S,{e:'sudden'})}
+  const clk=S.t-S.t0;if(!S.over&&!S.train&&!S.noSud&&!S.lull){if(clk>=SUD&&!S.sudden){S.sudden=true;ev(S,{e:'sudden'})}
     if(S.sudden){const k=clamp((clk-SUD)/(26*60),0,1);S.L=k*4.6;S.R=W-k*4.6;S.heat=1+k*.9;
       for(const b of S.obs){if(b.fix&&!b.dead&&(b.x-b.br<S.L-.4||b.x+b.br>S.R+.4)&&S.t%10===0){b.hp=min(b.hp,1);shatter(S,b,-1,b.x,b.y,0,0)}if(b.rope&&(b.rope.x<S.L+.3||b.rope.x>S.R-.3))cut(S,b);if(b.stuck>0&&(b.x<S.L+.2||b.x>S.R-.2)){b.stuck=0;b.x=clamp(b.x,S.L+.4,S.R-.4)}if(!stat(b)){wake(b);b.x=clamp(b.x,S.L+.1,S.R-.1)}}
       if(clk>SUD+20*60&&S.t%12===0)for(const f of S.F)hurt(S,f,1.2+(clk-SUD-20*60)/60*.35,{by:-1,kind:'pressure',x:f.x,y:f.y,dx:0,dy:0})}
@@ -500,12 +517,12 @@ function step(S){
   /* two thin things can end up inside one another: ease them apart */
   if(S.t%20===0)for(let i=0;i<S.obs.length;i++)for(let j=i+1;j<S.obs.length;j++){const p=S.obs[i],q=S.obs[j];if(stat(p)||stat(q)||p.rope||q.rope)continue;const dx=q.x-p.x,dy=q.y-p.y,k=((p.bh||p.r*2)+(q.bh||q.r*2))*.5*.5;if(dx*dx+dy*dy<k*k){wake(p);wake(q);if(++q.ovl>3){q.ovl=0;if(q.hp<1e4)shatter(S,q,-1,q.x,q.y,0,0);continue}q.y-=.1;q.vy=-2.4;q.vx+=dx>=0?1.3:-1.3;p.vx-=dx>=0?1.3:-1.3;q.w+=dx>=0?2:-2;verts(q)}}
   if(S.over)ev(S,{e:'after'});
-  if(S.t%6===0)sane(S);return S.next||S}
+  if(S.t%6===0)sane(S);return S}
 function held(S,b){for(const q of S.obs)if(q!==b&&!q.dead&&q.y>b.y&&abs(q.x-b.x)<q.br+b.br&&q.y-b.y<q.br+b.br+.2)return true;return false}
-function sane(S){for(const f of S.F){check(S,f.x===f.x&&f.y===f.y&&f.vx===f.vx,'NaN fighter');check(S,f.x>S.L-.6&&f.x<S.R+.6&&f.y>-.2&&f.y<H+.2,'fighter out '+f.x.toFixed(2)+','+f.y.toFixed(2));check(S,f.stunT<=150,'long stun');check(S,S.train||f.chain.d<=f.maxhp*.351,'chain')}
+function sane(S){for(const f of S.F){check(S,f.x===f.x&&f.y===f.y&&f.vx===f.vx,'NaN fighter');check(S,f.pass||f.x>S.L-.6&&f.x<S.R+.6&&f.y>-.2&&f.y<H+.2,'fighter out '+f.x.toFixed(2)+','+f.y.toFixed(2));check(S,f.stunT<=150,'long stun');check(S,S.train||f.chain.d<=f.maxhp*.351,'chain')}
   for(const b of S.obs){check(S,b.x===b.x&&b.vx===b.vx&&b.a===b.a,'NaN '+b.type);if(stat(b))continue;check(S,b.x>S.L-1.6&&b.x<S.R+1.6&&b.y>-1.8&&b.y<H+1.2,'out '+b.type+' '+b.x.toFixed(1)+','+b.y.toFixed(1))}}
 
-return{modes,mode:(id,m)=>{modes[id]=m},arm,settle,enter,move,mul,RULES,DT,W,H,UR,G,UG,T,SUD,END,start,step,kits,places,quirks,DEFAULT,
+return{modes,mode:(id,m)=>{modes[id]=m},arm,settle,enter,move,through,GAP,mul,RULES,DT,W,H,UR,G,UG,T,SUD,END,start,step,kits,places,quirks,DEFAULT,
  kit:(id,k)=>{kits[id]=k},place:(id,p)=>{places[id]=p},quirk:(id,q)=>{quirks[id]=q},
  sin,cos,len,norm,turn,clamp,grade,has,mk,verts,wake,stat,ev,foe,bump,check,hurt,harm,cut,shatter,explode,confine,cancel,begin,ready,spend,learn,aim,launch,throwSpeed,threat,smash,strike,dist,gapTo,busy,melee,rouse,pickThrow,slam,held,verts,ACTS,warn,harmed,layPatch}
 })();

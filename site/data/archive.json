@@ -1,5 +1,5 @@
 {
- "rev": 1796093741896,
+ "rev": 1796142541018,
  "stands": [
   {
    "id": "claymore",
@@ -267,7 +267,7 @@
    "name": "Nika Mushkudiani",
    "jp": "",
    "stand": "claymore",
-   "height": "178 cm",
+   "height": "183 cm",
    "age": "16",
    "gender": "Male",
    "appearance": "TBA",
@@ -280,8 +280,8 @@
     "charm": "C"
    },
    "look": {},
-   "art": "",
-   "updated": 1796081346037
+   "updated": 1796142541018,
+   "art": ""
   },
   {
    "id": "nika-udesiani",

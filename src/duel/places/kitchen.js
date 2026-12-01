@@ -11,6 +11,6 @@ D.place('kitchen',{id:'kitchen',name:'Kitchen',jp:'厨房',line:'Hot, cold, shar
   else if(p.on>0){p.on--;if(!p.on)p.f=520+Math.floor(S.rand()*260)}
   else if(--p.f<=0){p.warn=46;D.ev(S,{e:'flareWarn',x:st.x,y:st.y-.7})}
   const tall=st.heat<.25?0:p.on>0?3.3:.55;/* a stove that has traded its heat away is just a box */p.h+=(tall-p.h)*.16;const top=st.y-.675-p.h,x0=st.x-1,x1=st.x+1;S.flame={x:st.x,y:st.y-.675,w:2,h:p.h};
-  for(const f of S.F)if(p.h>.2&&f.x>x0-.45&&f.x<x1+.45&&f.y+f.r*.75>top&&f.y<st.y&&S.t%24===f.i*12){f.vy-=1.6;if(D.hurt(S,f,p.on>0?15:8,{by:f.launched>0?f.lastBy:-1,kind:'burn',obj:'stove',x:f.x,y:f.y+.6,dx:0,dy:-1,force:.25})>0)D.bump(f,'place',p.on>0?15:8)}
+  for(const f of S.U)if(p.h>.2&&f.x>x0-.45&&f.x<x1+.45&&f.y+f.r*.75>top&&f.y<st.y&&S.t%24===f.i*12){f.vy-=1.6;if(D.hurt(S,f,p.on>0?15:8,{by:f.launched>0?f.lastBy:-1,kind:'burn',obj:'stove',x:f.x,y:f.y+.6,dx:0,dy:-1,force:.25})>0)D.bump(f,'place',p.on>0?15:8)}
   for(const b of S.obs){if(b===st||b.fix||b.x<x0||b.x>x1||b.y+b.br<top||b.y>st.y)continue;if(p.h<.2)continue;b.heat=Math.min(1,b.heat+.012);if(b.type==='gas'&&p.on>0)D.harm(S,b,1.1,-1,b.x,b.y);else if(b.mat==='wood'||b.mat==='ice')D.harm(S,b,.35,-1,b.x,b.y)}}});
 })(DuelSim);

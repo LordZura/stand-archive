@@ -1,6 +1,8 @@
 /* ---------- what the places do, and what it looks and sounds like ---------- */
 const BAM=(x,y,t,c,s=1.1)=>Fz.kana(x,y,t,s,c,{life:1});
 const WORLD={
+ drawer(g,e){S0.thud(e.x,'wood',9);Fz.dust(e.x,e.y,4,e.k?-1:1,0,1);say(g,['A drawer came open by itself.','Something wanted to be put back.'],2)},
+ filed(g,e){S0.click(e.x);Fz.streak(e.x,e.y,e.x<9?1:-1,0,1.6,'#fdf4e1',.08)},
  bumper(g,e){const b=g.S.obs.find(q=>q.id===e.id);if(b)b._lit=g.S.t;S0.thud(e.x,'spring',8);Fz.ring(e.x,e.y,1,'#ff9ac4',.14,.22);if(e.hard){quake(g,.12);Fz.star(e.x,e.y,1.1,'#ffe14a',{life:.14});BAM(e.x,e.y-.8,'ポォン','#ffe14a',.9);say(g,['The bumper did not care whose side it was on.'],2)}},
  flip(g,e){S0.thud(e.x,'spring',14);Fz.dust(e.x,e.y,5,0,-1.4,1)},
  multiball(g,e){S0.ring(e.x);BAM(e.x,e.y+.6,'MULTIBALL','#3ff0ff',.7);say(g,['One more ball.'],2)},
@@ -26,6 +28,6 @@ const WORLD={
  brakes(g,e){S0.screech(W/2);say(g,['The brakes.','Everything in the carriage remembered it was moving.'],3)},jolt(g,e){S0.slam(W/2,.4);quake(g,.35);BAM(9,2.2,e.dir>0?'キキィ →':'← キキィ','#ffcf7a',1)},tunnel(g,e){S0.gust();say(g,['A tunnel.'],1)},
  shoot(g,e){S0.stick(e.x)},'shoot up'(g,e){S0.snap(e.x);S0.thud(e.x,'bamboo',14);Fz.dust(e.x,e.y,9,0,-1.6,1.3);BAM(e.x,H-3.6,'ズバッ','#e8ff9a',1.2);quake(g,.12)},
  /* creations */
- dent(g,e){const oc=e.by>=0?g.col[e.by]:g.col[1-e.i];S0.thud(e.x,e.thorn?'blade':'metal',11);Fz.star(e.x,e.y,.7,oc.gl,{life:.12});Fz.bits(e.x,e.y,4,['#e0aa3e','#f1e8dc','#8f9db8'],.4);if(e.thorn){Fz.spark(e.x,e.y,7,['#ff4f9a','#fff',PAP]);if(e.by>=0)word_(g,e.by,'PRICKED','#ff4f9a',2,1)}if(g.S.t-(g.dentW||-99)>40){g.dentW=g.S.t;Fz.kana(e.x,e.y-.7,pickOf(['ガキン','ガンッ']),.6,PAP)}},
+ dent(g,e){const oc=e.by>=0?g.col[e.by]:g.col[opp(g,e.i)];S0.thud(e.x,e.thorn?'blade':'metal',11);Fz.star(e.x,e.y,.7,oc.gl,{life:.12});Fz.bits(e.x,e.y,4,['#e0aa3e','#f1e8dc','#8f9db8'],.4);if(e.thorn){Fz.spark(e.x,e.y,7,['#ff4f9a','#fff',PAP]);if(e.by>=0)word_(g,e.by,'PRICKED','#ff4f9a',2,1)}if(g.S.t-(g.dentW||-99)>40){g.dentW=g.S.t;Fz.kana(e.x,e.y-.7,pickOf(['ガキン','ガンッ']),.6,PAP)}},
  spray(g,e){S0.flare(e.x);for(let i=0;i<9;i++){const k=Math.random(),a=(Math.random()-.5)*.5;Fz.flame(e.x+(e.dx-e.dy*a)*e.L*k*.86,e.y+(e.dy+e.dx*a)*e.L*k*.86,.3+k*.3)}},
- caged(g,e){S0.thud(e.x,'metal',16);S0.slam(e.x,.5);BAM(e.x,e.y-1.4,'ガシャアン','#ffe14a',1.2);frz(g,80);quake(g,.25);say(g,[`It came down round ${uname(g,1-e.i)}.`],4)}};
+ caged(g,e){S0.thud(e.x,'metal',16);S0.slam(e.x,.5);BAM(e.x,e.y-1.4,'ガシャアン','#ffe14a',1.2);frz(g,80);quake(g,.25);say(g,[`It came down round ${uname(g,opp(g,e.i))}.`],4)}};

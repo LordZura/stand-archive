@@ -4,12 +4,15 @@ const Snd=(()=>{
   const LS='stand-audio',set={m:.5,s:.85,mute:false};
   try{const o=JSON.parse(localStorage.getItem(LS));if(o)for(const k of['m','s'])if(o[k]>=0&&o[k]<=1)set[k]=+o[k];if(o)set.mute=!!o.mute}catch(e){}
   let ac,master,bus,vbus,mus,musF,duckG,noise,voiceSrc,voiceGain,frozen=false;const buf={},load={},last={};
-  const ALL='punch1 punch2 punch3 summon summon2 skip muda dojyan menace menace2 hand aura ora hamon tresumev freeze chimimi tstop tresume bomb kaboom yare dora emerald starp nice yes yesiam approach omg wry kira kq dio arri sticky speedwagon pizza btd erase tstopv ger rero pillar piano oras spnear spworld spresume spangry spshut spora spfinal'.split(' ');
+  const ALL='punch1 punch2 punch3 summon summon2 skip muda dojyan menace menace2 hand aura ora hamon tresumev freeze chimimi tstop tresume bomb kaboom yare dora emerald starp nice yes yesiam approach omg wry kira kq dio arri sticky speedwagon pizza btd erase tstopv ger rero pillar piano oras'.split(' ');
   async function bytes(n){
     const b=window.SND&&window.SND[n];
     if(b){const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u.buffer}
-    let r;try{if(location.protocol==='file:')throw 0;r=await fetch('sounds/'+n+'.mp3');if(!r.ok)throw 0}catch(e){r=await fetch(RAW.replace(/data\/$/,'')+'sounds/'+n+'.mp3');if(!r.ok)throw new Error(n)}return r.arrayBuffer()}
-  const get=n=>load[n]||(load[n]=bytes(n).then(b=>ac.decodeAudioData(b)).then(b=>buf[n]=b).catch(()=>null));
+    if(/^(https?:|data:|blob:)/.test(n)){const r=await fetch(n);if(!r.ok)throw new Error(n);return r.arrayBuffer()}
+    /* from beside the page, else from the archive itself; a bad line gets more than one chance */
+    for(let k=0;;k++){try{if(location.protocol==='file:'||k%2)throw 0;const r=await fetch('sounds/'+n+'.mp3',{cache:k?'reload':'default'});if(!r.ok)throw 0;return await r.arrayBuffer()}catch(e){try{const r=await fetch(RAW.replace(/data\/$/,'')+'sounds/'+n+'.mp3');if(!r.ok)throw 0;return await r.arrayBuffer()}catch(_){if(k>3)throw new Error(n);await new Promise(f=>setTimeout(f,500*(k+1)*(k+1)))}}}}
+  /* what could not be had now is asked for again next time */
+  const get=n=>load[n]||(load[n]=bytes(n).then(b=>ac.decodeAudioData(b)).then(b=>buf[n]=b).catch(()=>{delete load[n];return null}));
   /* built early and silent; only the first touch may start it */
   function init(){
     if(ac)return;const A=window.AudioContext||window.webkitAudioContext;if(!A)return;
@@ -19,27 +22,29 @@ const Snd=(()=>{
     bus.connect(master);vbus.connect(master);musF.connect(duckG);duckG.connect(mus);mus.connect(master);
     noise=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
     levels(true);mood(moodNow);
-    (async()=>{for(const n of ALL)await get(n)})()}
+    const q=[...ALL];for(let k=0;k<3;k++)(async()=>{while(q.length)await get(q.shift())})()}
   let begun=false;
   function unlock(){init();if(!ac)return;if(ac.state!=='running'&&!document.hidden)ac.resume();if(!begun){begun=true;music()}else if(cur&&cur.el.paused)roll()}
-  /* five record players, so one piece can come in while another goes out. `tail`: how long before its end a piece starts over, under itself */
-  const TR={site:['soundtrack',4.5],menu:['duelmenu',3.4],fight:['duelfight',2.6],end:['duelend',5]},deck=[];
+  /* seven record players, so one piece can come in while another goes out. `tail`: how long before its end a piece starts over, under itself */
+  const TR={site:['soundtrack',4.5],menu:['duelmenu',3.4],fight:['duelfight',2.6],end:['duelend',5],kira:['duelkira',1.2],kirakill:['duelkirakill',3]},deck=[];
+  /* whole pieces, kept, so nothing has to arrive while it plays */
+  const whole={},KIND={ogg:'audio/ogg',opus:'audio/ogg',m4a:'audio/mp4',wav:'audio/wav',flac:'audio/flac',aac:'audio/aac'};const track=name=>whole[name]||(whole[name]=bytes(TR[name][2]||TR[name][0]).then(b=>whole[name].url=URL.createObjectURL(new Blob([b],{type:KIND[String(TR[name][2]||'').split('.').pop().split('?')[0]]||'audio/mpeg'}))).catch(()=>{delete whole[name];return''}));
   let cur=null,want='site',wantO={};
   function music(){
     const hush='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
-    for(let i=0;i<5;i++){const el=new Audio(),g=ac.createGain();el.preservesPitch=false;g.gain.value=0;ac.createMediaElementSource(el).connect(g);g.connect(musF);const d={el,g,name:'',n:0};deck.push(d);
+    for(let i=0;i<7;i++){const el=new Audio(),g=ac.createGain();el.preservesPitch=false;g.gain.value=0;ac.createMediaElementSource(el).connect(g);g.connect(musF);const d={el,g,name:'',n:0};deck.push(d);
       /* phones only let a player start later if it was first touched now */
       el.src=hush;const p=el.play();p&&p.then(()=>{if(!d.name)el.pause()}).catch(()=>{});
       el.ontimeupdate=()=>{if(d!==cur||!el.duration||frozen||dragging)return;if(el.currentTime>el.duration-TR[d.name][1])start(d.name,{top:true,in:.5,out:1.2})};
       el.onended=()=>{if(d===cur)start(d.name,{top:true,in:.1,out:.1})}}
     start(want,wantO)}
   const busyDeck=d=>d===cur||d.n>ac.currentTime;
-  function load_(d,name){if(d.name===name&&d.el.src)return;const f=TR[name][0],el=d.el;d.name=name;el.playbackRate=1;el.preload='auto';
+  function load_(d,name){if(d.name===name&&d.el.src)return;const f=TR[name][2]||TR[name][0],el=d.el;d.name=name;el.playbackRate=1;el.preload='auto';el.crossOrigin=/^https/.test(f)?'anonymous':null;if(whole[name]&&whole[name].url){el.onerror=null;el.src=whole[name].url;return}
     const blob=()=>bytes(f).then(b=>{if(d.name!==name)return;el.onerror=null;el.src=URL.createObjectURL(new Blob([b],{type:'audio/mpeg'}));if(d===cur)roll()}).catch(()=>{});
-    if(location.protocol==='file:'||window.SND)return blob();el.onerror=()=>{el.onerror=null;blob()};el.src='sounds/'+f+'.mp3'}
+    if(location.protocol==='file:'||window.SND)return blob();let t=0;const bad=()=>{clearTimeout(t);el.onerror=el.onstalled=null;if(d.name===name&&el.readyState<3)blob()};el.onerror=bad;el.onstalled=()=>{clearTimeout(t);t=setTimeout(bad,5000)};el.src=/^(https?:|blob:|data)/.test(f)?f:'sounds/'+f+'.mp3'}
   const free=name=>deck.find(d=>!busyDeck(d)&&d.name===name)||deck.find(d=>!busyDeck(d)&&!d.name)||deck.filter(d=>d!==cur).sort((a,b)=>a.n-b.n)[0];
   /* have the next piece waiting with the needle down */
-  function prepare(name){if(!begun||!ac||cur&&cur.name===name||deck.some(d=>d.name===name))return;load_(free(name),name)}
+  function prepare(name){if(!begun||!ac||cur&&cur.name===name||deck.some(d=>d.name===name))return;track(name).then(()=>{if(!deck.some(d=>d.name===name))load_(free(name),name)})}
   function start(name,o={}){
     const d=free(name),old=cur,g=d.g.gain;load_(d,name);d.n=0;d.el.playbackRate=1;if(o.top&&d.el.currentTime>.05)try{d.el.currentTime=0}catch(e){}
     cur=d;let gone=false;
@@ -129,7 +134,12 @@ const Snd=(()=>{
   const syn={};for(const k in raw)syn[k]=v=>{if(ac&&ac.state==='running'&&!set.mute&&set.s&&ok('~'+k,k==='pen'?38:k==='cut'?45:k==='hover'||k==='blip'||k==='slide'?34:60))raw[k](v)};
   /* time stop drags the record to a halt, then lets it go */
   let spinning=false;const spin=(a,b,ms,end)=>{const el=cur&&cur.el;if(!el)return end&&end();spinning=true;const t0=performance.now();(function f(){const k=Math.min(1,(performance.now()-t0)/ms);try{el.playbackRate=Math.max(.08,a+(b-a)*k)}catch(e){}if(k<1)requestAnimationFrame(f);else{spinning=false;end&&end()}})()};
-  return{init,unlock,play,voice,fetch(l){if(ac)for(const n of l)get(n)},hushVoice,syn,mood,duck,scene,prepare,drag,set,motif,pluck,lab:{tone,hiss},get on(){return !!live()},
+  /* everything a fight will need, in full, before it starts. says how far along it is */
+  async function ensure(names,tracks,on){if(!ac||set.mute)return;const jobs=[...names.map(n=>()=>get(n)),...tracks.map(t=>()=>track(t))];let done=0,k=0;on&&on(0);await Promise.all([0,1,2,3].map(async()=>{while(k<jobs.length){await jobs[k++]();on&&on(++done/jobs.length)}}))}
+  /* a piece of its own for a profile */
+  function own(id,url){TR[id]=[id,2.5,url]}
+  let tap=null;const stream=()=>{if(!ac)return null;if(!tap){tap=ac.createMediaStreamDestination();master.connect(tap)}return tap.stream};
+  return{init,unlock,play,voice,ensure,own,stream,ALL,get scened(){return want},fetch(l){if(ac)for(const n of l)get(n)},hushVoice,syn,mood,duck,scene,prepare,drag,set,motif,pluck,lab:{tone,hiss},get on(){return !!live()},
     freeze(){if(frozen)return;frozen=true;spin(1,.08,650,()=>cur&&cur.el.pause())},
     thaw(){if(!frozen)return;frozen=false;roll();spin(.08,1,900)},
     change(k,v){set[k]=v;try{localStorage.setItem(LS,JSON.stringify(set))}catch(e){}levels()},

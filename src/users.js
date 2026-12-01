@@ -1,6 +1,6 @@
 /* ===== STAND USERS: smaller files, a five-sided chart ===== */
 const UPARAMS=[['strength','Strength','力'],['speed','Speed','速さ'],['iq','Battle IQ','戦術'],['endurance','Endurance','耐久'],['charm','Charm','魅力']];
-const blankUser=()=>({id:'',no:0,name:'',jp:'',stand:'',height:'',age:'',gender:'',appearance:'',personality:'',params:{},look:{},art:''});
+const blankUser=()=>({id:'',no:0,name:'',jp:'',stand:'',height:'',age:'',gender:'',appearance:'',personality:'',params:{},look:{},art:'',lines:{},corner:''});
 const uKey=l=>{const t=strip(l).toLowerCase();return/^(strength|power|physical)/.test(t)?'strength':/^speed|^agility/.test(t)?'speed':/^(battle\s*iq|iq|intelligence|tactic)/.test(t)?'iq':/^(endurance|stamina|durab)/.test(t)?'endurance':/^charm|^charisma/.test(t)?'charm':''};
 /* reads a pasted profile in any reasonable shape: markdown, a table, or "Age: 17" lines */
 function parseUser(text){const u=blankUser();u.found=[];let cur='';const body={appearance:[],personality:[]};
@@ -76,7 +76,7 @@ function renderUser(id){const u=findUser(id);
   if(!u){if(store.ready)app.innerHTML=`<div class="archive"><div class="empty lone"><h2>That user is not on file</h2><p>They may have been renamed or removed.</p><a class="slab" href="#users">Back to the archive</a></div></div>`;return}
   const st=find(u.stand),L=u.look,list=users(),i=list.findIndex(x=>x.id===id),next=list[(i+1)%list.length];document.title=u.name+' · Stand Archive';
   app.innerHTML=`<article class="uprof prof fc-${L.face}" style="${uvars(u)}">
-  <nav class="ptop" aria-label="Profile"><a class="slab back" href="#users">Archive</a><span class="pbtn">${store.owner?`<label class="slab plain upl">${u.art?'Change image':'Upload image'}<input type="file" id="pimg" accept="image/*"></label>${u.art?'<button class="slab plain" id="noimg">Remove image</button>':''}`:''}${find(u.stand)&&Duel.ready(find(u.stand))?`<a class="slab plain" href="#duel/${esc(u.stand)}~${esc(u.id)}">Challenge</a>`:''}<button class="slab plain" id="copy">Copy profile</button>${store.owner?`<a class="slab plain" href="#edituser-${esc(id)}">Edit</a><button class="slab plain" id="del">Delete</button>`:''}</span></nav>
+  <nav class="ptop" aria-label="Profile"><a class="slab back" href="#users">Archive</a><span class="pbtn">${store.owner?`<label class="slab plain upl">${u.art?'Change image':'Upload image'}<input type="file" id="pimg" accept="image/*"></label>${u.art?'<button class="slab plain" id="noimg">Remove image</button>':''}`:''}${find(u.stand)&&Duel.ready(find(u.stand))?`<a class="slab plain" href="#duel/${esc(u.stand)}~${esc(u.id)}">Challenge</a>`:''}<button class="slab plain" id="cardb">Card</button><button class="slab plain" id="copy">Copy profile</button>${store.owner?`<a class="slab plain" href="#edituser-${esc(id)}">Edit</a><button class="slab plain" id="del">Delete</button>`:''}</span></nav>
   <header class="uh"><div class="hg"></div><canvas class="hp" aria-hidden="true"></canvas><div class="hh"></div>
    <span class="uhk" aria-hidden="true">${kanji('スタンド使い')}</span>
    <div class="ufig ${cutOf(u)?'':'photo'} ${u.art?'':'shade'}${kcls(u)}">${cutImg(u,u.art?'Picture of '+esc(u.name):'')}</div>
@@ -93,7 +93,7 @@ function renderUser(id){const u=findUser(id);
   fitAll();heroInk(u);$('#copy').onclick=e=>copyText(userMd(u),e.currentTarget);
   if(store.owner){$('#pimg').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)setImage('user',id,f)};if($('#noimg'))$('#noimg').onclick=e=>ask(e.currentTarget,'Remove it?',()=>setImage('user',id,null));
    $('#del').onclick=e=>ask(e.currentTarget,`Delete ${u.name}?`,async()=>{await dropItem('user',id,u.name);boom();location.hash='users';toast(u.name+' deleted')})}
-  phProfile(u);watch()}
+  $('#cardb').onclick=()=>cardSheet(u);enliven($('.ufig'),u);phProfile(u);watch()}
 
 /* ---- add and edit ---- */
 let ud=null;const UDRAFT='stand-user-draft';
@@ -111,7 +111,8 @@ function renderUserForm(id){const editing=id?findUser(id):null;if(id&&!editing)r
    <section class="fs"><h2>Identity</h2><div class="f2">${F('name','Name')}${F('jp','Name in Japanese (optional)')}<label class="fld"><span>Stand</span><select id="u-stand" data-u="stand"><option value="">None on file</option>${all().map(s=>`<option value="${esc(s.id)}" ${ud.stand===s.id?'selected':''}>${esc(s.name)}</option>`).join('')}</select></label></div><div class="f2">${F('height','Height','182 cm')}${F('age','Age','17')}${F('gender','Gender')}</div></section>
    <section class="fs"><h2>Parameters</h2><div class="gset">${UPARAMS.map(p=>`<fieldset class="gr"><legend>${p[1]}</legend>${GRADES.map((g,n)=>`<label><input type="radio" name="ug-${p[0]}" id="ug-${p[0]}-${n}" value="${g}" ${ud.params[p[0]]===g?'checked':''}><span>${g}</span></label>`).join('')}</fieldset>`).join('')}</div></section>
    <section class="fs"><h2>Appearance</h2><label class="fld"><span>Description</span><textarea data-u="appearance" id="u-appearance" rows="6">${esc(ud.appearance)}</textarea></label></section>
-   <section class="fs"><h2>Personality</h2><label class="fld"><span>Description</span><textarea data-u="personality" id="u-personality" rows="6">${esc(ud.personality)}</textarea></label></section></div>
+   <section class="fs"><h2>Personality</h2><label class="fld"><span>Description</span><textarea data-u="personality" id="u-personality" rows="6">${esc(ud.personality)}</textarea></label></section>
+   ${sayForm()}</div>
   <aside class="fside"><div class="fprev" id="prev"></div><section class="fs look"><h2>Colours</h2><div class="lbtn"><button class="slab plain" type="button" id="shuf">Reshuffle</button><button class="slab plain" type="button" id="auto">${'Match the Stand'}</button></div><div class="cols">${[['g1','Backdrop'],['field','Second'],['glow','Lettering']].map(c=>`<label><input type="color" data-uc="${c[0]}" id="uc-${c[0]}"><span>${c[1]}</span></label>`).join('')}</div><div class="steps"><div class="step"><label for="ul-face">Lettering style</label><span><select id="ul-face" data-ul="face">${Object.entries(LABEL.face).map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select></span></div></div></section>
    <div class="fsave"><button class="slab big" type="button" id="save">${editing?'Save changes':'File this user'}</button><output id="smsg" aria-live="polite"></output></div></aside></div></div>`;
   let pt=0;const prev=()=>{clearTimeout(pt);pt=setTimeout(()=>{if(!$('#prev'))return;const u={...ud,id:'preview',name:ud.name||'Unnamed',kind:'user'};u.look=userLook(u);$('#prev').innerHTML=ucard(u,{dead:true});fitAll($('#prev'));
@@ -120,6 +121,7 @@ function renderUserForm(id){const editing=id?findUser(id):null;if(id&&!editing)r
   const keep=()=>Object.fromEntries(['cut','fy','crop'].filter(k=>ud.look[k]!==undefined).map(k=>[k,ud.look[k]]));
   const img=async f=>{const im=await readImage(f);if(!im)return;ud.art=im.src;delete ud.look.fy;delete ud.look.crop;if(im.cut)ud.look.cut='yes';else delete ud.look.cut;prev();Snd.voice('dojyan');setTimeout(()=>$('#prev')&&FX.burst(mid($('#prev')),30,760),120)};
   app.oninput=e=>{const t=e.target;if(view.name!=='uform')return;
+    if(t.dataset.say||t.dataset.vs!==undefined||t.id==='u-corner'){sayRead();prev();return}
     if(t.dataset.u)ud[t.dataset.u]=t.value;else if(t.name?.startsWith('ug-'))ud.params[t.name.slice(3)]=t.value;else if(t.dataset.uc)ud.look[t.dataset.uc]=t.value;else if(t.dataset.ul)ud.look[t.dataset.ul]=t.value;else if(t.id==='fy')ud.look.fy=+t.value;else if(t.id==='crop')ud.look.crop=+t.value;
     else if(t.id==='paste'){if(t.value.trim().length<8)return;const p=parseUser(t.value);if(!p.found.length){$('#pmsg').textContent='No profile found in that text yet.';return}
       if(p.found.length!==+t.dataset.n){t.dataset.n=p.found.length;readBeats(p.found.length)}
@@ -132,9 +134,16 @@ function renderUserForm(id){const editing=id?findUser(id):null;if(id&&!editing)r
   $('#save').onclick=async()=>{const m=$('#smsg');ud.name=ud.name.trim();if(!ud.name){m.textContent='Give them a name first.';Snd.voice('muda');shake(6,260,$('.fside'));$('#u-name').focus();return}
     if(!store.owner){m.textContent='Sign in as the owner first.';keyPanel();return}
     let nid=slug(ud.name);if(nid!==ud.id0){let b=nid,n=2;while(findUser(nid))nid=b+'-'+n++}
-    const{id0,art0,art,kind,artPath,...v}=ud;for(const k of['height','age','gender','jp'])v[k]=(v[k]||'').trim();
+    sayRead();const{id0,art0,art,kind,artPath,...v}=ud;for(const k of['height','age','gender','jp'])v[k]=(v[k]||'').trim();
     const hit=strike(phone()&&$('#dock .core')||$('#save'));$('#save').disabled=true;m.textContent='Saving to GitHub…';
     try{await putItem('user',nid,v,{art:art===art0?undefined:art,from:id0||undefined});try{localStorage.removeItem(UDRAFT)}catch{}await hit;if(!id0)fresh=nid;urls.clear();replaced=true;location.replace('#user-'+nid);toast(id0?'Changes saved':v.name+' is on file')}
     catch(e){Snd.voice('omg');$('#save').disabled=false;m.textContent='That did not save: '+e.message+'. Your text is still here.'}};
-  prev();phForm()}
+  sayWire(prev);prev();phForm()}
 let useUserImage=null;
+/* ---- what somebody says in a fight, and what they are like with a tenth left ---- */
+const CORNERS=[['','Decided by their grades'],['reckless','Reckless: hits harder, is hit harder'],['careful','Careful: reads everything, risks nothing'],['runner','Runs: faster, keeps away'],['bluff','Bluffs: never goes where it looks'],['maker','Schemes: everything comes a little sooner']];
+const foesOf=()=>[...users().filter(u=>u.id!==ud.id0).map(u=>[u.id,u.name]),...(globalThis.LEGEND_NAMES||[])];
+const vsRow=(id,t)=>`<div class="vsr"><select data-vs="id" aria-label="Against">${foesOf().map(([v,n])=>`<option value="${esc(v)}" ${v===id?'selected':''}>${esc(n)}</option>`).join('')}</select><input data-vs="t" value="${esc(t)}" placeholder="What they say to them" autocomplete="off" aria-label="Line"><button type="button" class="lnk" data-vsx>Remove</button></div>`;
+function sayForm(){const l=ud.lines||{};return`<section class="fs say"><h2>In a fight</h2><p class="fnote">Only used in the Duel. One line of text is one thing they might say.</p><label class="fld"><span>Before a fight</span><textarea data-say="intro" rows="4" placeholder="Let's see what you have.">${esc((l.intro||[]).join('\n'))}</textarea></label><label class="fld"><span>Last words, when they lose</span><textarea data-say="last" rows="4" placeholder="I was so sure of it.">${esc((l.last||[]).join('\n'))}</textarea></label><div class="fld"><span>To somebody in particular, before a fight</span><div id="vsl">${Object.entries(l.vs||{}).map(([k,t])=>vsRow(k,t)).join('')}</div><button type="button" class="slab plain" id="vsadd">Add somebody</button></div><label class="fld"><span>With a tenth of their health left</span><select id="u-corner">${CORNERS.map(([v,t])=>`<option value="${v}" ${(ud.corner||'')===v?'selected':''}>${t}</option>`).join('')}</select></label></section>`}
+function sayRead(){const L={};for(const k of['intro','last']){const t=$(`[data-say="${k}"]`)?.value.split('\n').map(x=>x.trim()).filter(Boolean)||[];if(t.length)L[k]=t}const v={};for(const r of $$('.vsr')){const id=$('select',r).value,t=$('input',r).value.trim();if(id&&t)v[id]=t}if(Object.keys(v).length)L.vs=v;ud.lines=L;ud.corner=$('#u-corner')?.value||''}
+function sayWire(prev){const l=$('#vsl');if(!l)return;$('#vsadd').onclick=()=>{const used=$$('.vsr select').map(x=>x.value),n=foesOf().find(f=>!used.includes(f[0]))||foesOf()[0];if(!n)return;l.insertAdjacentHTML('beforeend',vsRow(n[0],''));$('.vsr:last-child input',l).focus();prev()};l.addEventListener('click',e=>{const b=e.target.closest('[data-vsx]');if(b){b.closest('.vsr').remove();sayRead();prev()}})}

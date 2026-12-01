@@ -9,6 +9,8 @@ Illustrated encyclopedia of original Stands and the people behind them. No serve
 - `site/data/archive.json`, `site/data/art/`  every Stand, user and picture
 - `src/`  the page: `art.js` drawn figures, `model.js` profile format, `store.js` GitHub reading and saving, `users.js` Stand Users, `app.js`, `stage.js` interaction, `fx.js` motion, `snd.js` sound, `style.css`; `phone.css` and `phone.js` are the phone layout, used at 700px and narrower
 - `src/duel/`  the Stand Duel: a fight between two users and their Stands, explained in `DUEL.md`
+- `src/live.js` living pictures, `src/demos.js` abilities to play with, `src/cards.js` trading cards, `src/pages.js` compare, relationships, records, requests, guide, `src/post.js` how anything gets from a visitor to the archive, `src/secrets.js` secrets
+- `tools/post.js`  run every hour by `.github/workflows/post.yml`: checks and counts fights (branch `records`), passes on sealed letters (branch `inbox`)
 - `python3 build.py`  makes `site/index.html` from `src/`
 
 Unofficial, non-commercial fan project. JoJo audio and music belong to their respective owners.

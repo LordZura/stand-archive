@@ -4,7 +4,7 @@ const GRADES=['A','B','C','D','E','∞','?'];
 const GRADE_WORD={A:'Excellent',B:'Good',C:'Average',D:'Poor',E:'Very poor','∞':'Infinite','?':'Unknown'};
 const GRADE_VAL={A:5,B:4,C:3,D:2,E:1,'∞':5.6,'?':0,'':0};
 const slug=s=>(String(s).normalize('NFKD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'stand-'+hash(s).toString(36)).slice(0,60);
-const blankStand=()=>({id:'',no:0,name:'',jp:'',type:'',appearance:'',main:{title:'',body:''},secondary:[],limitations:'',params:{},overall:'',extra:[],look:{},art:''});
+const blankStand=()=>({id:'',no:0,name:'',jp:'',type:'',appearance:'',main:{title:'',body:''},secondary:[],limitations:'',params:{},overall:'',extra:[],look:{},art:'',theme:''});
 const clean=s=>s.replace(/\r/g,'').replace(/ /g,' ').replace(/[ \t]+$/gm,'').replace(/\n{3,}/g,'\n\n').trim();
 const strip=s=>s.replace(/^[\s#>*_]+|[\s*_:]+$/g,'').replace(/\*\*|__/g,'').trim();
 const LOOK_KEYS=['head','body','arms','back','gear','surface','base','plate','accent','glow','lip','ground','g1','g2','face','frame','layout','emblem','cry'];

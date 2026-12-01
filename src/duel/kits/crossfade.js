@@ -6,9 +6,9 @@ const PROPS={weight:b=>b.m,sharp:b=>b.sharp,heat:b=>b.heat,hard:b=>b.hard,bounce
 /* walls, floor and ceiling are objects too: one stretch of them, taken as a thing with properties of its own */
 const GROUND=7;
 function stretch(S,x,y,nx,ny){for(const p of S.patch)if(p.nx===nx&&p.ny===ny&&Math.abs(nx?y-p.y:x-p.x)<1.3)return p;
- return{id:++S.nid,surf:true,type:ny<0?'floor':ny>0?'ceiling':'wall',x:nx?(nx>0?S.L:S.R):D.clamp(x,S.L+1,S.R-1),y:ny?(ny<0?D.H:0):D.clamp(y,1,D.H-1),nx,ny,w:1.9,br:.6,r:.6,m:GROUND,hard:1,sharp:0,heat:0,rest:.5,clear:0,hp:900,maxhp:900,fix:true,dead:false,held:-1,bw:0,bh:0,hitT:[-99,-99],by:-1,born:S.t,vx:0,vy:0}}
+ return{id:++S.nid,surf:true,type:ny<0?'floor':ny>0?'ceiling':'wall',x:nx?(nx>0?S.L:S.R):D.clamp(x,S.L+1,S.R-1),y:ny?(ny<0?D.H:0):D.clamp(y,1,D.H-1),nx,ny,w:1.9,br:.6,r:.6,m:GROUND,hard:1,sharp:0,heat:0,rest:.5,clear:0,hp:900,maxhp:900,fix:true,dead:false,held:-1,bw:0,bh:0,hitT:D.HT(),by:-1,born:S.t,vx:0,vy:0}}
 const hold=(S,f,b)=>{if(b.surf&&!f.k.surf.some(p=>p.id===b.id)){f.k.surf.push(b);if(f.k.surf.length>6)f.k.surf.shift()}return b};
-const find=(S,id)=>S.obs.find(b=>b.id===id&&!b.dead)||S.patch.find(p=>p.id===id)||S.F.map(f=>f.k.surf&&f.k.surf.find(p=>p.id===id)).find(Boolean);
+const find=(S,id)=>S.obs.find(b=>b.id===id&&!b.dead)||S.patch.find(p=>p.id===id)||S.U.map(f=>f.k.surf&&f.k.surf.find(p=>p.id===id)).find(Boolean);
 /* where will they touch next, and when? the sharper the user, the closer the guess */
 function landing(S,f,o,far=1.5){const ax=o.vx,ay=o.vy+(o.hang>0?0:D.UG*.35),tx=ax>.3?(S.R-o.r-o.x)/ax:ax<-.3?(S.L+o.r-o.x)/ax:9,ty=ay>.3?(D.H-o.r-o.y)/ay:ay<-.3?(o.r-o.y)/ay:9,t=Math.min(tx,ty);if(t>far||t<0)return null;const e=(1-f.smart)*2.6*t,x=o.x+ax*t+(S.rand()-.5)*e,y=o.y+ay*t+(S.rand()-.5)*e;return t===tx?{t,x:ax>0?S.R:S.L,y,nx:ax>0?-1:1,ny:0}:{t,x,y:ay>0?D.H:0,nx:0,ny:ay>0?-1:1}}
 /* what would be worth giving a wall */
@@ -23,10 +23,10 @@ function unmark(f,id){f.k.marks=f.k.marks.filter(m=>m.id!==id)}
 function mark(S,f,b,o){if(f.k.marks.some(m=>m.id===b.id))return;check(S,len(o.x-b.x,o.y-b.y)<b.br+1.1,'marked without touching');hold(S,f,b);if(f.k.marks.length>=2)f.k.marks.shift();f.k.marks.push({id:b.id,t:MARK});check(S,f.k.marks.length<=2,'three marks');bump(f,'mark');ev(S,{e:'mark',i:f.i,x:b.x,y:b.y,id:b.id})}
 /* one property, both ways, and the marks are gone */
 function exchange(S,f,p){const M=f.k.marks;if(M.length<2)return false;const a=find(S,M[0].id),b=find(S,M[1].id);f.k.marks=[];if(!a||!b||len(a.x-b.x,a.y-b.y)>FAR)return false;
- const u=PROPS[p](a),v=PROPS[p](b);put(a,p,v);put(b,p,u);check(S,PROPS[p](a)===v&&PROPS[p](b)===u,'exchange was not even');for(const[q,now,was]of[[a,v,u],[b,u,v]]){q.alt={p,up:now>was,t:S.t};if(q.surf){q.by=f.i;q.at=S.t;if(!S.patch.includes(q)){S.patch.push(q);if(S.patch.length>5)S.patch.shift()}bump(f,'surface');bump(f,'surface:'+p)}else{D.wake(q)}q.hitT=[-99,-99];if(p==='size'&&!q.fix)D.confine(S,q)}
+ const u=PROPS[p](a),v=PROPS[p](b);put(a,p,v);put(b,p,u);check(S,PROPS[p](a)===v&&PROPS[p](b)===u,'exchange was not even');for(const[q,now,was]of[[a,v,u],[b,u,v]]){q.alt={p,up:now>was,t:S.t};if(q.surf){q.by=f.i;q.at=S.t;if(!S.patch.includes(q)){S.patch.push(q);if(S.patch.length>5)S.patch.shift()}bump(f,'surface');bump(f,'surface:'+p)}else{D.wake(q)}q.hitT=D.HT();if(p==='size'&&!q.fix)D.confine(S,q)}
  bump(f,'exchange');bump(f,'swap:'+p);ev(S,{e:'exchange',i:f.i,p,a:a.id,b:b.id,x:a.x,y:a.y,x2:b.x,y2:b.y,ta:a.type,tb:b.type,up:v>u});return true}
 const hurtOf=(b,sp,m=b.m,sh=b.sharp,he=b.heat)=>Math.max(0,sp-2.4)*Math.sqrt(m)*(1+sh*.95+Math.abs(he)*.5);
-const loose=(S,f,b)=>!D.T[b.type].tmp&&!b.dead&&!b.fix&&b.held<0&&!b.rope&&!(b.owner===1-f.i&&b.fly>0);
+const loose=(S,f,b)=>!D.T[b.type].tmp&&!b.dead&&!b.fix&&b.held<0&&!b.rope&&!(b.owner>=0&&S.F[b.owner]?.side===1-f.side&&b.fly>0);
 /* Property Perception: what differs from what, and is it worth a trade? */
 function plan(S,f,o){const cap=15*f.pw;let best=null;
  for(const P of S.obs){if(!loose(S,f,P)||P.m>cap||P.br>1)continue;if(len(P.x-f.x,P.y-f.y)>REACH(f))continue;const sp=D.throwSpeed(f,P),base=hurtOf(P,sp);

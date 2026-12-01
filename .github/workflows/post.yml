@@ -1,0 +1,34 @@
+# Once an hour: collect what visitors sent, check it, and keep it on branches of its own (records, inbox).
+name: post
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: post
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: What is there already
+        run: |
+          mkdir -p ../rec ../box
+          git fetch origin records --depth 1 && git --work-tree=../rec checkout FETCH_HEAD -- . || echo none
+          git reset -q --hard
+          git clone -q --branch inbox --depth 1 "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ../box || (cd ../box && git init -q -b inbox && git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}")
+      - run: deno run --no-lock -A tools/post.js ../rec ../box
+      - name: Keep it
+        run: |
+          git config --global user.name github-actions[bot]
+          git config --global user.email 41898282+github-actions[bot]@users.noreply.github.com
+          cd ../rec && rm -rf .git && git init -q -b records && git add -A && git commit -qm "Records" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" records
+          cd ../box && git add -A && (git diff --cached --quiet || (git commit -qm "Letters" && git push -q origin inbox))

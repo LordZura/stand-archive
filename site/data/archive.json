@@ -1,5 +1,5 @@
 {
- "rev": 1796142627222,
+ "rev": 1796150187489,
  "stands": [
   {
    "id": "claymore",
@@ -57,7 +57,7 @@
   {
    "id": "evolution",
    "name": "EVOLUTION",
-   "jp": "",
+   "jp": "エボリューション",
    "type": "Humanoid / Material Manipulation",
    "appearance": "Evolution is a humanoid Stand composed of numerous independently floating armor segments. Its body features an unusual combination of ivory plating, dark mechanical joints, bronze details, and subtle oxidized teal accents.\n\nIts limbs can disassemble into smaller components, allowing its hands and fingers to move independently, extend, and manipulate objects with extraordinary precision.\n\nA small mechanical clock is embedded in its chest. Whenever Evolution creates something, the clock begins counting down, representing the creation's remaining lifespan.",
    "main": {
@@ -103,17 +103,17 @@
     "cut": "yes"
    },
    "no": 2,
-   "updated": 1796081946100,
+   "updated": 1796150187489,
    "art": "art/evolution-mx3qv8jk.webp"
   },
   {
    "id": "parallax",
    "name": "PARALLAX",
-   "jp": "",
+   "jp": "パララックス",
    "type": "Humanoid / Close-Range",
-   "appearance": "PARALLAX is a tall, lean humanoid Stand with an unusually elegant, almost sculptural appearance. Its body features smooth pearl-like ivory armor plating, dark mechanical joints, translucent jade-green panels, and intricate golden details.\n\nIts face resembles a smooth ceremonial mask, with offset, lens-like eyes that appear to shift depending on the viewing angle.\n\nTwo incomplete oval rings float around its upper body. One is emerald-green, while the other is pale gold. They rotate independently, occasionally aligning to form the shape of an enormous optical lens.\n\nIts hands feature elongated fingers, with small glass-like and golden rings integrated into their joints. Its movements are exceptionally deliberate and precise.",
+   "appearance": "PARALLAX is a tall, lean humanoid Stand with an unusually elegant, almost sculptural appearance. Its body features smooth pearl-like ivory armor plating, dark mechanical joints, translucent jade-green panels, and intricate golden details.\n\nIts face resembles a smooth ceremonial mask, with offset, lens-like eyes that appear to shift depending on the viewing angle.\n\nThree oval rings float around its upper body. The largest is pale gold; the two smaller ones are lined with emerald-green. They rotate independently, occasionally aligning to form the shape of an enormous optical lens.\n\nIts hands feature elongated fingers, with small glass-like and golden rings integrated into their joints. Its movements are exceptionally deliberate and precise.",
    "main": {
-    "body": "PARALLAX can create thin, transparent supernatural planes across the openings of its floating rings, allowing it to redirect the movement of objects passing through them.\n\nThe orientation of each ring determines the direction in which movement will be redirected.\n\nFor example, an object travelling directly towards PARALLAX could pass through a tilted ring and emerge travelling sideways.\n\nThe ability does not function as a portal. It does not teleport objects or transport them elsewhere. Instead, it simply alters their trajectory while preserving their existing speed and force.\n\n**Refraction Limitations:**\n\n- Maximum of two active refraction planes simultaneously.\n- Each plane must be positioned within approximately 5 metres of PARALLAX.\n- A target must physically pass through the opening of a ring to be affected.\n- Passing beside the ring or striking its outer rim has no effect.\n- Each plane can redirect only one moving target before collapsing.\n- An unused plane disappears after approximately 5 seconds.\n- The ability changes direction, not speed or force.\n- PARALLAX cannot accelerate, stop, or generate additional movement.\n- Stationary objects cannot be affected.\n- Larger objects are considerably more difficult to redirect.",
+    "body": "PARALLAX can create thin, transparent supernatural planes across the openings of its floating rings, allowing it to redirect the movement of objects passing through them.\n\nThe orientation of each ring determines the direction in which movement will be redirected.\n\nFor example, an object travelling directly towards PARALLAX could pass through a tilted ring and emerge travelling sideways.\n\nThe ability does not function as a portal. It does not teleport objects or transport them elsewhere. Instead, it simply alters their trajectory while preserving their existing speed and force.\n\n**Refraction Limitations:**\n\n- Maximum of three active refraction planes simultaneously, one in each ring.\n- Each plane must be positioned within approximately 5 metres of PARALLAX.\n- A target must physically pass through the opening of a ring to be affected.\n- Passing beside the ring or striking its outer rim has no effect.\n- Each plane can redirect only one moving target before collapsing.\n- An unused plane disappears after approximately 5 seconds.\n- The ability changes direction, not speed or force.\n- PARALLAX cannot accelerate, stop, or generate additional movement.\n- Stationary objects cannot be affected.\n- Larger objects are considerably more difficult to redirect.",
     "title": "Refraction"
    },
    "secondary": [
@@ -157,15 +157,15 @@
     "crop": 65
    },
    "no": 3,
-   "updated": 1796089822497,
+   "updated": 1796150187489,
    "art": "art/parallax-mx3xt39x.webp"
   },
   {
    "id": "crossfade",
    "name": "CROSSFADE",
-   "jp": "",
+   "jp": "クロスフェード",
    "type": "Nonhumanoid / Property Manipulation",
-   "appearance": "## Appearance\n\nCROSSFADE takes the form of two quite large floating spheres. Their surfaces are predominantly purple, with distinctive white shell-like sections and elegant golden details. The two spheres float independently, moving and positioning themselves around one another.",
+   "appearance": "CROSSFADE takes the form of two quite large floating spheres. Their surfaces are predominantly purple, with distinctive white shell-like sections and elegant golden details. The two spheres float independently, moving and positioning themselves around one another.",
    "main": {
     "title": "Property Exchange",
     "body": "CROSSFADE can exchange any physical property between two marked nonliving objects.\n\nAnything nonliving counts, solid or not. This includes fire, ice, and parts of its surroundings, such as a stretch of wall, floor or ceiling.\n\nThe exchange is reciprocal: both objects trade the selected property's values.\n\nFor example, a hot object can exchange its temperature with a cold one, or a sharp blade can exchange its sharpness with a blunt object.\n\nOther possible properties include weight, hardness, flexibility, transparency, texture, and many others.\n\nTo mark an object, CROSSFADE must physically touch it with one of its plates. A small geometric symbol appears at the point of contact, invisible to ordinary people.\n\nOnce two objects are marked, CROSSFADE can remotely activate the exchange.\n\n**Property Exchange Limitations:**\n\n- Maximum of two marked objects simultaneously.\n- Both objects must be physically touched to be marked.\n- Marks last approximately 60 seconds.\n- Both objects must remain within approximately 20 metres of each other.\n- Only one property can be exchanged per activation.\n- Both objects must possess the selected type of property.\n- The ability cannot affect living organisms or abstract concepts.\n- CROSSFADE and its user are not protected from anything it has changed.\n- Both marks disappear after an exchange or when their duration expires."
@@ -210,7 +210,7 @@
     "crop": 5
    },
    "no": 4,
-   "updated": 1796093741896,
+   "updated": 1796150187489,
    "art": "art/crossfade-mx3r4rwk.webp"
   }
  ],
@@ -236,8 +236,30 @@
    "look": {
     "cut": "yes"
    },
-   "updated": 1796142627222,
-   "art": "art/user-zura-niguriani-mx3xqmu6.webp"
+   "updated": 1796150187489,
+   "art": "art/user-zura-niguriani-mx3xqmu6.webp",
+   "lines": {
+    "intro": [
+     "Let's see what I can make out of this place.",
+     "I've never tried this one before. Perfect.",
+     "Give me ten seconds and something to work with."
+    ],
+    "last": [
+     "Okay. That one was good. How did you do that?",
+     "I had one more idea. I always have one more idea.",
+     "Fine. Next time I build it better."
+    ],
+    "vs": {
+     "luka-japaridze": "You can watch all you like. I haven't decided what I'm building yet.",
+     "nika-mushkudiani": "You like clay, right? Hold still, I want to see how it works.",
+     "nika-udesiani": "You swap things. I finish them.",
+     "jotaro-kujo": "Wait, the real one? Can I ask questions after?",
+     "dio": "Five seconds is a long time to build something in.",
+     "yoshikage-kira": "Nobody touch anything. Seriously.",
+     "diavolo": "If you already know how this ends, why are you sweating?"
+    }
+   },
+   "corner": "maker"
   },
   {
    "id": "luka-japaridze",
@@ -259,7 +281,29 @@
    },
    "look": {},
    "art": "",
-   "updated": 1796081114149
+   "updated": 1796150187489,
+   "lines": {
+    "intro": [
+     "I'll watch first.",
+     "You already told me where you're going.",
+     "Your weight is on the wrong foot."
+    ],
+    "last": [
+     "I saw it coming. I just wasn't fast enough.",
+     "Good. Now I know how you end a fight.",
+     "I was reading the wrong thing."
+    ],
+    "vs": {
+     "zura-niguriani": "You talk a lot before you move. Keep talking.",
+     "nika-mushkudiani": "You box. So do I. Let's see whose habits show first.",
+     "nika-udesiani": "You'd rather win cleverly than win. That's a pattern.",
+     "jotaro-kujo": "No expression at all. That's an expression too.",
+     "dio": "You look behind you before you stop time. Did you know that?",
+     "yoshikage-kira": "Your hands. You never stop looking at hands.",
+     "diavolo": "You watch the future. I'll watch you."
+    }
+   },
+   "corner": "careful"
   },
   {
    "id": "nika-mushkudiani",
@@ -280,8 +324,30 @@
     "charm": "C"
    },
    "look": {},
-   "updated": 1796142541018,
-   "art": ""
+   "updated": 1796150187489,
+   "art": "",
+   "lines": {
+    "intro": [
+     "Relax, this'll only hurt a little.",
+     "I was going to warm up, but I left it to the last minute.",
+     "Hit me. Seriously. Go on."
+    ],
+    "last": [
+     "Heh. Worth getting up for.",
+     "Ow. Okay. Tomorrow, same time?",
+     "I'll be back. I always show up."
+    ],
+    "vs": {
+     "zura-niguriani": "Build whatever you want. I'll just lean on it.",
+     "luka-japaridze": "Stop staring and swing. I brought the good gloves.",
+     "nika-udesiani": "Two Nikas. One of us is going home with a different name.",
+     "jotaro-kujo": "I've been waiting my whole life to be punched by you.",
+     "dio": "Nine seconds of punching? My guy, I collect those.",
+     "yoshikage-kira": "Explosions are just very rude clay.",
+     "diavolo": "Skip whatever you like, I'll still be standing here."
+    }
+   },
+   "corner": "reckless"
   },
   {
    "id": "nika-udesiani",
@@ -303,7 +369,33 @@
    },
    "look": {},
    "art": "",
-   "updated": 1796081539346
+   "updated": 1796150187489,
+   "lines": {
+    "intro": [
+     "I've been thinking about how to beat you.",
+     "Let's find out what you haven't thought of.",
+     "I don't lose the same way twice."
+    ],
+    "last": [
+     "I already know what I'll do differently.",
+     "You're better than me. For now.",
+     "That was a good trick. I'm keeping it."
+    ],
+    "vs": {
+     "zura-niguriani": "Let me show you what your machine weighs.",
+     "luka-japaridze": "Watch closely. It's the thing you're not watching.",
+     "nika-mushkudiani": "You keep what hits you. I decide what hits you.",
+     "jotaro-kujo": "I've seen every fight you were ever in. Twice.",
+     "dio": "Let's trade. My one second for your five.",
+     "yoshikage-kira": "Careful. I can make that coin weigh as much as you do.",
+     "diavolo": "Foresight against preparation. I've got a plan for both."
+    }
+   },
+   "corner": "bluff"
   }
- ]
+ ],
+ "board": {
+  "pos": {},
+  "links": []
+ }
 }

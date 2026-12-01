@@ -38,7 +38,7 @@ const F={
  slash(x,y,rot,s,col){add({k:'slash',x,y,rot,s,col,life:.22})},
  flame(x,y,w){add({k:'flame',x:x+r(-w,w),y,vx:r(-.3,.3),vy:r(-4.6,-2.4),g:-3,drag:.985,s:r(.1,.26),col:['#ffe14a','#ff9d2e','#ff5a1a','#e0218a'][Math.random()*4|0],life:r(.25,.55),rot:0,vr:0,soft:1})},
  lines(sx,sy,n,life,col=K,inw=0){if(still())return;lines.push({x:sx,y:sy,t:0,life,col,l:Array.from({length:Math.round(n*.5)},()=>({a:r(0,TAU),w:r(.006,.03),r:r(.16,.42)})),inw})},
- flash(n=1){if(still())return;const t=performance.now();if(t-flashT<360)return;flashT=t;flashN=n},
+ flash(n=1){if(still()||F.dim===0)return;const t=performance.now();if(t-flashT<360)return;flashT=t;flashN=n},
  /* the ground under everything has moved */
  shift(dx){for(const p of P){p.x+=dx;if(p.x0!==undefined)p.x0+=dx}},
  clear(){P=[];lines=[];flashN=0},

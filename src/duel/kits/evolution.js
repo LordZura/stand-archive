@@ -1,7 +1,7 @@
 /* ===== EVOLUTION: takes what is lying around and makes it into something. Then that something learns. ===== */
 (D=>{
 const{begin,ready,spend,bump,check,ev,gapTo,has,len,norm,melee,clamp}=D;
-const R=5,LIFE=90*60,H=D.H,free=(S,f,b)=>!b.dead&&!b.fix&&b.held<0&&!b.rope&&b.m<23&&!D.T[b.type].tmp&&len(b.x-f.sx,b.y-f.sy)<=R&&!(b.owner===1-f.i&&b.fly>0);
+const R=5,LIFE=90*60,H=D.H,free=(S,f,b)=>!b.dead&&!b.fix&&b.held<0&&!b.rope&&b.m<23&&!D.T[b.type].tmp&&len(b.x-f.sx,b.y-f.sy)<=R&&!(b.owner>=0&&S.F[b.owner]?.side===1-f.side&&b.fly>0);
 
 /* ---------- blueprints: what the parts must be, what it is good for, what it does ---------- */
 const P={long:b=>has(b,'long')&&b.m<4,heavy:b=>b.m>=3.9&&b.hard>=.4,sharp:b=>b.sharp>=.45&&b.m<4,flat:b=>has(b,'flat')||has(b,'big')||b.type==='pot',springy:b=>has(b,'springy'),flex:b=>has(b,'flexible'),small:b=>b.m<=1.9,light:b=>b.m<6,metal:b=>has(b,'metal')&&b.m<6,round:b=>has(b,'round')&&b.m<4};
@@ -169,7 +169,7 @@ D.kit('evolution',{id:'evolution',temper:-.12,
   if(c.n==='scatter'){boltHits(S,f,o,c);if(f.k.made!==c)return}
   /* things flying into it break it as they would anything */
   const q=body(f,c);if(q&&!c.wall)for(const b of S.obs){if(b.dead||b.held>=0||b.tool===c.id||b.owner===f.i&&S.t-b.ownT<90)continue;const v=len(b.pvx,b.pvy);if(v<4.5||S.t-(b.dentT||-99)<20)continue;const l=q.seg?toSeg(b.x,b.y,seg(c)):len(b.x-q.x,b.y-q.y);if(l>b.br+q.r*.75)continue;b.dentT=S.t;c.dentT=0;if(!q.seg){const n=norm(b.x-q.x,b.y-q.y);b.vx+=n[0]*v*.7;b.vy+=n[1]*v*.7}dent(S,f,b.owner>=0?S.F[b.owner]:null,b.x,b.y,b.br+.2,(v-3)*Math.sqrt(b.m)*2.3*(1+b.sharp*.4),false);if(f.k.made!==c)return}
-  DEF[c.n].step?.(S,f,o,c)},
+  /* what is left lying about is for whoever comes nearest */if(c.put&&S.U.length>2)for(const q of D.foes(S,f))if(len(q.x-c.x,q.y-c.y)<len(o.x-c.x,o.y-c.y))o=q;DEF[c.n].step?.(S,f,o,c)},
  dent,target:(S,f,by)=>{const c=f.k.made,b=c&&body(f,c);if(!b)return null;if(b.seg){const s=seg(c),dx=s[2]-s[0],dy=s[3]-s[1],t=clamp(((by.x-s[0])*dx+(by.y-s[1])*dy)/(dx*dx+dy*dy||1),.1,.9);return{x:s[0]+dx*t,y:s[1]+dy*t,r:.2,c}}return{...b,c}},
  /* through a wall it takes along whatever it is holding or wearing */
  /* what of it would still cut somebody who walked into it */

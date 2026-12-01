@@ -1,11 +1,12 @@
 /* ===== DUEL, THE FIGHT: pure numbers. No page, no clock, no browser maths: the same seed is the same fight everywhere. ===== */
 const DuelSim=(()=>{
-const RULES=5,DT=1/60,SUB=2,W=18,H=8.4,UR=.92,G=15,UG=3.2,PI=3.141592653589793;
+const RULES=6,DT=1/60,SUB=2,W=18,H=8.4,UR=.92,G=15,UG=3.2,PI=3.141592653589793;
 const{sqrt,abs,floor,min,max,imul}=Math;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,len=(x,y)=>sqrt(x*x+y*y);
 /* own sine: browsers are allowed to disagree about theirs */
 function sin(x){x-=2*PI*floor((x+PI)/(2*PI));if(x>PI/2)x=PI-x;else if(x<-PI/2)x=-PI-x;const q=x*x;return x*(1+q*(-1/6+q*(1/120+q*(-1/5040+q*(1/362880-q/39916800)))))}
 const cos=x=>sin(x+PI/2);
+const atan=(y,x)=>{const a=abs(x),b=abs(y);if(!a&&!b)return 0;const m=min(a,b)/max(a,b),s=m*m;let r=((-.0464964749*s+.15931422)*s-.327622764)*s*m+m;if(b>a)r=1.57079637-r;if(x<0)r=PI-r;return y<0?-r:r};
 const mul=seed=>{let s=seed|0;return()=>{s=s+0x6D2B79F5|0;let t=imul(s^s>>>15,1|s);t=t+imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
 const norm=(x,y)=>{const l=len(x,y)||1;return[x/l,y/l]};
 const turn=(x,y,a)=>{const c=cos(a),s=sin(a);return[x*c-y*s,x*s+y*c]};
@@ -95,13 +96,18 @@ const T={
  seat:{sh:'b',w:1.2,h:1,m:30,hard:.5,b:.6,hp:170,g:'wood',fix:1,f:[['plank',1],['coil',1]],mat:'wood'},
  bamboo:{sh:'b',w:.24,h:4.4,m:8,hard:.4,b:.95,hp:62,g:'long wood springy',fix:1,f:[['pole',2]],mat:'bamboo'},
  pole:{sh:'b',w:1.9,h:.17,m:1.1,hard:.45,sharp:.6,b:.35,hp:62,g:'long wood sharp',mat:'bamboo'},
+ /* the legends' own */
+ dknife:{sh:'b',w:.72,h:.13,m:.4,hard:.8,sharp:1,b:.15,hp:60,g:'metal sharp small',mat:'blade',stick:1,life:420},
+ roller:{sh:'b',w:3.5,h:1.9,m:90,hard:1,b:.04,hp:420,g:'heavy metal huge',f:[['tyre',2],['pipe',2],['gear',1]],mat:'metal',life:900},
  bench:{sh:'b',w:2.7,h:1.05,m:40,hard:.6,b:.4,hp:260,g:'wood',fix:1,f:[['plank',3]],mat:'wood'}};
 const tagSets={};for(const k in T){tagSets[k]=new Set((T[k].g||'').split(' '))}
 const has=(o,t)=>tagSets[o.type].has(t);
 
+/* when something last touched each of them: as many as there can be in one room */
+const HT=()=>[-99,-99,-99,-99,-99,-99,-99,-99];
 function mk(S,type,x,y,o={}){
   const d=T[type],b={id:++S.nid,type,alt:null,mat:d.mat,sh:d.sh,x,y,a:o.a||0,vx:o.vx||0,vy:o.vy||0,w:o.w||0,m:d.m,hard:d.hard,sharp:d.sharp||0,heat:d.heat||0,rest:d.b,clear:d.clear||0,sc:1,spiked:false,tool:0,mu:d.mu??.45,hp:d.hp,maxhp:d.hp,fix:!!d.fix,
-    owner:-1,ownT:-999,fly:0,held:-1,stuck:0,idle:0,sleep:false,rope:null,gen:o.gen||0,born:S.t,hitT:[-99,-99],cuts:0,pvx:0,pvy:0,ax:0,ghost:undefined,ghostT:-1,part:0,keep:false,dead:false,holds:false,refr:0,ovl:0,bw:0,bh:0,lv:null,wv:null,r:0,br:0,im:0,ii:0};
+    owner:-1,ownT:-999,fly:0,held:-1,stuck:0,idle:0,sleep:false,rope:null,gen:o.gen||0,born:S.t,hitT:HT(),cuts:0,pvx:0,pvy:0,ax:0,ghost:undefined,ghostT:-1,part:0,keep:false,dead:false,holds:false,refr:0,ovl:0,bw:0,bh:0,lv:null,wv:null,r:0,br:0,im:0,ii:0};
   if(d.sh==='b'){b.bw=d.w;b.bh=d.h;b.lv=[[-d.w/2,-d.h/2],[d.w/2,-d.h/2],[d.w/2,d.h/2],[-d.w/2,d.h/2]]}
   else if(d.sh==='p'||d.sh==='t'){const n=d.sh==='t'?3:7,a0=S.rand()*6.28;b.lv=[];for(let i=0;i<n;i++){const a=a0+i*2*PI/n,r=d.r*(.9+S.rand()*.16);b.lv.push([cos(a)*r,sin(a)*r])}b.r=d.r}
   else b.r=d.r;
@@ -148,15 +154,15 @@ function room(S,b){if(stat(b)||b.sleep)return;const R=b.br;
 
 /* ---------- one slice of physics ---------- */
 function slice(S,h){
-  const obs=S.obs,U=S.F;
+  const obs=S.obs,U=S.U;
   for(const b of obs){if(stat(b)||b.sleep)continue;b.vx+=S.gx*h;b.vy+=S.gy*h;if(b.ax)b.vx+=b.ax*h;if(b.y>S.water){const k=min(1,(b.y-S.water)/(b.br+.1));b.vy-=S.gy*h*k*(b.mat==='wood'||b.mat==='rope'||b.mat==='bamboo'||b.mat==='rubber'?1.35:b.mat==='ice'?1.15:.62);b.vx*=1-1.7*h;b.vy*=1-2.3*h;b.w*=1-1.5*h}if(S.belt&&b.y+b.br>H-.5)b.vx+=(S.belt-b.vx)*.04;b.x+=b.vx*h;b.y+=b.vy*h;b.a+=b.w*h;b.w*=.998;const sp=len(b.vx,b.vy);if(sp>26){b.vx*=26/sp;b.vy*=26/sp}if(b.w>24)b.w=24;if(b.w<-24)b.w=-24;
     if(b.rope){const R=b.rope,dx=b.x-R.x,dy=b.y-R.y,d=len(dx,dy);if(d>R.len){const nx=dx/d,ny=dy/d;b.x=R.x+nx*R.len;b.y=R.y+ny*R.len;const vn=b.vx*nx+b.vy*ny;if(vn>0){b.vx-=vn*nx;b.vy-=vn*ny}}b.vx*=.9985;b.vy*=.9985;b.a*=.985;b.w*=.97;if(b.y<-.9){b.y=-.9;b.vy=Math.max(0,b.vy)}}
     verts(b)}
   for(const f of U){if(f.pass){f.x+=f.vx*h;f.y=clamp(f.y+f.vy*h,f.r,H-f.r);continue}if(f.hang>0){f.vx*=.9;f.vy*=.9}else{f.vx+=S.ux*h;f.vy+=S.uy*h;if(f.y>S.water){f.vy-=S.uy*h*.8;f.vx*=1-.8*h;f.vy*=1-.8*h}}f.x+=f.vx*h;f.y+=f.vy*h;wallsUser(S,f)}
   cs.length=0;
   for(let i=0;i<obs.length;i++){const a=obs[i],qa=a.sleep||stat(a);for(let j=i+1;j<obs.length;j++){const b=obs[j];if(qa&&(b.sleep||stat(b)))continue;touch(a,b)}if(!qa)room(S,a)}
-  for(const f of U)if(!f.pass)for(const b of obs){if(b.owner===f.i&&S.t-b.ownT<26)continue;if(b.ghost===f.i)continue;touch(f,b)}
-  if(!U[0].pass&&!U[1].pass)touch(U[0],U[1]);
+  for(const f of U)if(!f.pass&&!f.void)for(const b of obs){if(b.owner===f.i&&S.t-b.ownT<26)continue;if(b.owner>=0&&b.owner!==f.i&&S.t-b.ownT<60&&S.F[b.owner]?.side===f.side)continue;if(b.ghost===f.i)continue;touch(f,b)}
+  for(let i=0;i<U.length;i++)for(let j=i+1;j<U.length;j++)if(!U[i].pass&&!U[j].pass&&!U[i].void&&!U[j].void)touch(U[i],U[j]);
   for(const c of cs){const{a,b}=c;c.ax=c.x-a.x;c.ay=c.y-a.y;c.bx=b?c.x-b.x:0;c.by=b?c.y-b.y:0;
     const vax=a.vx-(a.w||0)*c.ay,vay=a.vy+(a.w||0)*c.ax,vbx=b?b.vx-(b.w||0)*c.by:0,vby=b?b.vy+(b.w||0)*c.bx:0,vn=(vbx-vax)*c.nx+(vby-vay)*c.ny;c.vn=-vn;
     if(c.vn>.7){if(a.sleep)wake(a);if(b&&b.sleep)wake(b)}
@@ -190,7 +196,7 @@ function wallsUser(S,f){
   else if(hit>2)ev(S,{e:'bounce',i:f.i,x:f.x-nx*f.r,y:f.y-ny*f.r,nx,ny,v:hit});
   if(ny<0)f.vy=-max(hit*.94,3.4+S.rand()*2.6);else if(ny>0)f.vy=max(hit*.9,1.2);else f.vx=nx*max(hit*.97,2.2);
   /* a bounce leans a little toward the other one, so they keep meeting */
-  if(!f.stun&&!f.launched){const o=S.F[1-f.i],d=norm(o.x-f.x,o.y-f.y),k=(.18+S.rand()*.34)*(f.want>0?.65+.6*f.want:max(-.35,.65+f.want*1.15)),s=len(f.vx,f.vy);let vx=f.vx*(1-k)+d[0]*s*k,vy=f.vy*(1-k)+d[1]*s*k;const r=turn(vx,vy,(S.rand()-.5)*.5);vx=r[0];vy=r[1];
+  if(!f.stun&&!f.launched){const o=f.o,d=norm(o.x-f.x,o.y-f.y),k=(.18+S.rand()*.34)*(f.want>0?.65+.6*f.want:max(-.35,.65+f.want*1.15)),s=len(f.vx,f.vy);let vx=f.vx*(1-k)+d[0]*s*k,vy=f.vy*(1-k)+d[1]*s*k;const r=turn(vx,vy,(S.rand()-.5)*.5);vx=r[0];vy=r[1];
     if(nx&&vx*nx<.8)vx=nx*(.8+S.rand()*1.5);if(ny&&vy*ny<.8)vy=ny*(1+S.rand()*2);f.vx=vx;f.vy=vy}}
 /* parts of the walls, floor and ceiling that are no longer what they were. They do not care who steps on them */
 function patchAt(S,f,nx,ny){let best=null;for(const p of S.patch)if(p.nx===nx&&p.ny===ny){const d=abs(nx?f.y-p.y:f.x-p.x);if(d<p.w+.3&&(!best||d<best[1]))best=[p,d]}return best&&best[0]}
@@ -207,21 +213,23 @@ function cruise(S,f){if(f.hang>0||f.launched>0)return;const s=len(f.vx,f.vy),v=f
 /* ---------- what a blow does ---------- */
 const rouse=(S,f)=>{f.awoke=true;f.awake=f.awakeLen};
 const ev=(S,e)=>{e.t=S.t;S.ev.push(e)};
-const foe=(S,f)=>S.F[1-f.i];
+/* whoever this one is facing; everybody on the other side; everybody else on this one */
+const foe=(S,f)=>f.o,foes=(S,f)=>S.U.length===2?[f.o]:S.U.filter(q=>q.side!==f.side),mates=(S,f)=>S.U.filter(q=>q!==f&&q.side===f.side),living=S=>{S.U=S.F.filter(f=>!f.out)};
 const bump=(f,k,n=1)=>{f.n[k]=(f.n[k]||0)+n};
 function check(S,ok,msg){if(!ok&&S.bad.length<40)S.bad.push(S.t+' '+msg)}
 /* info: by, kind, x, y, dx, dy, force 0..1, stun, launch, obj */
 function hurt(S,f,dmg,info){
-  if(S.over&&S.t>S.over.t)return 0;if(S.lull>0)return 0;if(f.inv>0&&info.kind!=='pressure')return 0;
-  const a=info.by>=0?S.F[info.by]:null;info.raw=dmg;
+  if(S.over&&S.t>S.over.t)return 0;if(S.lull>0)return 0;if(f.inv>0&&info.kind!=='pressure'||f.void)return 0;
+  const a=info.by>=0?S.F[info.by]:null;info.raw=dmg;if(f.out||f.phantom||a&&a!==f&&a.side===f.side)return 0;
   /* a quick user is sometimes simply not there any more */
-  if(a&&a!==f&&f.stun<=0&&f.bound<=0&&f.hang<=0&&!f.act&&/^(punch|hammer|medium|longarm|spike|orb|weapon|object|ora|finger)$/.test(info.kind)&&!f.kit.catches?.(f)&&S.rand()<f.evade){bump(f,'evade');f.vx-=(info.dy||0)*5*(S.rand()<.5?1:-1);f.vy-=2;ev(S,{e:'dodge',i:f.i,x:f.x,y:f.y});return 0}
+  if(a&&a!==f&&f.stun<=0&&f.bound<=0&&f.hang<=0&&!f.act&&/^(punch|hammer|medium|longarm|spike|orb|weapon|object|ora|finger|touch)$/.test(info.kind)&&!f.kit.catches?.(f)&&S.rand()<f.evade){bump(f,'evade');f.vx-=(info.dy||0)*5*(S.rand()<.5?1:-1);f.vy-=2;ev(S,{e:'dodge',i:f.i,x:f.x,y:f.y});return 0}
+  if(a&&a!==f&&a.dealK!==1){dmg*=a.dealK;if(info.extra)info.extra*=a.dealK}if(f.takeK!==1){dmg*=f.takeK;if(info.extra)info.extra*=f.takeK}
   info.front=abs(info.dx||0)>.12&&info.dx*f.face<0;info.stun=info.stun||0;info.launch=info.launch||0;
   if(S.fury!==1){dmg*=S.fury;if(info.extra)info.extra*=S.fury}if(S.heat>1)dmg*=S.heat;let ex=(info.extra||0)*(S.heat>1?S.heat:1);
   if(f.guard>0&&info.front&&!info.through){if(!f.kit.ownGuard){dmg=(dmg-ex)*.35+ex*.6;ex*=.6}info.stun=floor(info.stun*.3);info.launch*=.3;info.blocked=true;bump(f,'blocked')}
   /* a Stand already standing in front catches part of what comes by hand, if its grades are up to it */
-  else if(a&&a!==f&&info.front&&f.front>.7&&!f.kit.ownCover&&!info.through&&/^(punch|barrage|hammer|medium|longarm|weapon|orb|ora)$/.test(info.kind)&&S.rand()<clamp((.1+.2*f.acc+.16*f.smart)*clamp(melee(S,f)/melee(S,a),.55,1.5),.04,.6)){dmg=(dmg-ex)*.6+ex;info.stun=floor(info.stun*.7);info.soak=.4;bump(f,'cover')}
-  {const was=dmg;if(f.kit.struck)dmg=f.kit.struck(S,f,dmg,info);ex=was>0?ex*dmg/was:0}
+  else if(a&&a!==f&&info.front&&f.front>.7&&!f.kit.ownCover&&!info.through&&/^(punch|barrage|hammer|medium|longarm|weapon|orb|ora|touch)$/.test(info.kind)&&S.rand()<clamp((.1+.2*f.acc+.16*f.smart)*clamp(melee(S,f)/melee(S,a),.55,1.5),.04,.6)){dmg=(dmg-ex)*.6+ex;info.stun=floor(info.stun*.7);info.soak=.4;bump(f,'cover')}
+  {const was=dmg;if(f.req?.struck)dmg=f.req.struck(S,f,dmg,info,a);if(f.kit.struck&&dmg>0)dmg=f.kit.struck(S,f,dmg,info);ex=was>0?ex*dmg/was:0}
   /* long beatings weaken, so nobody is ever beaten from full to nothing in one go */
   const c=f.chain;if(S.t-c.t>34)c.d=0;c.t=S.t;
   let own=dmg-ex;/* force given back is not part of a beating: all of it arrives */if(!S.train){if(c.d>f.maxhp*.22)own*=.4;own=min(own,max(0,f.maxhp*.33-c.d))}c.d+=own;dmg=own+ex;
@@ -230,12 +238,28 @@ function hurt(S,f,dmg,info){
   if(info.launch){const k=info.launch*f.knock;f.vx=info.dx*k;f.vy=info.dy*k;f.launched=info.launch>9?60:0;f.hang=0}
   ev(S,{e:'hit',i:f.i,by:info.by,kind:info.kind,x:info.x,y:info.y,dx:info.dx||0,dy:info.dy||0,d:dmg,f:info.force||0,blocked:!!info.blocked,soak:info.soak||0,obj:info.obj,crit:!!info.crit,launch:info.launch||0,hp:f.hp/f.maxhp});
   if(!f.awoke&&!S.train&&f.hp>0&&f.hp<f.maxhp*f.awakeAt&&foe(S,f).hp/foe(S,f).maxhp>f.hp/f.maxhp+.07){rouse(S,f);f.inv=max(f.inv,24);f.stun=0;f.energy=min(100,f.energy+45);f.cd.barrage=min(f.cd.barrage||0,30);const o=foe(S,f),d=norm(o.x-f.x,o.y-f.y);if(len(o.x-f.x,o.y-f.y)<4.2){o.vx=d[0]*8;o.vy=d[1]*8-1.5;if(o.act)cancel(S,o)}if(f.act)cancel(S,f);f.kit.awaken?.(S,f);bump(f,'awake');ev(S,{e:'awaken',i:f.i,x:f.x,y:f.y})}
-  S.mode?.hit?.(S,f,info,dmg,a);
+  S.mode?.hit?.(S,f,info,dmg,a);if(!f.last&&!S.train&&!S.over&&!f.kit.beast&&f.hp>0&&f.hp<f.maxhp*.1)corner(S,f);
   if(f.hp<f.maxhp*.1&&!S.over&&f.kit.brink?.(S,f,info))return dmg;
   if(f.hp<=0&&!S.over&&S.mode?.down?.(S,f,info)){f.hp=max(0,f.hp);return dmg}
-  if(f.hp<=0&&!S.over){f.hp=0;S.over={t:S.t,win:1-f.i,by:info.kind,obj:info.obj||null,x:info.x,y:info.y,dx:info.dx||0,dy:info.dy||0};const l=max(13,info.launch||0);f.vx=(info.dx||0)*l;f.vy=(info.dy||0)*l-2;f.launched=90;f.stun=999;f.hang=0;drop(S,f,info)}
-  else if(f.hp<=0&&S.over&&S.over.t===S.t&&S.over.win===f.i){f.hp=0;S.over.win=-1}
+  if(f.hp<=0&&!S.over&&(mates(S,f).some(q=>q.hp>0)||S.mode?.more?.(S,f))){if(!f.out)fall(S,f,info);return dmg}
+  if(f.hp<=0&&!S.over){f.hp=0;S.over={t:S.t,win:1-f.side,by:info.kind,obj:info.obj||null,x:info.x,y:info.y,dx:info.dx||0,dy:info.dy||0};const l=max(13,info.launch||0);f.vx=(info.dx||0)*l;f.vy=(info.dy||0)*l-2;f.launched=90;f.stun=999;f.hang=0;drop(S,f,info)}
+  else if(f.hp<=0&&S.over&&S.over.t===S.t&&S.over.win===f.side&&!mates(S,f).some(q=>q.hp>0)&&!S.mode?.more?.(S,f)){f.hp=0;S.over.win=-1}
   return dmg}
+/* one of several is down; the rest go on without them */
+function fall(S,f,info){settle(S,f);f.hp=0;f.out=S.t;living(S);const by=info.by>=0?S.F[info.by]:null;if(by)bump(by,'kills');ev(S,{e:'out',i:f.i,by:info.by,kind:info.kind,x:f.x,y:f.y,sx:f.sx,sy:f.sy,face:f.face,dx:info.dx||0,dy:info.dy||0});for(const q of S.U)if(q.o===f){if(q.act)cancel(S,q);face(S,q,true)}S.mode?.fallen?.(S,f,info)}
+/* with more than one to choose from: the nearest, the weakest, and not always the same one everybody else is on */
+function face(S,f,now){const L=foes(S,f);if(!L.length)return;if(!now&&(f.act||S.clash||S.stop||f.stun>0||f.bound>0))return;let best=null;for(const o of L){let s=len(o.x-f.x,o.y-f.y)+3*o.hp/o.maxhp+(o.inv>20?4:0)+(o===f.o?-1.2:0);for(const q of S.U)if(q!==f&&q.side===f.side&&q.o===o)s+=1.6;s+=S.rand()*1.4;if(!best||s<best.s)best={s,o}}if(best.o!==f.o){const was=f.o;f.o=best.o;f.kit.turned?.(S,f,best.o,was)}}
+/* a tenth left: for ten seconds they do what they are like. Every one of these costs as much as it gives */
+const CORNER={
+ reckless:{deal:1.12,take:1.1,want:.6},
+ careful:{deal:.94,react:-2,evade:.06,want:-.45},
+ runner:{deal:.96,cruise:1.18,dodge:.8,want:-.7},
+ bluff:{take:1.04,feint:1.7,dodge:.75,want:.1},
+ maker:{deal:.94,pace:1.16,want:-.25}};
+const nature=f=>{const c=f.spec.user?.corner||f.quirk.corner;if(CORNER[c])return c;const u=f.spec.user||{},v=k=>G_I[u[k]]??2;if(v('iq')<=1&&v('iq')<=v('strength'))return'careful';if(v('strength')<=1)return'reckless';if(v('speed')<=1)return'runner';return v('charm')<=1?'bluff':'maker'};
+function corner(S,f){const n=nature(f),c=CORNER[n],w={deal:f.dealK,take:f.takeK,react:f.react,evade:f.evade,cruise:f.cruise,dodgeCd:f.dodgeCd,pace:f.pace,feint:f.quirk.feint};f.last={n,t:600,w};
+ f.dealK*=c.deal||1;f.takeK*=c.take||1;f.react=max(4,f.react+(c.react||0));f.evade+=c.evade||0;f.cruise*=c.cruise||1;f.dodgeCd*=c.dodge||1;f.pace*=c.pace||1;if(c.feint)f.quirk={...f.quirk,feint:max(c.feint,f.quirk.feint||0)};f.wantT=0;bump(f,'cornered');ev(S,{e:'cornered',i:f.i,n,x:f.x,y:f.y})}
+function uncorner(S,f){const l=f.last,w=l.w,c=CORNER[l.n];l.t=0;f.dealK/=c.deal||1;f.takeK/=c.take||1;f.react=w.react;f.evade-=c.evade||0;f.cruise/=c.cruise||1;f.dodgeCd/=c.dodge||1;f.pace/=c.pace||1;if(c.feint)f.quirk={...f.quirk,feint:w.feint}}
 function cancel(S,f){const a=f.act;f.act=null;f.hang=0;f.guard=0;if(a){ACTS[a.n]?.end?.(S,f,a);f.kit.acts?.[a.n]?.end?.(S,f,a)}}
 function drop(S,f){if(f.act)cancel(S,f);for(const b of S.obs)if(b.held===f.i&&!b.part){b.held=-1;b.owner=f.i;b.ownT=S.t;b.vx=f.vx*.4;b.vy=f.vy*.4;verts(b)}}
 /* thrown into something */
@@ -256,16 +280,20 @@ function shatter(S,b,by,x,y,dx,dy){
   for(const q of S.obs)if(!q.dead&&abs(q.x-b.x)<b.br+2)wake(q)}
 function confine(S,b){const m=b.br;b.x=clamp(b.x,S.L+m,S.R-m);b.y=clamp(b.y,m,H-m);verts(b)}
 function explode(S,x,y,by){
-  ev(S,{e:'boom',x,y,by});const R=3.5;for(const f of S.F)f.kit.dent?.(S,f,null,x,y,R,130,false);
-  for(const f of S.F){const dx=f.x-x,dy=f.y-y,d=len(dx,dy);if(d<R+f.r){const k=1-clamp((d-f.r)/R,0,1),n=norm(dx,dy);f.lastBy=by;hurt(S,f,40+80*k,{by,kind:'place',obj:'gas',x:f.x-n[0]*.5,y:f.y-n[1]*.5,dx:n[0],dy:n[1]-.2,force:1,stun:22,launch:9+7*k})}}
+  ev(S,{e:'boom',x,y,by});const R=3.5;for(const f of S.U)f.kit.dent?.(S,f,null,x,y,R,130,false);
+  for(const f of S.U){const dx=f.x-x,dy=f.y-y,d=len(dx,dy);if(d<R+f.r){const k=1-clamp((d-f.r)/R,0,1),n=norm(dx,dy);f.lastBy=by;hurt(S,f,40+80*k,{by,kind:'place',obj:'gas',x:f.x-n[0]*.5,y:f.y-n[1]*.5,dx:n[0],dy:n[1]-.2,force:1,stun:22,launch:9+7*k})}}
   for(const b of S.obs){if(b.dead||b.fix)continue;const dx=b.x-x,dy=b.y-y,d=len(dx,dy);if(d<R+b.br&&d>0){const k=1-clamp(d/(R+b.br),0,1),n=norm(dx,dy);if(b.rope)cut(S,b,by);wake(b);b.stuck=0;b.vx+=n[0]*14*k;b.vy+=n[1]*14*k-3*k;b.w+=(S.rand()-.5)*14;b.heat=max(b.heat,.7*k);b.owner=by;b.ownT=S.t-30;harm(S,b,70*k,by,b.x,b.y,n[0],n[1])}}}
+/* somebody's own explosion: theirs to set off, and not entirely safe for them */
+function blast(S,x,y,R,d,by,o={}){ev(S,{e:'blast',x,y,by,R});const a=S.F[by];for(const q of foes(S,a))q.kit.dent?.(S,q,a,x,y,R,d*1.1,false);
+ for(const f of S.U){const own=f.i===by;if(!own&&f.side===a.side||own&&o.safe)continue;const dx=f.x-x,dy=f.y-y,l=len(dx,dy);if(l>=R+f.r)continue;const k=1-clamp((l-f.r)/R,0,1),n=l>.05?norm(dx,dy):[a.face,0],v=d*(.4+.6*k)*(own?.3:1);if(!own)f.lastBy=by;hurt(S,f,v,{by,kind:o.kind||'bomb',obj:o.obj,x:f.x-n[0]*.5,y:f.y-n[1]*.5,dx:n[0],dy:n[1]-.2,force:1,stun:18,launch:(own?4:8)+7*k,through:true})}
+ for(const b of S.obs){if(b.dead||b.fix||b.held>=0)continue;const dx=b.x-x,dy=b.y-y,l=len(dx,dy);if(l<R+b.br&&l>0){const k=1-clamp(l/(R+b.br),0,1),n=norm(dx,dy);if(b.rope)cut(S,b,by);wake(b);b.stuck=0;b.vx+=n[0]*13*k;b.vy+=n[1]*13*k-3*k;b.w+=(S.rand()-.5)*14;b.heat=max(b.heat,.5*k);b.owner=by;b.ownT=S.t-30;harm(S,b,60*k,by,b.x,b.y,n[0],n[1])}}}
 function contact(S,c){
   let{a,b}=c,nx=c.nx,ny=c.ny;const v=c.vn;
   if(b&&b.user&&!a.user){[a,b]=[b,a];nx=-nx;ny=-ny}
   if(a.user&&b&&b.user){if(v>4){ev(S,{e:'knock',x:c.x,y:c.y,v});
    /* the users themselves run into each other: this, and not being thrown about, is what their strength is for */
-   if(!S.clash&&S.t>S.bodyT&&a.hang<=0&&b.hang<=0&&!S.over){S.bodyT=S.t+45;for(const f of[a,b]){const o=foe(S,f),k=f===a?-1:1,q=o.str/f.str;f.vx+=nx*k*3.2*q;f.vy+=ny*k*3.2*q;f.lastBy=o.i;hurt(S,f,7*o.str*o.str,{by:o.i,kind:'body',x:c.x,y:c.y,dx:nx*k,dy:ny*k,force:.15});bump(o,'body')}}
-   for(const f of[a,b]){const o=foe(S,f);if(f.launched>0&&v>7){const h=min(60,(v-5)*5);f.launched=0;hurt(S,f,h,{by:o.i,kind:'slam',x:c.x,y:c.y,dx:f===a?-nx:nx,dy:f===a?-ny:ny,force:.5,stun:8,through:true})}}}return}
+   if(a.side!==b.side&&!S.clash&&S.t>S.bodyT&&a.hang<=0&&b.hang<=0&&!S.over){S.bodyT=S.t+45;for(const f of[a,b]){const o=f===a?b:a,k=f===a?-1:1,q=o.str/f.str;f.vx+=nx*k*3.2*q;f.vy+=ny*k*3.2*q;f.lastBy=o.i;hurt(S,f,7*o.str*o.str,{by:o.i,kind:'body',x:c.x,y:c.y,dx:nx*k,dy:ny*k,force:.15});bump(o,'body')}}
+   if(a.side!==b.side)for(const f of[a,b]){const o=f===a?b:a;if(f.launched>0&&v>7){const h=min(60,(v-5)*5);f.launched=0;hurt(S,f,h,{by:o.i,kind:'slam',x:c.x,y:c.y,dx:f===a?-nx:nx,dy:f===a?-ny:ny,force:.5,stun:8,through:true})}}}return}
   if(a.user){const f=a;if(b.dead)return;
     /* (nx,ny) points from the user into the thing: how fast is the thing itself coming? */
     const own=-(b.pvx*nx+b.pvy*ny),by=b.owner>=0&&b.owner!==f.i?b.owner:b.owner===f.i?f.i:-1;
@@ -291,13 +319,13 @@ function contact(S,c){
   if(v>5){if(a.owner>=0&&!b.fix&&b.owner<0){b.owner=a.owner;b.ownT=S.t-30}else if(b.owner>=0&&!a.fix&&a.owner<0){a.owner=b.owner;a.ownT=S.t-30}}}
 
 /* a burst sack hangs in the air: nobody inside thinks straight */
-function clouds(S){for(const c of S.clouds){c.t--;c.r=min(c.R,c.r+.06);for(const f of S.F)if(len(f.x-c.x,f.y-c.y)<c.r+.2&&(S.t+f.i*9)%26===0&&!S.over){f.think=max(f.think,12);f.energy=max(0,f.energy-2);ev(S,{e:'sneeze',i:f.i,x:f.x,y:f.y})}}S.clouds=S.clouds.filter(c=>c.t>0)}
+function clouds(S){for(const c of S.clouds){c.t--;c.r=min(c.R,c.r+.06);for(const f of S.U)if(len(f.x-c.x,f.y-c.y)<c.r+.2&&(S.t+f.i*9)%26===0&&!S.over){f.think=max(f.think,12);f.energy=max(0,f.energy-2);ev(S,{e:'sneeze',i:f.i,x:f.x,y:f.y})}}S.clouds=S.clouds.filter(c=>c.t>0)}
 /* ---------- fighters ---------- */
-function fighter(S,i,spec,kit,quirk){
-  const p=spec.stand||{},u=spec.user||{},rev=i?-1:1;
-  const f={user:true,i,kit,quirk:quirk||{},spec,x:W/2-rev*5.4,y:4.4,vx:0,vy:0,r:UR,im:1/6,ii:0,w:0,rest:.86,mu:.05,face:rev,
+function fighter(S,i,spec,kit,quirk,side=i,rank=0){
+  const p=spec.stand||{},u=spec.user||{},rev=side?-1:1;
+  const f={user:true,i,side,rank,out:0,kit,quirk:quirk||{},spec,x:W/2-rev*(5.4+(rank%2)*1.7-(rank>1?.9:0)),y:4.4-(rank%2)*2.1+(rank>1?1.5:0),vx:0,vy:0,r:UR,im:1/6,ii:0,w:0,rest:.86,mu:.05,face:rev,
     sx:W/2-rev*6.6,sy:3.8,svx:0,svy:0,act:null,stun:0,inv:0,calm:0,guard:0,hang:0,launched:0,chill:0,bound:0,lastBy:-1,stunT:0,
-    energy:60,cd:{},think:0,tries:{},avoid:{},chain:{d:0,t:-99},bindOk:0,n:{},k:{},awoke:false,awake:0,fists:0};
+    energy:60,cd:{},think:0,tries:{},avoid:{},chain:{d:0,t:-99},bindOk:0,n:{},k:{},awoke:false,awake:0,fists:0,dealK:1,takeK:1,last:null,void:0,req:null};
   f.pw=grade(p.power,[1.24,1.12,1,.89,.78],1.4);f.gap=grade(p.speed,[4,4.5,5,6,8],3);f.wind=grade(p.speed,[7,9,11,14,18],5);f.reach=grade(p.range,[4.2,3.5,2.95,2.5,2.05],5.2);
   f.regen=grade(p.persist,[15.5,12.2,9.2,7.2,5.4],20)/60;f.bLen=grade(p.persist,[126,108,92,76,60],150);f.hold=grade(p.persist,[1.3,1.15,1,.88,.76]);
   f.acc=grade(p.precision,[.92,.85,.76,.66,.55],.97);f.err=grade(p.precision,[.045,.085,.14,.21,.3],.02);f.crit=grade(p.precision,[.14,.11,.08,.05,.03]);
@@ -317,7 +345,7 @@ const busy=f=>f.act||f.stun>0||f.bound>0;
 function begin(S,f,n,o={}){f.act={n,t:0,...o};bump(f,'a:'+n);const A=ACTS[n]||f.kit.acts?.[n];A.start?.(S,f,f.act);return f.act}
 /* what they want right now: above 0 closes in, below 0 keeps away. Read from the grades, the state of things and the Stand's own temper; a sharper user reads it better. */
 function mood(S,f){const o=foe(S,f),r=melee(S,f)/melee(S,o);let w=f.temper+(r-1)*1.5+(f.hp/f.maxhp-o.hp/o.maxhp)*.45+(humanoid(f)?(ready(f,'barrage')&&f.energy>=32?.16:-.2):0)+(humanoid(o)&&!ready(o,'barrage')?.12:0)+(f.awake>0?.35:0);
-  if(o.stun>0||o.bound>0)w+=.4;if(f.kit.mood)w+=f.kit.mood(S,f,o);if(f.quirk.mood)w+=f.quirk.mood(S,f,o);w+=(S.rand()-.5)*1.5*(1.05-f.smart);f.want=clamp(w,-1,1);f.wantT=14+f.react*2+floor(S.rand()*16);if(S.mode?.mood)f.want=clamp(f.want+S.mode.mood(S,f,o),-1,1)}
+  if(o.stun>0||o.bound>0)w+=.4;if(f.kit.mood)w+=f.kit.mood(S,f,o);if(f.quirk.mood)w+=f.quirk.mood(S,f,o);if(f.last&&f.last.t>0)w+=CORNER[f.last.n].want;w+=(S.rand()-.5)*1.5*(1.05-f.smart);f.want=clamp(w,-1,1);f.wantT=14+f.react*2+floor(S.rand()*16);if(S.mode?.mood)f.want=clamp(f.want+S.mode.mood(S,f,o),-1,1)}
 const ready=(f,k)=>!(f.cd[k]>0);
 const spend=(f,n)=>{f.energy-=n};
 /* did it work? some users stop trying what keeps failing */
@@ -331,7 +359,7 @@ function threat(S,f){let best=null;for(const b of S.obs){if(b.dead||stat(b)||b.s
     const dx=f.x-b.x,dy=f.y-b.y,rvx=b.vx-f.vx,rvy=b.vy-f.vy,vv=rvx*rvx+rvy*rvy,t=(dx*rvx+dy*rvy)/vv;if(t<.06||t>.75)continue;const mx=dx-rvx*t,my=dy-rvy*t;if(len(mx,my)>f.r+b.br+.15)continue;
     const d=v*sqrt(b.m)*(1+b.sharp);if(!best||d>best.d)best={b,t,d,v}}return best}
 /* blows land on whatever is in the way as well: things, and what the other one has built */
-function smash(S,f,x,y,r,dx,dy,p){const o=foe(S,f);o.kit.dent?.(S,o,f,x,y,r,p*1.5,true);for(const b of S.obs){if(b.dead||b.held>=0)continue;if(len(b.x-x,b.y-y)>r+b.br)continue;if(b.rope&&p>14)b.rope.hp!==undefined&&harm(S,b,0,f.i,x,y);wake(b);if(b.stuck>0&&p>10)b.stuck=0;if(!b.fix){const k=p/(1.2+b.m);b.vx+=dx*k;b.vy+=dy*k-.3*k;b.w+=(S.rand()-.5)*k;b.owner=f.i;b.ownT=S.t-10;b.fly=0}harm(S,b,p*.9/(b.hard+.35)*.5,f.i,x,y,dx,dy)}}
+function smash(S,f,x,y,r,dx,dy,p){for(const o of foes(S,f))o.kit.dent?.(S,o,f,x,y,r,p*1.5,true);for(const b of S.obs){if(b.dead||b.held>=0)continue;if(len(b.x-x,b.y-y)>r+b.br)continue;if(b.rope&&p>14)b.rope.hp!==undefined&&harm(S,b,0,f.i,x,y);wake(b);if(b.stuck>0&&p>10)b.stuck=0;if(!b.fix){const k=p/(1.2+b.m);b.vx+=dx*k;b.vy+=dy*k-.3*k;b.w+=(S.rand()-.5)*k;b.owner=f.i;b.ownT=S.t-10;b.fly=0}harm(S,b,p*.9/(b.hard+.35)*.5,f.i,x,y,dx,dy)}}
 function strike(S,f,o,{dmg,kind='punch',stun=10,launch:la=0,force=.4,x,y,through,crit=true,extra=0}){
   const d=norm(o.x-f.x,o.y-f.y);let c=false;if(crit&&S.rand()<f.crit){dmg*=1.6;c=true;stun+=6}
   const X=x??o.x-d[0]*o.r*.7,Y=y??o.y-d[1]*o.r*.7;o.lastBy=f.i;
@@ -359,8 +387,8 @@ const ACTS={
    if(a.ph===0){ // the dart
     if(g>f.reach+1.4&&a.t>6){learn(S,f,'barrage',false);f.cd.barrage=150;ev(S,{e:'whiff',i:f.i,x:f.sx,y:f.sy});return true}
     if(a.t>=11){
-     const mutual=o.act&&o.act.n==='barrage'&&o.act.ph<=1,answer=!mutual&&humanoid(o)&&!o.stun&&!(o.act&&o.act.n==='clash')&&ready(o,'barrage')&&o.energy>=28&&S.rand()<.12+.3*(o.smart-.3);
-     if(mutual||answer){if(answer){if(o.act)cancel(S,o);begin(S,o,'barrage')}clash(S,f,o);return false}
+     const free=!S.clash&&!f.phantom&&!o.phantom,mutual=free&&o.act&&o.act.n==='barrage'&&o.act.ph<=1&&o.o===f,answer=free&&!mutual&&(o.o===f||!o.act)&&humanoid(o)&&!o.stun&&!(o.act&&o.act.n==='clash')&&ready(o,'barrage')&&o.energy>=28&&S.rand()<.12+.3*(o.smart-.3);
+     if(mutual||answer){if(answer){if(o.act)cancel(S,o);o.o=f;begin(S,o,'barrage')}clash(S,f,o);return false}
      a.ph=1;a.p=0}}
    else if(a.ph===1){a.p++;
     if(floor(a.p/f.gap)>floor((a.p-1)/f.gap)){f.fists++;const jx=(S.rand()-.5)*1.3,jy=(S.rand()-.5)*1.5,x=o.x-d[0]*o.r*.55+jx*abs(d[1])+jx*.4,y=o.y-d[1]*o.r*.55+jy;
@@ -398,10 +426,10 @@ const humanoid=f=>f.kit.fists!==false;
 /* both fists at once: they meet in the middle */
 function clash(S,f,o){
   const d=norm(o.x-f.x,o.y-f.y);for(const q of[f,o]){q.act={n:'clash',t:0,solid:true};q.hang=3;q.stun=0}
-  S.clash={x:(f.x+o.x)/2,y:(f.y+o.y)/2,x0:(f.x+o.x)/2,y0:(f.y+o.y)/2,dx:d[0],dy:d[1],a:f.i,m:0,t:0,len:100+floor(S.rand()*70),dr:0};
+  S.clash={x:(f.x+o.x)/2,y:(f.y+o.y)/2,x0:(f.x+o.x)/2,y0:(f.y+o.y)/2,dx:d[0],dy:d[1],a:f.i,b:o.i,m:0,t:0,len:100+floor(S.rand()*70),dr:0};
   bump(f,'clash');ev(S,{e:'clash',x:S.clash.x,y:S.clash.y,i:f.i})}
 function stepClash(S){
-  const c=S.clash;if(!c)return;const f=S.F[c.a],o=S.F[1-c.a];if(S.over||!f.act||f.act.n!=='clash'||!o.act||o.act.n!=='clash'){S.clash=null;for(const q of[f,o])if(q.act&&q.act.n==='clash')q.act=null;return}
+  const c=S.clash;if(!c)return;const f=S.F[c.a],o=S.F[c.b];if(S.over||!f.act||f.act.n!=='clash'||!o.act||o.act.n!=='clash'){S.clash=null;for(const q of[f,o])if(q.act&&q.act.n==='clash')q.act=null;return}
   c.t++;const pa=melee(S,f),pb=melee(S,o);
   c.dr=c.dr*.94+(S.rand()-.5)*.011;c.m+=c.dr+(pa-pb)/(pa+pb)*.05;
   for(const[q,s]of[[f,1],[o,-1]])if(q.kit.clashTick)c.m+=s*q.kit.clashTick(S,q,foe(S,q),c);
@@ -422,7 +450,7 @@ const COMMON=[
  {id:'sever',w(S,f,o){f._b=null;for(const b of S.obs)if(b.rope&&!b.dead&&b.rope.hp!==undefined&&abs(b.x-o.x)<1.5&&o.y>b.y+.5&&len(b.x-f.x,b.y-f.y)<f.reach+4.4){f._b=b;return 5}return 0},do(S,f){const b=f._b;f.think=10;f.cd.punch=max(f.cd.punch||0,30);ev(S,{e:'sever',i:f.i,x:b.x,y:b.y-.6});f.sx=b.x;f.sy=b.y-1.4;bump(f,'sever');cut(S,b,f.i)}},
  {id:'wreck',w(S,f,o){if(!humanoid(f)||!ready(f,'punch')||f.energy<6)return 0;const c=o.kit.target?.(S,o,f);if(!c)return 0;const l=len(c.x-f.x,c.y-f.y)-c.r;if(l>f.reach+.3)return 0;return(gapTo(f,o)<f.reach+.35?1.1:3.1)*(.55+.6*f.smart)},do:(S,f)=>begin(S,f,'wreck')},
  {id:'feint',w(S,f,o){return f.quirk.feint&&ready(f,'feint')&&dist(f,o)<6?f.quirk.feint:0},do:(S,f)=>begin(S,f,'feint')}];
-function pickThrow(S,f,o){const cap=24*f.pw*f.pw;let best=null;for(const b of S.obs){if(b.dead||b.fix||b.held>=0||b.m>cap||T[b.type].tmp||(b.owner===1-f.i&&b.fly>0&&len(b.vx,b.vy)>7))continue;if(b.stuck>0&&b.keep)continue;const d=len(b.x-f.x,b.y-f.y);if(d>f.reach+1.1)continue;const sp=throwSpeed(f,b),s=(sp-2.4)*sqrt(b.m)*(1+b.sharp*.95+abs(b.heat)*.5)*(.75+S.rand()*.5)/(1+d*.06);if(!best||s>best.s)best={b,s}}return best}
+function pickThrow(S,f,o){const cap=24*f.pw*f.pw;let best=null;for(const b of S.obs){if(b.dead||b.fix||b.held>=0||b.m>cap||T[b.type].tmp||(b.owner>=0&&S.F[b.owner]?.side===1-f.side&&b.fly>0&&len(b.vx,b.vy)>7))continue;if(b.stuck>0&&b.keep)continue;const d=len(b.x-f.x,b.y-f.y);if(d>f.reach+1.1)continue;const sp=throwSpeed(f,b),s=(sp-2.4)*sqrt(b.m)*(1+b.sharp*.95+abs(b.heat)*.5)*(.75+S.rand()*.5)/(1+d*.06);if(!best||s>best.s)best={b,s}}return best}
 function decide(S,f,reflex){
   const o=foe(S,f),L=[];let sum=0;
   for(const r of(f.rules))if(!!r.reflex===reflex&&!(f.avoid[r.id]>S.t)){let w=r.w(S,f,o);if(w>0){if(r.id==='barrage'||r.id==='punch')w*=1+.3*f.want;else if(r.id==='guard'||r.id==='dodge')w*=1-.35*f.want;if(f.quirk.box&&/^(punch|barrage|surge|breaker|hammer|spike)$/.test(r.id))w*=f.quirk.box;if(reflex&&S.rand()>(r.p??.3)*(.6+f.smart*.6))continue;L.push([r,w]);sum+=w}}
@@ -437,6 +465,9 @@ function passing(S,f){const p=f.pass,s=p.s,deep=s>0?f.x:W-f.x;p.t++;f.hang=0;f.t
   const v=p.first?15.5:max(13,min(21,(1.6-deep)*1.5));f.vx=s*v;f.vy=clamp((p.y-f.y)*(deep<-1?7:3),-11,11);
   if(deep>=(p.first?4.4:1.7)){f.pass=null;if(p.first){f.vx=s*9;f.vy=-2;f.launched=34;f.stun=max(f.stun,20)}else{f.vx=s*6.5;f.vy=-2.5}}}
 function stepFighter(S,f){
+  if(f.void){f.void++;f.inv=max(f.inv,2);f.stun=f.bound=f.launched=0;f.kit.voided(S,f);follow(S,f);return}
+  if(f.last&&f.last.t>0&&--f.last.t===0){f.last.t=1;uncorner(S,f);f.last.t=0}
+  if(S.U.length>2&&(S.t+f.i*17)%70===0)face(S,f);
   const o=foe(S,f);for(const k in f.cd)if(f.cd[k]>0)f.cd[k]-=f.pace;
   for(const k of['inv','calm','hang','chill','bound','launched','awake','guard'])if(f[k]>0)f[k]--;
   f.energy=min(100,f.energy+f.regen*(f.awake>0?1.5:1));
@@ -450,7 +481,7 @@ function stepFighter(S,f){
   const fr=f.front*f.front*(3-2*f.front);f.tx=f.x+f.face*(-1.25+2.2*fr);f.ty=f.y-.62+.4*fr;f.sk=110*f.spd;
   if(f.act){const a=f.act,A=ACTS[a.n]||f.kit.acts[a.n];if(A.step(S,f,a)){if(f.act===a){A.end?.(S,f,a);f.act=null;f.think=max(f.think,6)}}else a.t++}
   else if(!S.over&&!S.lull&&f.stun<=0&&f.bound<=0){
-    if(f.launched<=0&&S.t>50){if((S.t+(S.coin?1-f.i:f.i))%3===0)decide(S,f,true);
+    if(f.launched<=0&&S.t>50){if((S.t+(S.coin?S.F.length-1-f.i:f.i))%3===0)decide(S,f,true);
     if(!f.act&&S.force&&S.force.i===f.i){const q=f.rules.find(z=>z.id===S.force.id);f.energy=100;for(const k in f.cd)f.cd[k]=0;f.avoid={};if(!q||--S.force.t<=0)S.force=null;else if(q.w(S,f,o)>0){S.force=null;q.do(S,f,o)}}
     if(!f.act&&--f.think<=0){f.think=floor(f.react*.6+S.rand()*9)+3;decide(S,f,false)}}}
   /* the Stand follows on a spring */
@@ -463,50 +494,62 @@ function start(cfg){
   const rand=mul(cfg.seed),S={t:0,nid:0,rand,seed:cfg.seed,L:0,R:W,gx:0,gy:G,ux:0,uy:UG,slick:1,belt:0,water:H+9,danger:[],clouds:[],obs:[],ev:[],hits:new Map(),over:null,bad:[],heat:1,patch:[],clash:null,bodyT:0,wind:0,sudden:false,place:places[cfg.place],pd:{}};
   S.coin=rand()<.5?1:0;S.flip=rand()<.5;S.mx=x=>S.flip?W-x:x;S.ms=S.flip?-1:1;
   S.cfg=cfg;S.mode=modes[cfg.mode]||null;S.m={};S.lull=0;S.t0=0;S.fury=1;S.noSud=false;S.stop=null;S.places=0;
-  S.F=[0,1].map(i=>arm(S,i,cfg.f[i]));
+  S.U=[];/* one against one; or as many as the mode puts on the floor at once */
+  {const on=S.mode?.on?S.mode.on(cfg):null,L=on?[0,1].flatMap(s=>cfg.teams[s].slice(0,on[s]).map((spec,rank)=>({spec,side:s,rank}))):[0,1].map(s=>({spec:cfg.f[s],side:s,rank:0}));
+   S.F=L.map((q,i)=>arm(S,i,q.spec,q.side,q.rank));living(S);for(const f of S.F)f.o=S.F.filter(q=>q.side!==f.side)[f.rank%S.F.filter(q=>q.side!==f.side).length]}
   S.train=S.F.some(f=>f.kit.dummy);S.force=null;
-  for(const f of S.F){const o=foe(S,f);f.o=o;f.think=26+o.charm+floor(rand()*8);f.vx=f.face*(2.5+rand()*2);f.vy=-3-rand()*3}
+  for(const f of S.F){const o=foe(S,f);f.think=26+o.charm+floor(rand()*8);f.vx=f.face*(2.5+rand()*2);f.vy=-3-rand()*3}
   S.place.setup(S);S.mode?.start?.(S);return S}
-function arm(S,i,spec){const f=fighter(S,i,spec,kits[spec.stand.id]||DEFAULT,quirks[spec.user.id]);f.rules=[...COMMON.filter(r=>!(f.kit.skip||[]).includes(r.id)),...(f.kit.rules||[])];if(f.kit.only)f.rules=f.rules.filter(r=>f.kit.only(f).includes(r.id));return f}
+function arm(S,i,spec,side=i,rank=0){const f=fighter(S,i,spec,kits[spec.stand.id]||DEFAULT,quirks[spec.user.id],side,rank);f.rules=[...COMMON.filter(r=>!(f.kit.skip||[]).includes(r.id)),...(f.kit.rules||[])];if(f.kit.only)f.rules=f.rules.filter(r=>f.kit.only(f).includes(r.id));return f}
 /* everything a fighter is in the middle of, let go of cleanly */
 function settle(S,f,soft){if(S.clash){S.clash=null;for(const q of S.F)if(q.act&&q.act.n==='clash')q.act=null}if(f.act)cancel(S,f);f.kit.leave?.(S,f,soft);for(const b of S.obs){if(b.held===f.i){b.held=-1;b.part=0;wake(b)}}f.hang=0;f.guard=0;f.bound=0;f.stun=0}
 /* somebody else steps in. The room stays as it is */
-function enter(S,i,spec,o={}){const old=S.F[i],q=S.F[1-i];settle(S,old);if(q.act)cancel(S,q);const f=arm(S,i,spec);S.F[i]=f;f.o=q;q.o=f;const left=o.x!==undefined?o.x<W/2:q.x>(S.L+S.R)/2;f.x=o.x??(left?S.L+1.6:S.R-1.6);f.y=o.y??2.6;f.sx=f.x;f.sy=f.y;f.vx=o.vx??(left?3:-3);f.vy=o.vy??-2;f.face=q.x>f.x?1:-1;f.inv=o.inv??50;f.energy=o.energy??60;f.think=26+q.charm;q.think=max(q.think,20+f.charm);if(o.hp)f.hp=o.hp;return f}
+function enter(S,i,spec,o={}){const old=S.F[i],q=S.F[1-i];settle(S,old);if(q.act)cancel(S,q);const f=arm(S,i,spec);S.F[i]=f;living(S);f.o=q;q.o=f;const left=o.x!==undefined?o.x<W/2:q.x>(S.L+S.R)/2;f.x=o.x??(left?S.L+1.6:S.R-1.6);f.y=o.y??2.6;f.sx=f.x;f.sy=f.y;f.vx=o.vx??(left?3:-3);f.vy=o.vy??-2;f.face=q.x>f.x?1:-1;f.inv=o.inv??50;f.energy=o.energy??60;f.think=26+q.charm;q.think=max(q.think,20+f.charm);if(o.hp)f.hp=o.hp;return f}
+/* somebody else takes the place of one who fell, beside whoever is still standing */
+function join(S,i,spec,o={}){const was=S.F[i],f=arm(S,i,spec,was.side,was.rank);S.F[i]=f;living(S);const s=f.side?-1:1;f.x=o.x??(s>0?S.L+1.4:S.R-1.4);f.y=o.y??2.4+f.rank*.8;f.sx=f.x;f.sy=f.y;f.vx=o.vx??s*3;f.vy=o.vy??-2;f.face=s;f.inv=o.inv??40;f.energy=o.energy??60;f.think=26;if(o.hp)f.hp=o.hp;face(S,f,true);f.think+=f.o?f.o.charm:0;for(const q of S.U)if(q.side!==f.side&&(!q.o||q.o.out))face(S,q,true);return f}
 /* the whole room is another room */
-function move(S,id,side){for(const f of S.F){settle(S,f);f.hang=0;f.launched=0}S.obs=[];S.patch=[];S.clouds=[];S.danger=[];S.hits.clear();S.gx=S.ux=0;S.gy=G;S.uy=UG;S.slick=1;S.belt=0;S.water=H+9;S.flame=null;S.wind=0;S.tilt=0;S.L=0;S.R=W;S.heat=1;S.sudden=false;S.t0=S.t;S.place=places[id];S.pd={};S.flip=S.rand()<.5;S.ms=S.flip?-1:1;S.mx=S.flip?x=>W-x:x=>x;S.place.setup(S);S.places++;ev(S,{e:'room',id,side})}
+function move(S,id,side){for(const f of S.U){settle(S,f);f.hang=0;f.launched=0}S.obs=[];S.patch=[];S.clouds=[];S.danger=[];S.hits.clear();S.gx=S.ux=0;S.gy=G;S.uy=UG;S.slick=1;S.belt=0;S.water=H+9;S.flame=null;S.wind=0;S.tilt=0;S.L=0;S.R=W;S.heat=1;S.sudden=false;S.t0=S.t;S.place=places[id];S.pd={};S.flip=S.rand()<.5;S.ms=S.flip?-1:1;S.mx=S.flip?x=>W-x:x=>x;S.place.setup(S);S.places++;ev(S,{e:'room',id,side})}
 /* through a broken wall: one room ends where the next begins. The one behind stays as it was left, and can be gone back to */
 const GAP=1.6,ROOM={obs:()=>[],patch:()=>[],clouds:()=>[],danger:()=>[],gx:()=>0,gy:()=>G,ux:()=>0,uy:()=>UG,slick:()=>1,belt:()=>0,water:()=>H+9,flame:()=>null,wind:()=>0,tilt:()=>0,place:()=>null,pd:()=>({}),flip:()=>false,ms:()=>1,mx:()=>x=>x};
-function through(S,k,y,id,mem,first){const s=k?1:-1,dx=-s*(W+GAP),was={};for(const f of S.F)settle(S,f,true);for(const q in ROOM){was[q]=S[q];S[q]=ROOM[q]()}S.hits.clear();
+function through(S,k,y,id,mem,first){const s=k?1:-1,dx=-s*(W+GAP),was={};for(const f of S.U)settle(S,f,true);for(const q in ROOM){was[q]=S[q];S[q]=ROOM[q]()}S.hits.clear();
   if(mem)Object.assign(S,mem);else{S.place=places[id];S.flip=S.rand()<.5;S.ms=S.flip?-1:1;S.mx=S.flip?x=>W-x:x=>x;S.place.setup(S)}
-  S.places++;for(const f of S.F){f.x+=dx;f.sx+=dx;f.kit.shift?.(f,dx);f.launched=0;f.stun=0;f.inv=max(f.inv,30);f.pass={s,y,t:0,first:f.i===first}}
+  S.places++;for(const f of S.U){f.x+=dx;f.sx+=dx;f.kit.shift?.(f,dx);f.launched=0;f.stun=0;f.inv=max(f.inv,30);f.pass={s,y,t:0,first:f.i===first}}
   /* whatever stood just behind the wall is in the way of it */
   for(const b of S.obs){const deep=s>0?b.x:W-b.x;if(b.dead||b.held>=0||deep-b.br>2.2||abs(b.y-y)>b.br+1.5)continue;if(b.fix)shatter(S,b,-1,b.x,b.y,s,0);else{if(b.rope)cut(S,b);wake(b);b.stuck=0;b.vx=s*(7+S.rand()*5);b.vy-=2+S.rand()*2;b.owner=-1}}
   for(let q=0;q<4&&S.obs.length<26;q++){const o=mk(S,was.place.chip||'chip',s>0?.5:W-.5,clamp(y+(q-1.5)*.6,.5,H-.5),{vx:s*(6+S.rand()*7),vy:-S.rand()*4,w:(S.rand()-.5)*12});o.ghost=0;o.ghostT=S.t+60}
   return was}
 /* time stands still for everything but one. Nothing lands until it moves again */
-function stopped(S){const q=S.stop,f=S.F[q.i],o=foe(S,f);S.t0++;q.t--;q.n++;f.face=o.x>f.x?1:-1;f.tx=f.x+f.face;f.ty=f.y-.4;f.sk=260;f.kit.still(S,f,o,q);follow(S,f);f.x=clamp(f.x+f.vx*DT,S.L+f.r,S.R-f.r);f.y=clamp(f.y+f.vy*DT,f.r,H-f.r);if(q.t<=0||S.over||S.lull>0){S.stop=null;f.kit.resume(S,f,o,q)}if(S.t%6===0)sane(S)}
+function stopped(S){const q=S.stop,f=S.F[q.i],o=foe(S,f);S.t0++;q.t--;q.n++;
+ /* somebody else who knows how: for as long as they can stand it, there are two of them in here */
+ if(!q.both&&!q.spent&&o.kit.wakes?.(S,o,f,q)){q.both=true;q.lim=o.kit.limit?.(o)??300;const h=q.hits||[];q.hits=[];ev(S,{e:'wakes',i:o.i,x:o.x,y:o.y,n:h.length});f.kit.land?.(S,f,o,h,q);for(const z of[f,o]){z.think=4;z.hang=0}}
+ if(q.both&&!S.over&&!S.lull){const all=S.U,ob=S.obs;S.U=[f,o];const k=S.t&1;stepFighter(S,k?f:o);stepFighter(S,k?o:f);stepClash(S);S.obs=[];for(let j=0;j<SUB;j++)slice(S,DT/SUB);S.obs=ob;for(const c of S.hits.values())contact(S,c);S.U=all;if(--q.lim<=0&&!S.clash){q.both=false;q.spent=true;if(o.act)cancel(S,o);ev(S,{e:'stiff',i:o.i,x:o.x,y:o.y})}}
+ else{f.face=o.x>f.x?1:-1;f.tx=f.x+f.face;f.ty=f.y-.4;f.sk=260;f.kit.still(S,f,o,q);follow(S,f);f.x=clamp(f.x+f.vx*DT,S.L+f.r,S.R-f.r);f.y=clamp(f.y+f.vy*DT,f.r,H-f.r)}
+ if((q.t<=0&&!(q.both&&S.clash))||S.over||S.lull>0){S.stop=null;f.kit.resume(S,f,o,q)}if(S.t%6===0)sane(S)}
+/* somebody who is not there: where one of them would have been. Blows go through it */
+function phantom(S,f){const p=fighter(S,f.i,f.spec,DEFAULT,{},f.side,f.rank);Object.assign(p,{phantom:true,x:f.x,y:f.y,vx:f.vx,vy:f.vy,sx:f.sx,sy:f.sy,face:f.face,hp:f.hp,maxhp:f.maxhp,energy:0,inv:1e6,o:f.o,rules:[]});return p}
+function drift(S,p){const h=DT;p.vy+=S.uy*h;p.x+=p.vx*h;p.y+=p.vy*h;if(p.x<S.L+p.r){p.x=S.L+p.r;p.vx=abs(p.vx)}if(p.x>S.R-p.r){p.x=S.R-p.r;p.vx=-abs(p.vx)}if(p.y>H-p.r){p.y=H-p.r;p.vy=-max(3.4,abs(p.vy)*.95)}if(p.y<p.r){p.y=p.r;p.vy=abs(p.vy)}const s=len(p.vx,p.vy);if(s<p.cruise*.8){p.vx*=1.03;p.vy*=1.03}p.inv=1e6;p.energy=0;p.stun=p.bound=0;p.tx=p.x-p.face;p.ty=p.y-.6;p.sk=110;follow(S,p)}
 /* somewhere is about to be a bad place to stand; whoever is sharp enough sees it coming */
 function warn(S,x0,y0,x1,y1,t){S.danger.push({x0,y0,x1,y1,t,see:S.F.map(f=>S.rand()<.25+.7*f.smart)})}
 function beware(S,f){for(const z of S.danger){if(!z.see[f.i]||f.x<z.x0-1.1||f.x>z.x1+1.1||f.y<z.y0-1.1||f.y>z.y1+1.1)continue;const l=f.x-z.x0+1.1,r=z.x1+1.1-f.x,u=f.y-z.y0+1.1,d=z.y1+1.1-f.y,L=f.x-l>S.L+f.r?l:99,R=f.x+r<S.R-f.r?r:99,U=f.y-u>f.r?u:99,B=f.y+d<H-f.r?d:99,m=min(L,R,U,B);if(m>=99)continue;const a=.4+.25*f.smart;if(m===L)f.vx-=a;else if(m===R)f.vx+=a;else if(m===U)f.vy-=a;else f.vy+=a;return}}
 /* the place itself does something to someone */
 const harmed=(S,f,d,o)=>hurt(S,f,d,{by:f.launched>0&&f.lastBy!==f.i?f.lastBy:-1,kind:'place',x:f.x,y:f.y,dx:0,dy:-1,force:.5,...o});
 /* a stretch of floor, wall or ceiling that the place has changed */
-function layPatch(S,x,y,nx,ny,o){S.patch=S.patch.filter(p=>!(p.own&&p.nx===nx&&p.ny===ny&&abs(nx?p.y-y:p.x-x)<1.2));const p={id:++S.nid,surf:true,own:true,type:ny<0?'floor':ny>0?'ceiling':'wall',x,y,nx,ny,w:1.5,br:.6,r:.6,m:7,hard:1,sharp:0,heat:0,rest:.5,clear:0,hp:900,maxhp:900,fix:true,dead:false,held:-1,bw:0,bh:0,hitT:[-99,-99],by:-1,born:S.t,at:S.t,vx:0,vy:0,...o};S.patch.push(p);if(S.patch.length>6)S.patch.shift();return p}
+function layPatch(S,x,y,nx,ny,o){S.patch=S.patch.filter(p=>!(p.own&&p.nx===nx&&p.ny===ny&&abs(nx?p.y-y:p.x-x)<1.2));const p={id:++S.nid,surf:true,own:true,type:ny<0?'floor':ny>0?'ceiling':'wall',x,y,nx,ny,w:1.5,br:.6,r:.6,m:7,hard:1,sharp:0,heat:0,rest:.5,clear:0,hp:900,maxhp:900,fix:true,dead:false,held:-1,bw:0,bh:0,hitT:HT(),by:-1,born:S.t,at:S.t,vx:0,vy:0,...o};S.patch.push(p);if(S.patch.length>6)S.patch.shift();return p}
 const SUD=75*60,END=108*60;
 function step(S){
   S.t++;S.old=S.ev;S.ev=[];S.hits.clear();if(S.stop){stopped(S);return S}if(S.lull>0)S.lull--;
   /* whoever is first to move takes turns, so no side is favoured */
-  const first=(S.t+S.coin)&1;stepFighter(S,S.F[first]);stepFighter(S,S.F[1-first]);stepClash(S);if(S.danger.length){for(const z of S.danger)z.t--;S.danger=S.danger.filter(z=>z.t>0)}if(S.clouds.length)clouds(S);S.place.step?.(S);S.mode?.step?.(S);
+  if(S.F.length===2){const first=(S.t+S.coin)&1;stepFighter(S,S.F[first]);stepFighter(S,S.F[1-first])}else{const n=S.F.length,k=(S.t+S.coin)%n;for(let q=0;q<n;q++){const f=S.F[(k+q)%n];if(!f.out)stepFighter(S,f)}}stepClash(S);if(S.danger.length){for(const z of S.danger)z.t--;S.danger=S.danger.filter(z=>z.t>0)}if(S.clouds.length)clouds(S);S.place.step?.(S);S.mode?.step?.(S);
   const clk=S.t-S.t0;if(!S.over&&!S.train&&!S.noSud&&!S.lull){if(clk>=SUD&&!S.sudden){S.sudden=true;ev(S,{e:'sudden'})}
     if(S.sudden){const k=clamp((clk-SUD)/(26*60),0,1);S.L=k*4.6;S.R=W-k*4.6;S.heat=1+k*.9;
       for(const b of S.obs){if(b.fix&&!b.dead&&(b.x-b.br<S.L-.4||b.x+b.br>S.R+.4)&&S.t%10===0){b.hp=min(b.hp,1);shatter(S,b,-1,b.x,b.y,0,0)}if(b.rope&&(b.rope.x<S.L+.3||b.rope.x>S.R-.3))cut(S,b);if(b.stuck>0&&(b.x<S.L+.2||b.x>S.R-.2)){b.stuck=0;b.x=clamp(b.x,S.L+.4,S.R-.4)}if(!stat(b)){wake(b);b.x=clamp(b.x,S.L+.1,S.R-.1)}}
-      if(clk>SUD+20*60&&S.t%12===0)for(const f of S.F)hurt(S,f,1.2+(clk-SUD-20*60)/60*.35,{by:-1,kind:'pressure',x:f.x,y:f.y,dx:0,dy:0})}
-    if(clk>=END&&!S.over&&!(S.mode?.late&&S.mode.late(S))){const a=S.F[0].hp/S.F[0].maxhp,b=S.F[1].hp/S.F[1].maxhp;S.over={t:S.t,win:a===b?-1:a>b?0:1,by:'time',x:W/2,y:H/2,dx:0,dy:0};ev(S,{e:'time'})}}
+      if(clk>SUD+20*60&&S.t%12===0)for(const f of S.U)hurt(S,f,1.2+(clk-SUD-20*60)/60*.35,{by:-1,kind:'pressure',x:f.x,y:f.y,dx:0,dy:0})}
+    if(clk>=END&&!S.over&&!(S.mode?.late&&S.mode.late(S))){const sum=s=>{let h=0,m=0;for(const f of S.U)if(f.side===s){h+=max(0,f.hp);m+=f.maxhp}return h/m},a=sum(0),b=sum(1);S.over={t:S.t,win:a===b?-1:a>b?0:1,by:'time',x:W/2,y:H/2,dx:0,dy:0};ev(S,{e:'time'})}}
   for(const b of S.obs){b.pvx=b.vx;b.pvy=b.vy;if(!stat(b)&&!b.sleep){b.fly=len(b.vx,b.vy)>6?b.fly+1:0}if(b.ghost!==undefined&&b.ghostT<S.t)b.ghost=undefined}
   for(let k=0;k<SUB;k++)slice(S,DT/SUB);
   for(const c of S.hits.values())contact(S,c);
-  {const q=S.F[(S.t>>1)+S.coin&1];q.kit.after?.(S,q,foe(S,q));const z=foe(S,q);z.kit.after?.(S,z,q)}
-  for(const b of S.obs){if(b.dead)continue;if(b.type==='bolt'&&S.t-b.born>T.bolt.tmp){b.dead=true;continue}if(b.stuck>0&&!b.keep){b.stuck--;if(b.stuck===0)wake(b)}
+  if(S.F.length===2){const q=S.F[(S.t>>1)+S.coin&1];q.kit.after?.(S,q,foe(S,q));const z=foe(S,q);z.kit.after?.(S,z,q)}else for(const q of[...S.U])if(!q.out)q.kit.after?.(S,q,foe(S,q));
+  for(const b of S.obs){if(b.dead)continue;if(b.type==='bolt'&&S.t-b.born>T.bolt.tmp){b.dead=true;continue}if(T[b.type].life&&S.t-b.born>T[b.type].life&&b.held<0){b.dead=true;ev(S,{e:'gone',x:b.x,y:b.y,type:b.type,mat:b.mat});continue}if(b.stuck>0&&!b.keep){b.stuck--;if(b.stuck===0)wake(b)}
     if(stat(b)||b.rope)continue;const v=len(b.vx,b.vy)+abs(b.w)*.3;if(v<.32)b.idle+=3;else if(v<1.1)b.idle++;else b.idle=0;if(b.idle>110&&!b.sleep){b.sleep=true;b.vx=b.vy=b.w=0;b.owner=-1}
     if(b.sleep&&b.y<H-b.br-.4&&S.t%30===b.id%30&&!held(S,b))wake(b);
     if(b.owner>=0&&S.t-b.ownT>90&&v<3)b.owner=-1;
@@ -519,10 +562,10 @@ function step(S){
   if(S.over)ev(S,{e:'after'});
   if(S.t%6===0)sane(S);return S}
 function held(S,b){for(const q of S.obs)if(q!==b&&!q.dead&&q.y>b.y&&abs(q.x-b.x)<q.br+b.br&&q.y-b.y<q.br+b.br+.2)return true;return false}
-function sane(S){for(const f of S.F){check(S,f.x===f.x&&f.y===f.y&&f.vx===f.vx,'NaN fighter');check(S,f.pass||f.x>S.L-.6&&f.x<S.R+.6&&f.y>-.2&&f.y<H+.2,'fighter out '+f.x.toFixed(2)+','+f.y.toFixed(2));check(S,f.stunT<=150,'long stun');check(S,S.train||f.chain.d<=f.maxhp*.351,'chain')}
+function sane(S){for(const f of S.U){check(S,f.x===f.x&&f.y===f.y&&f.vx===f.vx,'NaN fighter');check(S,f.pass||f.x>S.L-.6&&f.x<S.R+.6&&f.y>-.2&&f.y<H+.2,'fighter out '+f.x.toFixed(2)+','+f.y.toFixed(2));check(S,f.stunT<=150,'long stun');check(S,S.train||f.chain.d<=f.maxhp*.351,'chain')}
   for(const b of S.obs){check(S,b.x===b.x&&b.vx===b.vx&&b.a===b.a,'NaN '+b.type);if(stat(b))continue;check(S,b.x>S.L-1.6&&b.x<S.R+1.6&&b.y>-1.8&&b.y<H+1.2,'out '+b.type+' '+b.x.toFixed(1)+','+b.y.toFixed(1))}}
 
-return{modes,mode:(id,m)=>{modes[id]=m},arm,settle,enter,move,through,GAP,mul,RULES,DT,W,H,UR,G,UG,T,SUD,END,start,step,kits,places,quirks,DEFAULT,
+return{/* the places anybody knows about */open:()=>Object.keys(places).filter(k=>!places[k].secret),atan,blast,CORNER,nature,phantom,drift,modes,mode:(id,m)=>{modes[id]=m},arm,settle,enter,join,fall,face,foes,mates,living,HT,move,through,GAP,mul,RULES,DT,W,H,UR,G,UG,T,SUD,END,start,step,kits,places,quirks,DEFAULT,
  kit:(id,k)=>{kits[id]=k},place:(id,p)=>{places[id]=p},quirk:(id,q)=>{quirks[id]=q},
  sin,cos,len,norm,turn,clamp,grade,has,mk,verts,wake,stat,ev,foe,bump,check,hurt,harm,cut,shatter,explode,confine,cancel,begin,ready,spend,learn,aim,launch,throwSpeed,threat,smash,strike,dist,gapTo,busy,melee,rouse,pickThrow,slam,held,verts,ACTS,warn,harmed,layPatch}
 })();

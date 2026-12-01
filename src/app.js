@@ -98,7 +98,7 @@ const arrowHead=()=>{const half=f=>`<g${f?' transform="matrix(1 0 0 -1 0 190)"':
  <g class="eye"><circle cx="183" cy="95" r="10"/><circle cx="170" cy="85" r="10"/><circle cx="170" cy="105" r="10"/><path d="M172 91h-16v8h16z"/></g>
  <g stroke="var(--ink)" stroke-width="5" stroke-linejoin="round"><path d="M70 79Q60 74 52 80L34 82V108L52 110Q60 116 70 111Z" fill="#2c6b55"/><path d="M52 80L34 82V92H70V79Q60 74 52 80Z" fill="#4d9a7c" stroke="none"/><path d="M70 79Q60 74 52 80L34 82V108L52 110Q60 116 70 111Z" fill="none"/><rect x="24" y="72" width="13" height="46" rx="6" fill="#f6c12c"/><rect x="10" y="76" width="14" height="38" rx="6" fill="#2c6b55"/><rect x="-2" y="70" width="13" height="50" rx="6" fill="#f6c12c"/></g><path d="M27 78h7M1 77h7" stroke="#fff3c0" stroke-width="5" stroke-linecap="round"/></g>`};
 const fletch=()=>{const v=f=>`<g${f?' transform="matrix(1 0 0 -1 0 150)"':''}><path d="M52 64L8 8H66L84 26L90 12H140L196 64Z" fill="${f?'#8d93a6':'#c9cede'}"/><path d="M52 64L8 8H30L84 64Z" fill="${f?'#737a90':'#eef1f8'}"/><path d="M70 64L34 14M92 64L62 20M114 64L92 28M136 64L112 24M158 64L134 28" fill="none" stroke="var(--ink)" stroke-width="3.5"/><path d="M52 64L8 8H66L84 26L90 12H140L196 64Z" fill="none" stroke="var(--ink)" stroke-width="7" stroke-linejoin="round"/></g>`;return v(0)+v(1)};
-function parade(list){const r=rng(hash(new Date().toISOString().slice(0,10))),l=[...list].sort((a,b)=>!!b.art-!!a.art||a.no-b.no);if(l.length<=3)return l;const pool=l.filter(x=>!!x.art).length>=3?l.filter(x=>x.art):l,c=[];while(c.length<3&&pool.length)c.push(pool.splice(Math.floor(r()*pool.length),1)[0]);return c}
+function parade(list){const r=rng(hash(new Date().toISOString().slice(0,10))),l=[...list].sort((a,b)=>!!b.art-!!a.art||a.no-b.no);const N=phone()?3:4;if(l.length<=N)return l;const pool=l.filter(x=>!!x.art).length>=N?l.filter(x=>x.art):l,c=[];while(c.length<N&&pool.length)c.push(pool.splice(Math.floor(r()*pool.length),1)[0]);return c}
 /* the cover is cut into panels, one for each, and every one of them is alive */
 const coverPanel=(x,i,f)=>{const u=x.kind==='user';return`<a class="mp ${cutOf(x)?'':'photo'} ${x.art?'own':''} ${u&&!x.art?'shade':''}" href="#${u?'user':'stand'}-${esc(x.id)}" data-id="${esc(x.id)}" data-kind="${u?'user':'stand'}" style="${u?uvars(x):vars(x)};--fd:${f};--i:${i}" aria-label="${esc(x.name)}"><span class="mpi"><span class="mpg"></span><span class="mpf"></span><span class="mpr"></span><span class="mpd"></span><span class="mpa${kcls(x)}">${cutImg(x,'',isOwn(x)?'':`onload="this.parentNode.classList.toggle('long',this.naturalHeight>this.naturalWidth*1.5)"`)}</span><span class="mpk">ゴゴゴ</span></span><span class="mpn"><b class="face-${x.look.face}">${esc(showName(x))}</b></span></a>`};
 function renderArchive(){
@@ -126,7 +126,7 @@ function renderArchive(){
   $$('.chip').forEach(b=>b.onclick=()=>{ui.kind=b.dataset.k;$$('.chip').forEach(x=>x.classList.toggle('on',x===b));paintGrid()});
   $('#sort').onchange=e=>{ui.sort=e.target.value;paintGrid()};
   if($('#draw'))$('#draw').onclick=()=>{const l=matches();if(l.length)location.hash=(isU?'user-':'stand-')+l[Math.floor(Math.random()*l.length)].id};
-  $('#ownb').onclick=keyPanel;if(phone())phArchive();
+  $('#ownb').onclick=keyPanel;footMore();if(phone())phArchive();
 }
 let gridIds='';
 function paintGrid(first){const l=matches(),g=$('#grid'),ids=l.map(s=>s.id).join(),was=!first&&!still()&&!phone()?Object.fromEntries($$('.card',g).map(c=>[c.dataset.id,c.getBoundingClientRect()])):null;
@@ -180,7 +180,7 @@ function renderStand(id){
   const nl=nameLines(s),nameHtml=c=>`<span class="hn face-${L.face} ${c}" data-fit ${c==='ghost'?'aria-hidden="true"':''}>${nl.map(l=>`<span><span class="ln">${c==='ghost'?esc(l):letters(l)}</span></span>`).join('')}</span>`;
   document.title=s.name+' · Stand Archive';
   app.innerHTML=`<article class="prof fr-${L.frame} lay-${L.layout} fc-${L.face}" style="${vars(s)}">
-  <nav class="ptop" aria-label="Profile"><a class="slab back" href="#archive">Archive</a><span class="pbtn">${store.owner?`<label class="slab plain upl">${s.art?'Change image':'Upload image'}<input type="file" id="pimg" accept="image/*"></label>${s.art?'<button class="slab plain" id="noimg">Remove image</button>':''}`:''}${Duel.ready(s)?`<a class="slab plain" href="#duel/${esc(s.id)}">Challenge</a>`:''}<button class="slab plain" id="copy">Copy profile</button><button class="slab plain" id="dl">Download</button>${store.owner?`<a class="slab plain" href="#edit-${esc(s.id)}">Edit</a><button class="slab plain" id="del">Delete</button>`:''}</span></nav>
+  <nav class="ptop" aria-label="Profile"><a class="slab back" href="#archive">Archive</a><span class="pbtn">${store.owner?`<label class="slab plain upl">${s.art?'Change image':'Upload image'}<input type="file" id="pimg" accept="image/*"></label>${s.art?'<button class="slab plain" id="noimg">Remove image</button>':''}`:''}${Duel.ready(s)?`<a class="slab plain" href="#duel/${esc(s.id)}">Challenge</a>`:''}<button class="slab plain" id="cardb">Card</button>${all().length>1?`<a class="slab plain" href="#compare/${esc(s.id)}">Compare</a>`:''}<button class="slab plain" id="copy">Copy profile</button><button class="slab plain" id="dl">Download</button>${store.owner?`<a class="slab plain" href="#edit-${esc(s.id)}">Edit</a><button class="slab plain" id="del">Delete</button>`:''}</span></nav>
   <header class="hero"><div class="hg"></div><canvas class="hp" aria-hidden="true"></canvas><div class="hh"></div><div class="hsl" aria-hidden="true"></div>
    <span class="hno" aria-hidden="true">${pad(s.no)}</span>
    ${nameHtml('ghost')}
@@ -194,7 +194,7 @@ function renderStand(id){
    <button type="button" class="rushb">Hold the Stand to unleash it</button>
   </header>
   <div class="tape" aria-hidden="true"><div>${tapeText(s)}${tapeText(s)}</div></div>
-  ${s.appearance?`<section class="sec app"><div class="wrap"><div class="apt">${secTitle('Appearance','',L.face)}<div class="prose drop">${mdHtml(s.appearance)}</div></div>
+  ${s.appearance?`<section class="sec app"><div class="wrap"><div class="apt">${secTitle('Appearance','',L.face)}<div class="prose drop">${mdHtml(s.appearance.replace(/^\s*#+\s*appearance\s*\n+/i,''))}</div></div>
    <div class="aps" aria-hidden="true">${lens(s,'a','Fig. A')}${lens(s,'b','Fig. B')}${lens(s,'c','Fig. C')}<span class="apx"></span></div><span class="vj" aria-hidden="true">${kanji(JPW.appearance)}</span></div></section>`:''}
   ${s.main?.body||s.main?.title?`<section class="sec main"><div class="mgd" aria-hidden="true"></div><span class="mclip" aria-hidden="true"><svg class="mbu" viewBox="-500 -500 1000 1000" aria-hidden="true">${Array.from({length:44},(_,k)=>`<path d="${wedge(0,0,250+(k*37%90),500,k*Math.PI/22,.004,.02+(k%3)*.014)}" fill="var(--${k%2?'ac':'g2'})"/>`).join('')}</svg></span><div class="wrap">${secTitle('Main Ability',s.main.title,L.face)}<div class="mtx">${bodyHtml(s.main.body)}</div><div class="mring">${ring(s,s.main.title||s.name)}</div><span class="vj" aria-hidden="true">${kanji(JPW.main)}</span></div></section>`:''}
   ${(s.secondary||[]).map((x,k)=>`<section class="sec sub ${k%2?'alt':''}"><div class="sgd" aria-hidden="true"></div><div class="sem" aria-hidden="true">${em(s,'var(--pale)','var(--g1)',600)}</div><div class="wrap">${secTitle('Secondary Ability',x.title,L.face)}<div class="stx">${bodyHtml(x.body)}</div><span class="vj" aria-hidden="true">${kanji(JPW.secondary)}</span></div></section>`).join('')}
@@ -210,7 +210,7 @@ function renderStand(id){
   if(store.owner){$('#pimg').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)setImage('stand',s.id,f)};if($('#noimg'))$('#noimg').onclick=e=>ask(e.currentTarget,'Remove it?',()=>setImage('stand',s.id,null));
    $('#del').onclick=e=>ask(e.currentTarget,`Delete ${s.name}?`,async()=>{toast('Deleting…');await dropItem('stand',s.id,s.name);boom();location.hash='archive';toast(s.name+' deleted')})}
   $$('.plist .pi').forEach(li=>{const on=v=>$$('.dnode').forEach(n=>n.classList.toggle('hot',v&&n.dataset.p===li.dataset.p));li.onpointerenter=li.onfocus=()=>on(true);li.onpointerleave=li.onblur=()=>on(false)});
-  phProfile(s);watch();
+  $('#cardb').onclick=()=>cardSheet(s);demos(s);enliven($('.hero .hart'),s);phProfile(s);watch();
 }
 let io;function watch(){io?.disconnect();if(calm.matches||!('IntersectionObserver'in window))return;io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('play');secIn(e.target);io.unobserve(e.target)}}),phone()?{rootMargin:'0px 0px -12% 0px'}:{threshold:.18});$$('.sec').forEach(s=>io.observe(s))}
 
@@ -218,7 +218,7 @@ let io;function watch(){io?.disconnect();if(calm.matches||!('IntersectionObserve
 let draft=null;
 const TEMPLATE=`# STAND NAME\n*Stand Profile*\n\n**Stand Type:** Humanoid / Close-Range\n\n## Appearance\n\n\n\n## Main Ability — Title\n\n\n\n## Secondary Ability — Title\n\n\n\nIt can:\n- \n- \n\n## Limitations\n\n- \n- \n\n## Stand Parameters\n\n| Parameter | Grade |\n|---|:---:|\n| Destructive Power | C |\n| Speed | C |\n| Range | C |\n| Persistence | C |\n| Precision | C |\n| Development Potential | C |\n\n**Overall Characteristics:** \n`;
 const draftKey='stand-archive-draft';
-const saveDraft=()=>{try{localStorage.setItem(draftKey,JSON.stringify({...draft,art:''}))}catch{}};
+const saveDraft=()=>{try{localStorage.setItem(draftKey,JSON.stringify({...draft,art:'',themeNew:undefined}))}catch{}};
 function renderForm(id){
   const editing=id?find(id):null;
   if(id&&!editing){app.innerHTML='';return renderStand(id)}
@@ -242,6 +242,7 @@ function renderForm(id){
    <section class="fs"><h2>Limitations</h2>${T2('limitations','One per line, each starting with a dash',draft.limitations,7)}</section>
    <section class="fs"><h2>Parameters</h2><div class="gset">${PARAMS.map(p=>`<fieldset class="gr"><legend>${p[1]}</legend>${GRADES.map(g=>`<label><input type="radio" name="g-${p[0]}" id="g-${p[0]}-${GRADES.indexOf(g)}" value="${g}" ${draft.params[p[0]]===g?'checked':''}><span>${g}</span></label>`).join('')}</fieldset>`).join('')}</div></section>
    <section class="fs"><h2>Overall characteristics</h2>${T2('overall','Summary',draft.overall,4)}</section>
+   <section class="fs thm"><h2>Theme music</h2><p class="fnote">Plays on this Stand's page, and its user's, instead of the archive's own music. MP3, OGG, M4A or WAV, up to 15 MB.</p><div class="thr"><label class="slab plain thu"><input id="thf" type="file" accept="audio/*"><span id="thb">Choose a piece of music</span></label><button class="slab plain" type="button" id="thx">Remove it</button></div><audio id="tha" controls preload="none"></audio><output id="thm" aria-live="polite"></output></section>
    <section class="fs" id="exs" hidden><h2>Other sections</h2><div id="exl"></div></section>
   </div>
   <aside class="fside"><div class="fprev" id="prev"></div>
@@ -289,12 +290,16 @@ function renderForm(id){
     const id0=draft.id0;let id=slug(draft.name);if(id!==id0){let b=id,n=2;while(find(id))id=b+'-'+n++}
     const v={name:draft.name,jp:draft.jp||'',type:draft.type.trim(),appearance:draft.appearance,main:draft.main,secondary:draft.secondary.filter(x=>x.title||x.body),limitations:draft.limitations,params:draft.params,overall:draft.overall,extra:draft.extra||[],look:{...withLook(draft)},no:editing?editing.no:draft.no&&!all().some(x=>x.no===draft.no)?draft.no:Math.max(0,...all().map(x=>x.no))+1,updated:Date.now()};
     const hit=strike(phone()&&$('#dock .core')||$('#save'));$('#save').disabled=true;m.textContent='Saving to GitHub…';
-    try{await putItem('stand',id,v,{art:draft.art===draft.art0?undefined:draft.art,from:id0||undefined});
+    try{await putItem('stand',id,v,{art:draft.art===draft.art0?undefined:draft.art,theme:draft.themeNew,from:id0||undefined});
       try{localStorage.removeItem(draftKey)}catch{}await hit;if(!editing)fresh=id;cache=null;urls.clear();replaced=true;location.replace('#stand-'+id);toast(editing?'Changes saved':v.name+' is on file')}
     catch(err){Snd.voice('omg');$('#save').disabled=false;m.textContent='That did not save ('+(err?.message||err?.code||'unknown error')+'). Copy your text before leaving this page.'}};
   app.onpaste=async e=>{if(view.name!=='form')return;const f=[...(e.clipboardData?.files||[])].find(f=>f.type.startsWith('image/'));if(f){e.preventDefault();await useImage(f,prev)}};
-  subs();prev();phForm();
+  themeForm();subs();prev();phForm();
 }
+/* a piece of music of its own */
+function themeForm(){const show=()=>{const own=draft.themeNew!==undefined?draft.themeNew:draft.theme?artUrl(draft.theme):'';$('#thb').textContent=own?'Change the music':'Choose a piece of music';$('#thx').hidden=!own;$('#tha').hidden=!own;if(own&&$('#tha').dataset.s!==own.slice(0,80)+own.length){$('#tha').dataset.s=own.slice(0,80)+own.length;$('#tha').src=own}};draft.themeNew=undefined;show();
+ $('#thf').onchange=async e=>{const f=e.target.files[0],m=$('#thm');e.target.value='';if(!f)return;if(!f.type.startsWith('audio/')&&!/\.(mp3|ogg|m4a|wav|opus|aac|flac)$/i.test(f.name)){m.textContent='That is not a piece of music.';return}if(f.size>15*1048576){m.textContent=`That file is ${(f.size/1048576).toFixed(1)} MB. Keep it under 15.`;return}m.textContent='Reading it…';const r=new FileReader();r.onload=()=>{let d=r.result;if(!/^data:audio/.test(d))d='data:audio/'+(f.name.split('.').pop()||'mp3').toLowerCase()+';base64,'+d.slice(d.indexOf(',')+1);draft.themeNew=d;m.textContent=`${f.name}, ${(f.size/1048576).toFixed(1)} MB. It is saved with everything else.`;show()};r.onerror=()=>m.textContent='That file could not be read.';r.readAsDataURL(f)};
+ $('#thx').onclick=()=>{draft.themeNew='';$('#tha').pause();$('#thm').textContent='It goes when you save.';show()};$('#tha').onplay=()=>Snd.duck(.1,600)}
 /* shrink an uploaded picture so it stores and loads quickly; a transparent one is trimmed and treated as a cut-out */
 async function readImage(file){
   try{let im,url='';
@@ -347,11 +352,12 @@ function route(quiet){const was=view.name;
     document.body.classList.toggle('q',!!quiet);document.body.classList.toggle('tabin',tab===true);
     if(m=h.match(/^stand-(.+)$/)){view.name='stand';view.id=m[1];renderStand(m[1])}
     else if(m=h.match(/^user-(.+)$/)){view.name='user';view.id=m[1];renderUser(m[1])}
+    else if(PAGES[h.split('/')[0]]){view.name='page';view.id=h;PAGES[h.split('/')[0]](h.split('/').slice(1))}
     else if(m=h.match(/^duel(\/.*)?$/)){view.name='duel';view.id='';Duel.route(m[1])}
     else if((h==='newuser'||(m=h.match(/^edituser-(.+)$/)))&&store.owner){view.name='uform';view.id=m?m[1]:'';renderUserForm(view.id)}
     else if((h==='new'||(m=h.match(/^edit-(.+)$/)))&&store.owner){view.name='form';view.id=m?m[1]:'';renderForm(view.id)}
     else{const t=h==='users'||h==='newuser'?'users':'stands';if(t!==ui.tab){ui.tab=t;ui.kind='';ui.q=''}view.name='archive';view.id='';document.title='Stand Archive';renderArchive()}
-    shown=/form|duel/.test(view.name)?'':sig();if(!quiet)scrollTo(0,view.name==='archive'?keepY:0);document.body.dataset.view=view.name;if(view.name!=='stand'){io?.disconnect();weakIO?.disconnect()}
+    shown=/form|duel|page/.test(view.name)?'':sig();if(!quiet)scrollTo(0,view.name==='archive'?keepY:0);document.body.dataset.view=view.name;if(view.name!=='stand'){io?.disconnect();weakIO?.disconnect()}
     ground(view.name,!quiet);phRoute();if(!quiet){born=Date.now();arrive()}};
   if(quiet||!was||calm.matches)return go();
   if(was==='archive'&&/^#?(archive|users)?$/.test(location.hash)&&!turning)return swapTab(go);
@@ -362,6 +368,7 @@ let rz=0;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>fitAl
 document.fonts?.addEventListener?.('loadingdone',()=>fitAll());
 //STAGE//
 //DUEL//
+//MORE//
 //PHONE//
 /* the archive opens once its Stands are in, so nobody watches it assemble twice */
 let isOpen=false;

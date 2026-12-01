@@ -41,6 +41,7 @@ function phRoute(){if(!phone()){$('#dock')?.remove();$('#pbar')?.remove();$('#ho
     d.innerHTML=dk('stands','Stands',{href:'archive',on:!u})+dk('users','Users',{href:'users',on:u})+core(seek?'Close':'Search',`<svg class="ca" viewBox="-6 -8 262 206" aria-hidden="true">${arrowHead()}</svg>`,seek?'x':'')+(add?dk('add','Add',{href:u?'newuser':'new'}):dk('draw','Draw'))+'<b class="slot">Sound</b>'}
   else if(n==='stand')d.innerHTML=dk('back','Back')+dk('pages','Pages')+core('Hold',burst+em(x,'var(--ink)','var(--dc)',46),'hold')+dk('more','More')+'<b class="slot">Sound</b>';
   else if(n==='user'){const st=find(x?.stand);d.innerHTML=dk('back','Back')+dk('pages','Pages')+core(st?'Summon':'Poke',burst+em(x,'var(--ink)','var(--dc)',46),'')+dk('more','More')+'<b class="slot">Sound</b>'}
+  else if(n==='page'||n==='duel'&&/^#duel\/(road|legends)/.test(location.hash))d.innerHTML=dk('back','Back')+dk('stands','Stands',{href:'archive'})+core('Duel',burst+'<b class="dkj" aria-hidden="true">決</b>','vsc')+dk('users','Users',{href:'users'})+'<b class="slot">Sound</b>';
   else if(n==='duel')d.innerHTML=dk('back','Back')+dk('swap',location.hash==='#duel/cup'?'Skip':'Swap')+core('Fight',burst+'<b class="dkj" aria-hidden="true">決</b>','vsc')+dk('draw','Random')+'<b class="slot">Sound</b>';
   else d.innerHTML=dk('back','Back')+dk('pages','Parts')+core('Save',`<svg class="ca" viewBox="-6 -8 262 206" aria-hidden="true">${arrowHead()}</svg>`,'')+dk('eye','Preview')+'<b class="slot">Sound</b>';
   /* a ribbon straight back to the wall, from anywhere that is not it */
@@ -67,6 +68,7 @@ function dockEvents(d){let t=0,charged=false,down=false,skip=-999;
   d.addEventListener('click',e=>{const c=e.target.closest('[data-d]');if(!c)return;const k=c.dataset.d;
     if(layers.length&&k!=='core'&&!document.body.classList.contains('seek')){e.preventDefault();history.back();if(k==='pages'||k==='more'||k==='eye')return;}
     if(k==='back')return setTimeout(phBack,layers.length?60:0);
+    if(view.name==='page'||$('.vs-road,.vs-gal')||view.name==='duel'&&location.hash==='#duel/road'){if(k==='core')$('#vagain')?$('#vagain').click():location.hash='duel';return}
     if(view.name==='duel'){if($('.vs-cup')){if(k==='draw')$('#cnew')?.click();if(k==='swap')$('#cskip')?.click();if(k==='core')($('#cgo')||$('#cnew2'))?.click();return}if(k==='draw')($('#vrand')||$('.ve-b a:nth-child(3)'))?.click();if(k==='swap')($('#vswap')||$('.ve-b a:nth-child(2)'))?.click();if(k==='core')($('#vgo')||$('#vagain'))?.click();return}
     if(k==='draw')return drawOne();
     if(k==='stands'||k==='users'){if(c.classList.contains('on')&&!document.body.classList.contains('seek')){e.preventDefault();scrollTo({top:0,behavior:'smooth'});Snd.syn.whoosh(-1)}return}

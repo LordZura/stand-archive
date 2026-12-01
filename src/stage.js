@@ -22,7 +22,7 @@ function wipe(to,then){
 
 /* ---- what each screen does when it arrives ---- */
 function arrive(){
-  hush();stir();const n=view.name;if(n==='duel')return;Snd.scene('site');
+  hush();stir();const n=view.name;if(n==='duel')return;{const z=who(),st=z&&(z.kind==='user'?find(z.stand):z);if(st&&st.theme){Snd.own('own:'+st.theme,artUrl(st.theme));Snd.scene('own:'+st.theme,{top:true,in:.4,out:.4})}else Snd.scene('site')}
   if(n==='archive'){Snd.mood('full');
     for(let i=0;i<5;i++)beat(160+i*85,()=>Snd.syn.tap());
     $$('.mp').forEach((m,i)=>beat(420+i*130,()=>{Snd.syn.thud();shake(5,200,$('.mast'));FX.burst(mid(m),9,420)}));beat(900,()=>Snd.syn.beam());
@@ -45,7 +45,7 @@ const cardOf=c=>c.dataset.kind==='user'?findUser(c.dataset.id):find(c.dataset.id
 function loose(){Snd.syn.strike();const a=$('.ah');if(!a||still())return;const p=mid(a);a.animate([{translate:'0 0'},{translate:'-26px 0',offset:.3},{translate:'34px 0',offset:.5},{translate:'0 0'}],{duration:520,easing:'ease-out'});FX.burst({x:p.x+80,y:p.y},20,700);FX.lines({x:p.x+90,y:p.y},380,pal[2],40);shake(5,220,$('.arrow'))}
 
 /* ---- painted ground follows the page, and takes on the colours of whatever Stand you point at ---- */
-function ground(n,instant){
+function ground(n,instant){if(n==='page'){$('#bgs').style.visibility='';return}
   if(n==='stand'||n==='user'){const s=who();if(s)pal=palOf(s);$('#bgs').style.visibility='hidden';return}
   if(n==='duel'){$('#bgs').style.visibility='hidden';return}
   $('#bgs').style.visibility='';

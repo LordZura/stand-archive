@@ -1,6 +1,6 @@
 # Stand Duel
 
-Two Stand Users, each with their Stand behind them, fight on their own in a room full of things. The viewer picks the fighters and the place and watches. No server, no AI, no libraries.
+Stand Users, each with their Stand behind them, fight on their own in a room full of things: one against one, or several at once. The viewer picks the fighters and the place and watches. No server, no AI, no libraries.
 
 `src/duel/`
 
@@ -15,7 +15,10 @@ Two Stand Users, each with their Stand behind them, fight on their own in a room
 | `world.js` | What each place's events look and sound like. |
 | `modes.js` | The modes: pure rules on top of `sim.js`. |
 | `match.js` | The modes on screen: who is in and out, cards, the bomb, room changes, the tournament. |
-| `legends.js` | The originals (Star Platinum): only in the Legends mode, never in `site/data`. Pictures in `site/legends/`. |
+| `legends.js` | The originals, with what they can do and what they say: only in the Legends mode, never in `site/data`. Pictures in `site/legends/`. |
+| `extra.js` | What is drawn on top: wounds (`worn`), scars on the room (`remember`), full-page pictures (`CUT`, `cutin`), what they say (`bubble`), abilities that meet (`meeting`, `counter`), erased time, presence (`aura`), the dark, the Arrow, Kira's theme, and the legends' events. |
+| `road.js` | The Road: eight fights, carried wounds, gifts, and the drawings of the Unfiled (`BEASTS`). |
+| `tools.js` | Settings, loop, the legends' book, video of a moment, manga page. |
 | `draw.js` | Cut pictures, things, fists, painted places. |
 | `reel.js` | What is worth remembering afterwards (`best`), its pictures (`stills`) and clips (`clip`): the same seed is run again to that moment. |
 | `file.js` | The fighter file on the challenge screen: every move in words (`MOVES`) and the numbers a fight uses, read from the fighter. |
@@ -41,6 +44,24 @@ Add `places/<id>.js` (`setup`, `step`, anything it needs in `S.pd`) and `stages/
 
 One entry in `legends.js` (grades as printed in the story), a kit, a user file, two pictures in `site/legends/`. `kit.brink` is asked at 10% health. `vox` in its look says which clip belongs to what (`site/sounds`), recordings from the anime only.
 
+A legend that can move in stopped time gives `wakes`, `limit` and `land` (see `_time.js`); while `S.stop.both` is true both of them fight in there and nothing else moves. Time that is taken away: `f.void` (the fighter is untouchable and steps through `kit.voided`), everybody else faces `D.phantom`, and `S.erase` says how long; short ones are skipped on screen (`skipped` in `extra.js`).
+
+## More than two
+
+`S.F` holds everybody at a fixed index (`f.i`), `S.U` whoever is still in, `f.side` is 0 or 1, `f.o` who they are facing (`face` picks again when they are free). `S.over.win` is a side. Loops over fighters in kits, places and modes use `S.U`; per-fighter arrays have eight places (`D.HT()`). A mode with `on` puts several on the floor (`squad` in `modes.js`): `more` says the fight is not over yet, `fallen` queues the next one, `D.join` brings them in. Friends cannot hurt each other. On screen `g.N`, `g.sides`, `g.L2` (first index of each side), `lead(g, side)`, `many(g)`.
+
+## A tenth left
+
+`corner` in `sim.js`: ten seconds of `CORNER[style]`, chosen by the user (`corner` in the archive), their file, or their grades. Each costs about what it gives.
+
+## Requiem
+
+`REQ` in `modes.js`, one entry per Stand id (`struck`, `hit`, `step`, `start`), `any` for the rest; `REQSAY` in `extra.js` for the words.
+
+## Creatures
+
+`kits/zz-unfiled.js`, kits with `beast: true`. Only on the Road.
+
 ## A new user
 
 Users come from the archive by themselves, replacing the stand-in. `users/<id>.js` adds instincts (`adapt`, `feint`, `maker`) and the face. The file name must match the user's id, which follows the name.
@@ -58,6 +79,10 @@ EVOLUTION: one entry in `DEF` per creation (`c` near/far/set/wear, `bp` what the
 ## Music
 
 `Snd.scene(name)` in `src/snd.js` fades from one piece to another: `site`, `menu` (challenge screen and training), `fight`, `end`. The menu piece goes muffled during the opening, the fight piece starts on the gong, the record slows with the last blow. `TR` says which file and how early a piece starts over under itself.
+
+## Records
+
+`src/post.js` sends what a fair duel was (who, where, seed) to a public line (ntfy.sh); `tools/post.js`, run hourly by `.github/workflows/post.yml`, fights it again with today's grades, counts it, and writes `record.json` to the branch `records`. It also fights every pair once an hour. Letters from the assessment arrive the same way, sealed with the key in `site/data/mailbox.json`, and go to the branch `inbox`.
 
 ## Links
 

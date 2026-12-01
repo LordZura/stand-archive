@@ -46,9 +46,10 @@ const artExt=src=>(src.match(/^data:image\/(\w+)/)||[])[1]==='jpeg'?'jpg':(src.m
 const artName=(kind,id,src)=>`art/${kind==='user'?'user-':''}${id}-${Date.now().toString(36)}.${artExt(src)}`;
 const nextNo=l=>Math.max(0,...l.map(x=>x.no||0))+1;
 /* v: the entry. art: undefined keeps the picture, '' removes it, a data: address replaces it. from: its old id when renamed. */
-function putInto(d,files,kind,id,v,{art,from=id}={}){const l=d[KIND[kind]],i=l.findIndex(x=>x.id===from),old=i<0?null:l[i];
+function putInto(d,files,kind,id,v,{art,theme,from=id}={}){const l=d[KIND[kind]],i=l.findIndex(x=>x.id===from),old=i<0?null:l[i];
   const{id:_,found,missing,example,artPath,art:__,...rest}=v,x={id,...rest,art:old?.art||''};
   if(art!==undefined){if(old?.art)files[old.art]=null;x.art='';if(art){const p=artName(kind,id,art);files[p]=art;x.art=p}}
+  if(kind==='stand'){x.theme=old?.theme||'';if(theme!==undefined){if(old?.theme)files[old.theme]=null;x.theme='';if(theme){const p=`audio/${id}-${Date.now().toString(36)}.${(q=>({mpeg:'mp3',mp4:'m4a',wave:'wav'})[q]||q||'mp3')((theme.match(/^data:audio\/(?:x-|vnd\.)?(\w+)/)||[])[1])}`;files[p]=theme;x.theme=p}}if(!x.theme)delete x.theme}
   if(!x.no)x.no=old?.no||nextNo(l);x.updated=Date.now();
   if(i<0)l.push(x);else l[i]=x;l.sort((a,b)=>a.no-b.no);
   if(kind==='stand'&&from!==id)for(const u of d.users)if(u.stand===from)u.stand=id;
@@ -71,7 +72,7 @@ const all=()=>build().stands,users=()=>build().users,find=id=>all().find(s=>s.id
 const usersOf=id=>users().filter(u=>u.stand===id);
 let shown='';const stampOf=x=>[x.id,x.no,x.updated,x.artPath].join();
 const sig=()=>store.owner+(view.name==='stand'?(x=>x?stampOf(x)+usersOf(x.id).map(stampOf):'')(find(view.id)):view.name==='user'?(x=>x?stampOf(x)+(find(x.stand)?.updated||''):'')(findUser(view.id)):JSON.stringify([...all(),...users()].map(stampOf)));
-function refresh(){cache=null;if(turning||!view.name||/form|duel/.test(view.name))return;if(sig()===shown&&!(view.name==='stand'&&!find(view.id))&&!(view.name==='user'&&!findUser(view.id)))return;const q=document.activeElement?.id==='q',y=scrollY;route(true);if(q)$('#q')?.focus();scrollTo(0,y)}
+function refresh(){cache=null;if(turning||!view.name||/form|duel|page/.test(view.name))return;if(sig()===shown&&!(view.name==='stand'&&!find(view.id))&&!(view.name==='user'&&!findUser(view.id)))return;const q=document.activeElement?.id==='q',y=scrollY;route(true);if(q)$('#q')?.focus();scrollTo(0,y)}
 /* ---- the owner's key ---- */
 function keyPanel(){const p=document.createElement('div');p.className='keyp';p.innerHTML=store.owner?`<div class="keyc" role="dialog" aria-label="Owner"><h2>Signed in</h2><p>You can add, edit and delete. Every change is saved to <b>github.com/${REPO.owner}/${REPO.name}</b>.</p><div class="keyb"><button class="slab plain" id="kout">Sign out</button><button class="slab plain" id="kx">Close</button></div></div>`
  :`<div class="keyc" role="dialog" aria-label="Owner sign in"><h2>Owner sign in</h2><ol><li><a class="slab plain" target="_blank" rel="noopener" href="https://github.com/settings/personal-access-tokens/new?name=Stand%20Archive&description=Edit%20the%20Stand%20Archive&contents=write&expires_in=366">Make a key on GitHub</a></li><li>Under <b>Repository access</b> choose <b>Only select repositories</b>, then <b>${REPO.name}</b>. Under <b>Permissions</b> make sure <b>Contents</b> says <b>Read and write</b>.</li><li>Generate it, copy it and paste it here.</li></ol><form id="kf"><label class="vh" for="kk">Key</label><input id="kk" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…"><button class="slab">Sign in</button></form><p class="ksm" id="kmsg" aria-live="polite">The key stays in this browser and is only ever sent to GitHub. Don't sign in on a shared computer.</p><button class="slab plain" id="kx" type="button">Close</button></div>`;

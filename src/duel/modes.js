@@ -32,16 +32,16 @@ const CARDS={
  temperance:{jp:'節制',name:'Temperance',line:'Every blow lands half as hard.',on(S){S.fury=.5},off(S){S.fury=1}},
  tower:{jp:'塔',name:'The Tower',line:'The sky is full of things.',step(S,t){if(t%46===20&&S.obs.length<30)D.mk(S,DROP[Math.floor(S.rand()*DROP.length)],2+S.rand()*14,.7,{vx:(S.rand()-.5)*5,vy:4,w:(S.rand()-.5)*9})}},
  lovers:{jp:'恋人',name:'The Lovers',line:'They cannot stay apart.',step(S){const[a,b]=S.F,d=norm(b.x-a.x,b.y-a.y),l=len(b.x-a.x,b.y-a.y);if(l>2.4){for(const[f,k]of[[a,1],[b,-1]])if(!f.hang){f.vx+=d[0]*k*.16;f.vy+=d[1]*k*.13}}}},
- justice:{jp:'正義',name:'Justice',line:'What is left is shared evenly.',on(S){const k=(frac(S.F[0])+frac(S.F[1]))/2;for(const f of S.F)f.hp=Math.max(1,f.maxhp*k)}},
+ justice:{jp:'正義',name:'Justice',line:'What is left is shared evenly.',on(S){const k=(frac(S.F[0])+frac(S.F[1]))/2;for(const f of S.U)f.hp=Math.max(1,f.maxhp*k)}},
  devil:{jp:'悪魔',name:'The Devil',line:'What you take, you keep.',hit(S,f,info,d,a){if(a&&a!==f)a.hp=Math.min(a.maxhp,a.hp+d*.4)}},
- moon:{jp:'月',name:'The Moon',line:'Nobody sees far.',on(S){for(const f of S.F){f.was={react:f.react,acc:f.acc,smart:f.smart};f.react*=1.8;f.acc*=.82;f.smart*=.6}},off(S){for(const f of S.F)if(f.was){Object.assign(f,f.was);f.was=null}}},
- sun:{jp:'太陽',name:'The Sun',line:'Nobody tires.',step(S){for(const f of S.F)f.energy=Math.min(100,f.energy+.55)}},
- wheel:{jp:'運命の輪',name:'Wheel of Fortune',line:'They are each where the other was.',on(S){const[a,b]=S.F;for(const f of S.F)if(f.act)cancel(S,f);for(const k of['x','y','vx','vy']){const t=a[k];a[k]=b[k];b[k]=t}for(const f of S.F){f.sx=f.x;f.sy=f.y;f.inv=Math.max(f.inv,16);f.launched=0}}},
- world:{jp:'世界',name:'The World',line:'They are somewhere else.',on(S){const l=Object.keys(D.places).filter(k=>k!==S.place.id);move(S,l[Math.floor(S.rand()*l.length)],0);for(const f of S.F)f.inv=Math.max(f.inv,30)}},
+ moon:{jp:'月',name:'The Moon',line:'Nobody sees far.',on(S){for(const f of S.U){f.was={react:f.react,acc:f.acc,smart:f.smart};f.react*=1.8;f.acc*=.82;f.smart*=.6}},off(S){for(const f of S.U)if(f.was){Object.assign(f,f.was);f.was=null}}},
+ sun:{jp:'太陽',name:'The Sun',line:'Nobody tires.',step(S){for(const f of S.U)f.energy=Math.min(100,f.energy+.55)}},
+ wheel:{jp:'運命の輪',name:'Wheel of Fortune',line:'They are each where the other was.',on(S){const[a,b]=S.F;for(const f of S.U)if(f.act)cancel(S,f);for(const k of['x','y','vx','vy']){const t=a[k];a[k]=b[k];b[k]=t}for(const f of S.U){f.sx=f.x;f.sy=f.y;f.inv=Math.max(f.inv,16);f.launched=0}}},
+ world:{jp:'世界',name:'The World',line:'They are somewhere else.',on(S){const l=D.open().filter(k=>k!==S.place.id);move(S,l[Math.floor(S.rand()*l.length)],0);for(const f of S.U)f.inv=Math.max(f.inv,30)}},
  judgement:{jp:'審判',name:'Judgement',line:'Whoever has less left wakes up.',on(S){const f=frac(S.F[0])<=frac(S.F[1])?S.F[0]:S.F[1];f.kit.awaken?.(S,f);rouse(S,f);f.energy=Math.min(100,f.energy+40);ev(S,{e:'awaken',i:f.i,x:f.x,y:f.y})}},
- chariot:{jp:'戦車',name:'The Chariot',line:'Everything happens sooner.',on(S){for(const f of S.F){f.was={cruise:f.cruise,pace:f.pace,cad:f.cad};f.cruise*=1.35;f.pace*=1.7;f.cad*=.7}},off(S){for(const f of S.F)if(f.was){Object.assign(f,f.was);f.was=null}}},
+ chariot:{jp:'戦車',name:'The Chariot',line:'Everything happens sooner.',on(S){for(const f of S.U){f.was={cruise:f.cruise,pace:f.pace,cad:f.cad};f.cruise*=1.35;f.pace*=1.7;f.cad*=.7}},off(S){for(const f of S.U)if(f.was){Object.assign(f,f.was);f.was=null}}},
  death:{jp:'死神',name:'Death',line:'The next solid blow counts three times.',on(S){S.m.scythe=true},pre:1,off(S){S.m.scythe=false}},
- star:{jp:'星',name:'The Star',line:'Both get a little back.',on(S){for(const f of S.F)f.hp=Math.min(f.maxhp,f.hp+f.maxhp*.12)}},
+ star:{jp:'星',name:'The Star',line:'Both get a little back.',on(S){for(const f of S.U)f.hp=Math.min(f.maxhp,f.hp+f.maxhp*.12)}},
  magician:{jp:'魔術師',name:'The Magician',line:'Everything loose gets up and goes.',step(S,t){if(t%150!==30)return;for(const b of S.obs){if(D.stat(b)||b.rope)continue;D.wake(b);const f=S.F[S.rand()<.5?0:1],d=norm(f.x-b.x,f.y-b.y-.5),v=Math.min(14,15/Math.sqrt(.6+b.m*.3));b.vx=d[0]*v;b.vy=d[1]*v-2;b.owner=-1;b.fly=0}}},
  hermit:{jp:'隠者',name:'The Hermit',line:'There is not much room.',step(S,t,left){const k=Math.min(1,t/60,left/40)*4.2;S.L=k;S.R=W-k;for(const b of S.obs)if(!D.stat(b)){D.wake(b);b.x=clamp(b.x,S.L+.1,S.R-.1)}},off(S){S.L=0;S.R=W}}};
 function grav(S){const p=S.place;S.gy=G;S.uy=UG;for(const b of S.obs)if(!D.stat(b))D.wake(b)}
@@ -61,15 +61,9 @@ D.mode('bomb',{id:'bomb',start(S){S.m={h:S.rand()<.5?0:1,t:0,fuse:540+Math.floor
  hit(S,f,info,d,a){const m=S.m;if(m.wait>0||m.cd>0||!a||a===f||a.i!==m.h||d<2||!/^(punch|barrage|finish|hammer|medium|longarm|spike|orb|weapon|release|clash|ownfist|body)$/.test(info.kind))return;m.h=f.i;m.cd=info.kind==='barrage'?95:55;bump(a,'handed');ev(S,{e:'bomb pass',i:f.i,x:f.x,y:f.y,left:m.fuse-m.t})},
  mood:(S,f)=>S.m.wait>0?0:S.m.h===f.i?.85:-.75});
 
-/* ---------- all over the place ---------- */
-/* the room is another room every fifteen seconds */
-const STAY=15*60;
-D.mode('tour',{id:'tour',start(S){const r=D.mul(S.cfg.seed^0x2545f491),l=Object.keys(D.places).filter(k=>k!==S.cfg.place);for(let i=l.length-1;i>0;i--){const j=Math.floor(r()*(i+1)),t=l[i];l[i]=l[j];l[j]=t}S.m={l,n:0,t:0}},
- step(S){const m=S.m;if(S.over)return;m.t++;if(m.t===STAY-70)ev(S,{e:'leaving'});if(m.t<STAY||S.clash)return;m.t=0;move(S,m.l[m.n++%m.l.length],0);for(const f of S.F)f.inv=Math.max(f.inv,24)}});
-
 /* ---------- through the wall ---------- */
 /* an ordinary duel, except that a wall only takes so much. Whoever is driven through one goes on into the next room, and so does the fight */
-D.mode('walls',{id:'walls',start(S){const r=D.mul(S.cfg.seed^0x5bd1e995),l=Object.keys(D.places).filter(k=>k!==S.cfg.place);for(let i=l.length-1;i>0;i--){const j=Math.floor(r()*(i+1)),t=l[i];l[i]=l[j];l[j]=t}S.m={l,n:0,pos:0,ids:{0:S.cfg.place},mem:{},wall:[100,100],hole:[null,null],go:false}},
+D.mode('walls',{id:'walls',start(S){const r=D.mul(S.cfg.seed^0x5bd1e995),l=D.open().filter(k=>k!==S.cfg.place);for(let i=l.length-1;i>0;i--){const j=Math.floor(r()*(i+1)),t=l[i];l[i]=l[j];l[j]=t}S.m={l,n:0,pos:0,ids:{0:S.cfg.place},mem:{},wall:[100,100],hole:[null,null],go:false}},
  /* which room is on the other side */
  beyond(m,k){const p=m.pos+(k?1:-1);return m.ids[p]??m.l[m.n%m.l.length]},
  step(S){const m=S.m;if(m.go){if(S.F.some(f=>f.pass))S.lull=Math.max(S.lull,4);else{m.go=false;S.lull=0;ev(S,{e:'through'})}return}
@@ -84,4 +78,68 @@ D.mode('walls',{id:'walls',start(S){const r=D.mul(S.cfg.seed^0x5bd1e995),l=Objec
 /* ---------- against a legend ---------- */
 /* one of the originals, exactly as strong as they were. Whoever falls on the other side is replaced */
 D.mode('legend',{...relay({rest(S,o){if(o.i===1){o.energy=Math.min(100,o.energy+10);o.vx*=.4}}}),id:'legend'});
+/* and one against another */
+D.mode('myth',{...relay(),id:'myth'});
+
+/* ---------- side by side ---------- */
+/* everybody on the floor at once. Whoever falls is replaced, if there is anybody left to replace them */
+const left_=(S,side)=>S.cfg.teams[side].length-S.m.next[side];
+const squad=(x={})=>({squad:true,
+ on:cfg=>(cfg.on||x.on||[2,2]).map((n,s)=>Math.max(1,Math.min(n,cfg.teams[s].length))),
+ start(S){const on=this.on(S.cfg);S.m={next:[...on],at:S.F.map(f=>f.rank),wait:[],lost:[[],[]],on};x.start?.(S)},
+ /* not over while there is somebody to come in */
+ more:(S,f)=>left_(S,f.side)>0||S.m.wait.some(w=>S.F[w.i].side===f.side),
+ fallen(S,f,info){const m=S.m;m.lost[f.side].push({i:f.i,n:m.at[f.i],t:S.t});if(left_(S,f.side)>0){m.wait.push({i:f.i,n:m.next[f.side]++,t:x.gap||100});if(!S.U.some(q=>q.side===f.side))S.lull=Math.max(S.lull,x.gap||100)}x.fallen?.(S,f,info)},
+ step(S){const m=S.m;if(S.over)return;for(const w of m.wait)w.t--;const go=m.wait.filter(w=>w.t<=0);if(go.length){m.wait=m.wait.filter(w=>w.t>0);for(const w of go){const side=S.F[w.i].side,f=D.join(S,w.i,S.cfg.teams[side][w.n]);m.at[w.i]=w.n;x.enter?.(S,f);if(S.t-S.t0>40*60){S.t0=S.t-20*60;S.sudden=false;S.L=0;S.R=W;S.heat=1}ev(S,{e:'join',i:w.i,n:w.n,x:f.x,y:f.y})}}x.step?.(S)}});
+D.mode('duo',{...squad(),id:'duo'});
+/* the road: carried wounds, and whatever was picked up on the way */
+D.mode('road',{...squad({gap:70,start(S){const c=S.cfg;S.F.forEach(f=>{if(f.side)return;const k=c.carry?.[f.rank];if(k!==undefined)f.hp=Math.max(1,Math.round(f.maxhp*k))});for(const f of S.F)gifts(S,f)},enter:(S,f)=>gifts(S,f)}),id:'road'});
+function gifts(S,f){const g=S.cfg.gifts;if(f.side){const l=S.cfg.level||0;f.maxhp=Math.round(f.maxhp*(1+l*.06));f.hp=f.maxhp;f.dealK*=1+l*.035;return}if(!g)return;if(g.power)f.dealK*=1+.12*g.power;if(g.guard)f.takeK*=Math.pow(.88,g.guard);if(g.speed){f.cruise*=1+.08*g.speed;f.pace*=1+.06*g.speed}if(g.energy){f.regen*=1+.2*g.energy;f.energy=Math.min(100,f.energy+15*g.energy)}if(g.eye){f.smart=Math.min(.98,f.smart+.06*g.eye);f.react=Math.max(4,f.react-g.eye)}if(g.awake&&S.t<2){f.kit.awaken?.(S,f);rouse(S,f);f.awake=Math.min(f.awake,420)}}
+
+/* ---------- lights out ---------- */
+/* every so often, and nobody knows when. In the dark everyone guesses a little more, unless they shine */
+const DIM={react:1.7,acc:.8,smart:.62,evade:.5};
+const dim=(f,on)=>{for(const k in DIM){if(on)f[k]*=DIM[k];else f[k]/=DIM[k]}f.dim=on};
+D.mode('dark',{id:'dark',start(S){S.m={dark:false,t:480+Math.floor(S.rand()*260),n:0}},
+ step(S){const m=S.m;if(S.over){if(m.dark){m.dark=false;for(const f of S.F)if(f.dim)dim(f,false);ev(S,{e:'lights',on:true})}return}if(S.stop||S.lull)return;m.t--;
+  if(!m.dark&&m.t===48)ev(S,{e:'flicker'});
+  if(m.t<=0){m.dark=!m.dark;m.t=m.dark?330+Math.floor(S.rand()*220):560+Math.floor(S.rand()*420);m.n+=m.dark?1:0;ev(S,{e:'lights',on:!m.dark})}
+  for(const f of S.U){const want=m.dark&&!(f.awake>0)&&!f.req;if(want!==!!f.dim)dim(f,want)}}});
+
+/* ---------- the arrow ---------- */
+/* it falls into the fight. Whoever it goes through is something else for a while, and there is no answer to that */
+const REQLEN=22*60,hitAll=(S,f,o,d,kind,x,y,dx,dy,more={})=>{o.lastBy=f.i;return hurt(S,o,d,{extra:d,by:f.i,kind,x,y,dx,dy,force:.6,through:true,...more})};
+const REQ={
+ /* nothing that reaches it is lost, and all of it goes into every blow */
+ claymore:{struck(S,f,d,info,a){if(!a||a===f)return d*.2;f.k.reqE=Math.min(900,(f.k.reqE||60)+d);if(S.t-(f.k.reqT||-99)>14){f.k.reqT=S.t;ev(S,{e:'reqeat',i:f.i,x:info.x,y:info.y,d:f.k.reqE})}return 0},
+  hit(S,f,o,d,info){if(info.req)return;const e=Math.min(170,30+(f.k.reqE||60)*.22);o.hp-=e;ev(S,{e:'reqhit',i:f.i,o:o.i,x:info.x,y:info.y,d:e})},
+  step(S,f,o){if(f.req.t%170===60&&!S.over){const l=len(o.x-f.x,o.y-f.y);ev(S,{e:'reqwave',i:f.i,x:f.x,y:f.y,r:l});if(!o.inv&&l<11){const d=norm(o.x-f.x,o.y-f.y);hitAll(S,f,o,50+(f.k.reqE||60)*.12,'release',o.x,o.y,d[0],d[1]-.2,{launch:15,stun:20,req:true})}}}},
+ /* it does not need a use to understand what something is for */
+ evolution:{step(S,f,o){const q=f.req;if(q.t%26===0&&!S.over){let best=null;for(const b of S.obs){if(b.dead||b.held>=0||b.q_===q||b.fix)continue;const s=b.m+S.rand()*4;if(!best||s>best.s)best={b,s}}
+   const b=best?best.b:S.obs.length<34?D.mk(S,'bolt',f.sx,f.sy):null;if(b){b.q_=q;q.n=(q.n||0)+1;b.held=-1;b.stuck=0;if(b.rope)D.cut(S,b,f.i);D.wake(b);b.sharp=Math.max(b.sharp,.9);b.hard=1;b.hp=b.maxhp=Math.max(b.maxhp,300);b.home=S.t+110;b.owner=f.i;b.ownT=S.t;b.evo=true;b.vy=-6;ev(S,{e:'reqmake',i:f.i,x:b.x,y:b.y,type:b.type})}}
+  for(const b of S.obs){if(!b.home||b.dead)continue;if(S.t>b.home){b.home=0;b.q_=null;continue}if(S.t<b.home-95)continue;const d=norm(o.x-b.x,o.y-b.y),v=15;b.vx+=(d[0]*v-b.vx)*.13;b.vy+=(d[1]*v-b.vy)*.13;b.fly=9;b.owner=f.i;b.ownT=S.t-30;b.hitT[f.i]=S.t}},
+  hit(S,f,o,d,info){if(info.kind==='object'&&!info.req){const e=26;o.hp-=e;ev(S,{e:'reqhit',i:f.i,o:o.i,x:info.x,y:info.y,d:e})}}},
+ /* every direction there is belongs to it */
+ parallax:{struck(S,f,d,info,a){if(!a||a===f)return 0;if(info.req)return 0;const n=norm(a.x-f.x,a.y-f.y);ev(S,{e:'reqturn',i:f.i,x:f.x+n[0],y:f.y+n[1],dx:n[0],dy:n[1]});hurt(S,a,d*1.5,{extra:d*1.5,by:f.i,kind:'ownfist',x:a.x-n[0]*.6,y:a.y-n[1]*.6,dx:n[0],dy:n[1],stun:info.stun||6,force:.4,req:true,through:true});return 0},
+  step(S,f,o){if(S.over)return;for(const b of S.obs){if(b.dead||b.fix||b.held>=0||b.rope||b.owner===f.i)continue;if(len(b.x-f.x,b.y-f.y)<3.2&&len(b.vx,b.vy)>3){const d=norm(o.x-b.x,o.y-b.y),v=len(b.vx,b.vy)*1.25;b.vx=d[0]*v;b.vy=d[1]*v;b.owner=f.i;b.ownT=S.t-30}}
+   if(f.req.t%64===20&&o.inv<=0){const a=S.rand()*6.283,c=[[1,0],[-1,0],[0,1],[0,-1]][Math.floor(S.rand()*4)];void a;if(o.act)cancel(S,o);o.vx=c[0]*19;o.vy=c[1]*19;o.launched=50;o.hang=0;o.lastBy=f.i;o.stun=Math.max(o.stun,14);ev(S,{e:'reqthrow',i:f.i,o:o.i,x:o.x,y:o.y,dx:c[0],dy:c[1]})}}},
+ /* it trades anything for anything: wounds, places, strength */
+ crossfade:{start(S,f,o){trade(S,f,o)},step(S,f,o){const q=f.req;if(S.over)return;if(q.t%150===75){if(frac(o)>frac(f)+.02)trade(S,f,o);else{for(const k of['x','y']){const t=f[k];f[k]=o[k];o[k]=t}f.sx=f.x;f.sy=f.y;if(o.act)cancel(S,o);o.stun=Math.max(o.stun,26);o.takeK*=1.25;ev(S,{e:'reqswap',i:f.i,x:f.x,y:f.y,x2:o.x,y2:o.y,what:'place'})}}
+   if(q.t%34===0&&!o.inv&&len(o.x-f.x,o.y-f.y)<16){const d=norm(o.x-f.x,o.y-f.y);hitAll(S,f,o,17,'orb',o.x-d[0]*.5,o.y-d[1]*.5,d[0],d[1],{stun:5})}}},
+ /* anything else: simply more of everything */
+ any:{step(S,f,o){f.energy=100;if(f.req.t%8===0)for(const k in f.cd)if(f.cd[k]>0&&f.cd[k]<1e5)f.cd[k]=Math.max(0,f.cd[k]-14)},hit(S,f,o,d,info){if(info.req)return;const e=Math.min(40,d*.8);o.hp-=e}}};
+function trade(S,f,o){const a=frac(f),b=frac(o);f.hp=Math.max(1,f.maxhp*Math.max(a,b));o.hp=Math.max(1,o.maxhp*Math.min(a,b));ev(S,{e:'reqswap',i:f.i,x:f.x,y:f.y,x2:o.x,y2:o.y,what:'wounds'})}
+function ascend(S,f){const R=REQ[f.spec.stand.id]||REQ.any,o=foe(S,f);settle(S,f);if(o.act)cancel(S,o);f.req={t:0,struck:R.struck,R};f.was=null;f.dealK*=1.9;f.takeK*=.3;f.regen*=2.4;f.cruise*=1.22;f.pace*=1.6;f.energy=100;f.hp=Math.min(f.maxhp,f.hp+f.maxhp*.25);f.inv=Math.max(f.inv,96);f.chill=f.bound=f.stun=0;if(!f.awoke)f.kit.awaken?.(S,f);rouse(S,f);f.awake=REQLEN;for(const k in f.cd)if(f.cd[k]<1e5)f.cd[k]=0;S.lull=Math.max(S.lull,110);const d=norm(o.x-f.x,o.y-f.y);o.vx=d[0]*13;o.vy=d[1]*8-3;bump(f,'requiem');ev(S,{e:'requiem',i:f.i,x:f.x,y:f.y});R.start?.(S,f,o)}
+function descend(S,f){f.req=null;f.dealK/=1.9;f.takeK/=.3;f.regen/=2.4;f.cruise/=1.22;f.pace/=1.6;f.awake=0;for(const b of S.obs){b.home=0}ev(S,{e:'reqend',i:f.i,x:f.x,y:f.y})}
+D.REQ=REQ;
+D.mode('requiem',{id:'requiem',start(S){S.m={arrow:null,t:620+Math.floor(S.rand()*320),n:0}},
+ step(S){const m=S.m;for(const f of S.U)if(f.req){if(!S.lull)f.req.t++;if(!S.over&&!S.lull)f.req.R.step?.(S,f,foe(S,f));if(f.req&&f.req.t>=REQLEN&&!S.clash){descend(S,f);m.t=540}}
+  if(S.over||S.lull||S.stop||S.clash)return;const up=S.U.some(f=>f.req);
+  if(!m.arrow){if(up)return;if(--m.t<=0){m.arrow={x:W/2+(S.rand()-.5)*9,y:-1.5,vy:.6,t:0,a:0};m.n++;ev(S,{e:'arrow',x:m.arrow.x,y:1})}return}
+  const a=m.arrow;a.t++;if(a.t>70){const ty=3+2.6*Math.abs(D.sin(a.t*.011+m.n));a.y+=clamp(ty-a.y,-.045,.045);a.x+=D.sin(a.t*.017+m.n*2)*.022;a.x=clamp(a.x,S.L+1.2,S.R-1.2)}else a.y+=(1.6-a.y)*.05;
+  /* both of them know what it is */
+  for(const f of S.U){if(f.stun>0||f.bound>0||f.hang>0||f.launched>0)continue;const d=norm(a.x-f.x,a.y-f.y),l=len(a.x-f.x,a.y-f.y),k=(.12+.1*f.smart)*(f.act?.4:1);if(a.t>50){f.vx+=d[0]*k;f.vy+=d[1]*k-.02}
+   if(l<f.r+.42&&a.t>80){m.arrow=null;ascend(S,f);break}}},
+ hit(S,f,info,d,a){if(a&&a!==f&&a.req)a.req.R.hit?.(S,a,f,d,info)},
+ mood:(S,f)=>S.m.arrow?-.15:foe(S,f).req?-.5:0});
 })(DuelSim);

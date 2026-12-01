@@ -1,5 +1,5 @@
 {
- "rev": 1796159961285,
+ "rev": 1796162393867,
  "stands": [
   {
    "id": "claymore",
@@ -326,9 +326,9 @@
     "endurance": "B",
     "charm": "C"
    },
-   "look": {},
-   "updated": 1796150187489,
-   "art": "",
+   "look": {
+    "cut": "yes"
+   },
    "lines": {
     "intro": [
      "Relax, this'll only hurt a little.",
@@ -350,7 +350,9 @@
      "diavolo": "Skip whatever you like, I'll still be standing here."
     }
    },
-   "corner": "reckless"
+   "corner": "reckless",
+   "updated": 1796162393867,
+   "art": "art/user-nika-mushkudiani-mx58pp1n.webp"
   },
   {
    "id": "nika-udesiani",

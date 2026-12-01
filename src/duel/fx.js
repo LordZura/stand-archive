@@ -39,7 +39,9 @@ const F={
  flame(x,y,w){add({k:'flame',x:x+r(-w,w),y,vx:r(-.3,.3),vy:r(-4.6,-2.4),g:-3,drag:.985,s:r(.1,.26),col:['#ffe14a','#ff9d2e','#ff5a1a','#e0218a'][Math.random()*4|0],life:r(.25,.55),rot:0,vr:0,soft:1})},
  lines(sx,sy,n,life,col=K,inw=0){if(still())return;lines.push({x:sx,y:sy,t:0,life,col,l:Array.from({length:Math.round(n*.5)},()=>({a:r(0,TAU),w:r(.006,.03),r:r(.16,.42)})),inw})},
  flash(n=1){if(still())return;const t=performance.now();if(t-flashT<360)return;flashT=t;flashN=n},
- clear(){P=[];lines=[];flashN=0},get n(){return P.length},set cap(v){cap=v}};
+ clear(){P=[];lines=[];flashN=0},
+ /* for a picture: no flash, no speed lines, and the stars of an impact already small */
+ calm(){lines=[];flashN=0;for(const p of P)if(p.k==='impact')p.s*=.62},get n(){return P.length},set cap(v){cap=v}};
 /* loud things go behind the fighters; blows, numbers and words in front */
 const back=p=>p.k==='puff'||p.k==='ring'||p.k==='kana'&&!p.shake&&p.s<1.2;
 function draw(x,dt,floorY,layer){

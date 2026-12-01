@@ -10,7 +10,7 @@ def duel():
     for k in ("kits", "users", "places"):
         o += [f.read_text(encoding="utf-8") for f in sorted((d / k).glob("*.js"))]
     o += [read("src/duel/" + f) for f in ("draw.js", "fx.js", "duel-snd.js")]
-    return "".join(o) + read("src/duel/show.js").replace("/*PICK*/", read("src/duel/pick.js"))
+    return "".join(o) + read("src/duel/show.js").replace("/*PICK*/", read("src/duel/pick.js") + read("src/duel/file.js")).replace("/*REEL*/", read("src/duel/reel.js"))
 
 data = json.dumps(json.loads(read("site/data/archive.json")), ensure_ascii=False).replace("<", "\\u003c").replace("\u2028", "").replace("\u2029", "")
 FONTS = ("https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700;800&family=Bodoni+Moda:ital,opsz,wght@0,6..96,500..900;1,6..96,500..900"

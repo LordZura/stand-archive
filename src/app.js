@@ -290,7 +290,7 @@ function renderForm(id){
     const v={name:draft.name,jp:draft.jp||'',type:draft.type.trim(),appearance:draft.appearance,main:draft.main,secondary:draft.secondary.filter(x=>x.title||x.body),limitations:draft.limitations,params:draft.params,overall:draft.overall,extra:draft.extra||[],look:{...withLook(draft)},no:editing?editing.no:draft.no&&!all().some(x=>x.no===draft.no)?draft.no:Math.max(0,...all().map(x=>x.no))+1,updated:Date.now()};
     const hit=strike(phone()&&$('#dock .core')||$('#save'));$('#save').disabled=true;m.textContent='Saving to GitHub…';
     try{await putItem('stand',id,v,{art:draft.art===draft.art0?undefined:draft.art,from:id0||undefined});
-      try{localStorage.removeItem(draftKey)}catch{}await hit;if(!editing)fresh=id;cache=null;urls.clear();location.hash='stand-'+id;toast(editing?'Changes saved':v.name+' is on file')}
+      try{localStorage.removeItem(draftKey)}catch{}await hit;if(!editing)fresh=id;cache=null;urls.clear();replaced=true;location.replace('#stand-'+id);toast(editing?'Changes saved':v.name+' is on file')}
     catch(err){Snd.voice('omg');$('#save').disabled=false;m.textContent='That did not save ('+(err?.message||err?.code||'unknown error')+'). Copy your text before leaving this page.'}};
   app.onpaste=async e=>{if(view.name!=='form')return;const f=[...(e.clipboardData?.files||[])].find(f=>f.type.startsWith('image/'));if(f){e.preventDefault();await useImage(f,prev)}};
   subs();prev();phForm();

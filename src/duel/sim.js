@@ -1,6 +1,6 @@
 /* ===== DUEL, THE FIGHT: pure numbers. No page, no clock, no browser maths: the same seed is the same fight everywhere. ===== */
 const DuelSim=(()=>{
-const RULES=3,DT=1/60,SUB=2,W=18,H=8.4,UR=.92,G=15,UG=3.2,PI=3.141592653589793;
+const RULES=4,DT=1/60,SUB=2,W=18,H=8.4,UR=.92,G=15,UG=3.2,PI=3.141592653589793;
 const{sqrt,abs,floor,min,max,imul}=Math;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,len=(x,y)=>sqrt(x*x+y*y);
 /* own sine: browsers are allowed to disagree about theirs */
@@ -33,21 +33,23 @@ const T={
  pot:{sh:'b',w:.86,h:.62,m:2.4,hard:.8,b:.3,hp:260,g:'metal round',mat:'pan'},
  pan:{sh:'b',w:1.35,h:.24,m:1.8,hard:.8,b:.35,hp:300,g:'flat metal long',mat:'pan'},
  knife:{sh:'b',w:.9,h:.17,m:.6,hard:.8,sharp:1,b:.2,hp:160,g:'metal sharp small',mat:'blade',stick:1},
- ice:{sh:'b',w:1.2,h:1,m:6,hard:.5,heat:-1,b:.1,hp:110,mu:.02,g:'heavy ice',f:[['icicle',3]],mat:'ice'},
- icicle:{sh:'t',r:.36,m:.6,hard:.4,sharp:.6,heat:-1,b:.15,hp:22,mu:.05,g:'small sharp ice',mat:'ice'},
+ ice:{sh:'b',w:1.2,h:1,m:6,hard:.5,clear:.7,heat:-1,b:.1,hp:110,mu:.02,g:'heavy ice',f:[['icicle',3]],mat:'ice'},
+ icicle:{sh:'t',r:.36,m:.6,hard:.4,clear:.7,sharp:.6,heat:-1,b:.15,hp:22,mu:.05,g:'small sharp ice',mat:'ice'},
  gas:{sh:'b',w:.62,h:1.3,m:5,hard:.6,b:.2,hp:95,g:'heavy metal round',boom:1,mat:'metal'},
  plate:{sh:'b',w:.82,h:.14,m:.5,hard:.3,sharp:.1,b:.1,hp:9,g:'flat small glass',f:[['shard',2]],mat:'glass'},
- shard:{sh:'t',r:.22,m:.22,hard:.4,sharp:.9,b:.1,hp:12,g:'small sharp glass',mat:'glass',stick:1},
- lamp:{sh:'c',r:.46,m:3,hard:.3,b:.2,hp:40,heat:.6,g:'round glass',f:[['shard',3]],mat:'glass'},
+ shard:{sh:'t',r:.22,m:.22,hard:.4,clear:1,sharp:.9,b:.1,hp:12,g:'small sharp glass',mat:'glass',stick:1},
+ lamp:{sh:'c',r:.46,m:3,hard:.3,clear:.6,b:.2,hp:40,heat:.6,g:'round glass',f:[['shard',3]],mat:'glass'},
  chip:{sh:'p',r:.2,m:.6,hard:.7,sharp:.2,b:.3,hp:40,g:'small stone',mat:'stone'},
  shelf:{sh:'b',w:3.1,h:.22,m:9,hard:.5,b:.4,hp:90,g:'wood',fix:1,f:[['plank',2]],mat:'wood'},
+ bolt:{sh:'c',r:.17,m:.2,hard:.7,sharp:.5,b:.3,hp:30,g:'small metal',mat:'metal',tmp:150},
+ wall:{sh:'b',w:.5,h:2.5,m:70,hard:.6,b:.5,hp:200,g:'big',fix:1,mat:'wood',tmp:1e9},
  stove:{sh:'b',w:2.5,h:1.35,m:99,hard:1,b:.4,hp:1e9,g:'metal',fix:1,mat:'metal'},
  bench:{sh:'b',w:2.7,h:1.05,m:40,hard:.6,b:.4,hp:260,g:'wood',fix:1,f:[['plank',3]],mat:'wood'}};
 const tagSets={};for(const k in T){tagSets[k]=new Set((T[k].g||'').split(' '))}
 const has=(o,t)=>tagSets[o.type].has(t);
 
 function mk(S,type,x,y,o={}){
-  const d=T[type],b={id:++S.nid,type,alt:null,mat:d.mat,sh:d.sh,x,y,a:o.a||0,vx:o.vx||0,vy:o.vy||0,w:o.w||0,m:d.m,hard:d.hard,sharp:d.sharp||0,heat:d.heat||0,rest:d.b,mu:d.mu??.45,hp:d.hp,maxhp:d.hp,fix:!!d.fix,
+  const d=T[type],b={id:++S.nid,type,alt:null,mat:d.mat,sh:d.sh,x,y,a:o.a||0,vx:o.vx||0,vy:o.vy||0,w:o.w||0,m:d.m,hard:d.hard,sharp:d.sharp||0,heat:d.heat||0,rest:d.b,clear:d.clear||0,sc:1,spiked:false,tool:0,mu:d.mu??.45,hp:d.hp,maxhp:d.hp,fix:!!d.fix,
     owner:-1,ownT:-999,fly:0,held:-1,stuck:0,idle:0,sleep:false,rope:null,gen:o.gen||0,born:S.t,hitT:[-99,-99],cuts:0,pvx:0,pvy:0,ax:0,ghost:undefined,ghostT:-1,part:0,keep:false,dead:false,holds:false,refr:0,ovl:0,bw:0,bh:0,lv:null,wv:null,r:0,br:0,im:0,ii:0};
   if(d.sh==='b'){b.bw=d.w;b.bh=d.h;b.lv=[[-d.w/2,-d.h/2],[d.w/2,-d.h/2],[d.w/2,d.h/2],[-d.w/2,d.h/2]]}
   else if(d.sh==='p'||d.sh==='t'){const n=d.sh==='t'?3:7,a0=S.rand()*6.28;b.lv=[];for(let i=0;i<n;i++){const a=a0+i*2*PI/n,r=d.r*(.9+S.rand()*.16);b.lv.push([cos(a)*r,sin(a)*r])}b.r=d.r}
@@ -131,13 +133,21 @@ function wallsUser(S,f){
   if(f.y>H-f.r){f.y=H-f.r;if(f.vy>0&&f.vy>hit){nx=0;ny=-1;hit=f.vy}}
   else if(f.y<f.r){f.y=f.r;if(f.vy<0&&-f.vy>hit){nx=0;ny=1;hit=-f.vy}}
   if(!hit)return;
-  const sp=len(f.vx,f.vy);
-  if(f.launched>0&&hit>6.5)slam(S,f,hit,nx,ny,null);
+  const sp=len(f.vx,f.vy),pt=S.patch.length?patchAt(S,f,nx,ny):null,was=f.launched;
+  if(f.launched>0&&hit>6.5)slam(S,f,hit,nx,ny,null,pt);
+  if(pt)onPatch(S,f,pt,hit,nx,ny,was);
   else if(hit>2)ev(S,{e:'bounce',i:f.i,x:f.x-nx*f.r,y:f.y-ny*f.r,nx,ny,v:hit});
   if(ny<0)f.vy=-max(hit*.94,3.4+S.rand()*2.6);else if(ny>0)f.vy=max(hit*.9,1.2);else f.vx=nx*max(hit*.97,2.2);
   /* a bounce leans a little toward the other one, so they keep meeting */
   if(!f.stun&&!f.launched){const o=S.F[1-f.i],d=norm(o.x-f.x,o.y-f.y),k=(.18+S.rand()*.34)*(f.want>0?.65+.6*f.want:max(-.35,.65+f.want*1.15)),s=len(f.vx,f.vy);let vx=f.vx*(1-k)+d[0]*s*k,vy=f.vy*(1-k)+d[1]*s*k;const r=turn(vx,vy,(S.rand()-.5)*.5);vx=r[0];vy=r[1];
     if(nx&&vx*nx<.8)vx=nx*(.8+S.rand()*1.5);if(ny&&vy*ny<.8)vy=ny*(1+S.rand()*2);f.vx=vx;f.vy=vy}}
+/* parts of the walls, floor and ceiling that are no longer what they were. They do not care who steps on them */
+function patchAt(S,f,nx,ny){let best=null;for(const p of S.patch)if(p.nx===nx&&p.ny===ny){const d=abs(nx?f.y-p.y:f.x-p.x);if(d<p.w+.3&&(!best||d<best[1]))best=[p,d]}return best&&best[0]}
+function onPatch(S,f,p,v,nx,ny,was){if(S.t-p.hitT[f.i]<24||f.inv>2||S.over)return;p.hitT[f.i]=S.t;const by=p.by,x=f.x-nx*f.r,y=f.y-ny*f.r,o={by,kind:'surface',x,y,dx:nx,dy:ny,through:true};if(by!==f.i)f.lastBy=by;
+  if(p.sharp>.25){hurt(S,f,(10+min(14,v)*2.8)*p.sharp,{...o,obj:'spikes',force:.4,stun:was>0?8:4});p.sharp*=.9}
+  if(p.heat>.25)hurt(S,f,24*p.heat,{...o,obj:'hot',force:.3});else if(p.heat<-.25){hurt(S,f,14*-p.heat,{...o,obj:'cold',force:.2});f.chill=max(f.chill,90)}
+  if(p.rest>.78){const k=was>0?1.5:1.25;f.vx*=k;f.vy*=k;if(was>0){f.launched=55;p.rest*=.97}ev(S,{e:'sprung',i:by,x,y,nx,ny})}
+  ev(S,{e:'patch',i:f.i,by,x,y,nx,ny})}
 function cruise(S,f){if(f.hang>0||f.launched>0)return;const s=len(f.vx,f.vy),v=f.cruise*(f.chill>0?.6:1)*(f.bound>0?.25:1);
   if(!f.cruise)return;if(!f.act&&f.stun<=0){const o=f.o,dx=o.x-f.x,dy=o.y-f.y,d=len(dx,dy);const g=f.want>0?(d>2.4?.022+.05*f.want:0):d<7.5?f.want*(.022+.034*f.smart):.016;f.vx+=dx/d*g;f.vy+=dy/d*g*.65}
   if(s<.05){f.vx=(S.rand()-.5)*2;f.vy=-2;return}
@@ -176,8 +186,8 @@ function hurt(S,f,dmg,info){
 function cancel(S,f){const a=f.act;f.act=null;f.hang=0;f.guard=0;if(a){ACTS[a.n]?.end?.(S,f,a);f.kit.acts?.[a.n]?.end?.(S,f,a)}}
 function drop(S,f){if(f.act)cancel(S,f);for(const b of S.obs)if(b.held===f.i&&!b.part){b.held=-1;b.owner=f.i;b.ownT=S.t;b.vx=f.vx*.4;b.vy=f.vy*.4;verts(b)}}
 /* thrown into something */
-function slam(S,f,v,nx,ny,b){
-  const d0=min(95,(v-5)*4.6*(b?1+b.sharp*.7+abs(b.heat)*.3:1)),d=f.kit.cushion?f.kit.cushion(S,f,d0,nx,ny):d0;f.launched=0;ev(S,{e:'slam',i:f.i,x:f.x-nx*f.r,y:f.y-ny*f.r,nx,ny,v,mat:b?b.mat:'wall'});
+function slam(S,f,v,nx,ny,b,pt){
+  const d0=min(95,(v-5)*4.6*(b?1+b.sharp*.7+abs(b.heat)*.3:pt?.35+.65*min(1,pt.hard):1)),d=f.kit.cushion?f.kit.cushion(S,f,d0,nx,ny):d0;f.launched=0;ev(S,{e:'slam',i:f.i,x:f.x-nx*f.r,y:f.y-ny*f.r,nx,ny,v,mat:b?b.mat:'wall'});
   hurt(S,f,d,{by:f.lastBy,kind:'slam',x:f.x-nx*f.r,y:f.y-ny*f.r,dx:nx,dy:ny,force:clamp(v/18,0,1),stun:10,through:true});f.vx*=.6;f.vy*=.6;
   if(!b&&v>9&&S.obs.length<24&&S.place.chip!==false&&S.rand()<.7){for(let k=0;k<2;k++){const o=mk(S,S.place.chip||'chip',f.x-nx*(f.r-.3),f.y-ny*(f.r-.3),{vx:nx*(2+S.rand()*4)+(S.rand()-.5)*4,vy:ny*(2+S.rand()*3)-S.rand()*4,w:(S.rand()-.5)*10});o.ghost=f.i;o.ghostT=S.t+30}bump(f,'chips')}}
 /* things take damage too */
@@ -230,7 +240,7 @@ function fighter(S,i,spec,kit,quirk){
   const p=spec.stand||{},u=spec.user||{},rev=i?-1:1;
   const f={user:true,i,kit,quirk:quirk||{},spec,x:W/2-rev*5.4,y:4.4,vx:0,vy:0,r:UR,im:1/6,ii:0,w:0,rest:.86,mu:.05,face:rev,
     sx:W/2-rev*6.6,sy:3.8,svx:0,svy:0,act:null,stun:0,inv:0,calm:0,guard:0,hang:0,launched:0,chill:0,bound:0,lastBy:-1,stunT:0,
-    energy:60,cd:{},think:0,tries:{},avoid:{},chain:{d:0,t:-99},n:{},k:{},awoke:false,awake:0,fists:0};
+    energy:60,cd:{},think:0,tries:{},avoid:{},chain:{d:0,t:-99},bindOk:0,n:{},k:{},awoke:false,awake:0,fists:0};
   f.pw=grade(p.power,[1.24,1.12,1,.89,.78],1.4);f.gap=grade(p.speed,[4,4.5,5,6,8],3);f.wind=grade(p.speed,[7,9,11,14,18],5);f.reach=grade(p.range,[4.2,3.5,2.95,2.5,2.05],5.2);
   f.regen=grade(p.persist,[15.5,12.2,9.2,7.2,5.4],20)/60;f.bLen=grade(p.persist,[126,108,92,76,60],150);f.hold=grade(p.persist,[1.3,1.15,1,.88,.76]);
   f.acc=grade(p.precision,[.92,.85,.76,.66,.55],.97);f.err=grade(p.precision,[.045,.085,.14,.21,.3],.02);f.crit=grade(p.precision,[.14,.11,.08,.05,.03]);
@@ -260,7 +270,7 @@ function aim(S,f,x,y,o,sp,err=1){let t=len(o.x-x,o.y-y)/sp;const tx=o.x+o.vx*t*.
 function launch(S,f,b,dx,dy,sp){b.held=-1;b.part=0;b.stuck=0;wake(b);b.owner=f.i;b.ownT=S.t;b.vx=dx*sp;b.vy=dy*sp;b.w=(S.rand()-.5)*16;b.fly=0;if(has(b,'long')||b.sharp>.6)b.w*=.25;verts(b)}
 const throwSpeed=(f,b)=>clamp(23*f.pw/sqrt(.6+b.m*.34),5.5,21);
 /* anything heavy or fast heading for me */
-function threat(S,f){let best=null;for(const b of S.obs){if(b.dead||stat(b)||b.sleep)continue;const v=len(b.vx,b.vy);if(v<6.5||b.fly<f.react)continue;if(b.owner===f.i&&S.t-b.ownT<40)continue;
+function threat(S,f){let best=null;for(const b of S.obs){if(b.dead||stat(b)||b.sleep)continue;const v=len(b.vx,b.vy);if(v<6.5||b.fly<f.react)continue;if(b.owner===f.i&&S.t-b.ownT<40)continue;if(b.alt&&b.alt.p==='clear'&&b.clear>.5&&b.owner!==f.i)continue;
     const dx=f.x-b.x,dy=f.y-b.y,rvx=b.vx-f.vx,rvy=b.vy-f.vy,vv=rvx*rvx+rvy*rvy,t=(dx*rvx+dy*rvy)/vv;if(t<.06||t>.75)continue;const mx=dx-rvx*t,my=dy-rvy*t;if(len(mx,my)>f.r+b.br+.15)continue;
     const d=v*sqrt(b.m)*(1+b.sharp);if(!best||d>best.d)best={b,t,d,v}}return best}
 /* blows land on whatever is in the way as well */
@@ -348,7 +358,7 @@ const COMMON=[
  {id:'throw',w(S,f,o){if(!ready(f,'throw')||f.energy<10||dist(f,o)<3)return 0;f._b=pickThrow(S,f,o);return f._b?1.5+min(2,f._b.s/30):0},do:(S,f)=>begin(S,f,'throw',{b:f._b.b})},
  {id:'sever',w(S,f,o){f._b=null;for(const b of S.obs)if(b.rope&&!b.dead&&b.rope.hp!==undefined&&abs(b.x-o.x)<1.5&&o.y>b.y+.5&&len(b.x-f.x,b.y-f.y)<f.reach+4.4){f._b=b;return 5}return 0},do(S,f){const b=f._b;f.think=10;f.cd.punch=max(f.cd.punch||0,30);ev(S,{e:'sever',i:f.i,x:b.x,y:b.y-.6});f.sx=b.x;f.sy=b.y-1.4;bump(f,'sever');cut(S,b,f.i)}},
  {id:'feint',w(S,f,o){return f.quirk.feint&&ready(f,'feint')&&dist(f,o)<6?f.quirk.feint:0},do:(S,f)=>begin(S,f,'feint')}];
-function pickThrow(S,f,o){const cap=24*f.pw*f.pw;let best=null;for(const b of S.obs){if(b.dead||b.fix||b.held>=0||b.m>cap||(b.owner===1-f.i&&b.fly>0&&len(b.vx,b.vy)>7))continue;if(b.stuck>0&&b.keep)continue;const d=len(b.x-f.x,b.y-f.y);if(d>f.reach+1.1)continue;const sp=throwSpeed(f,b),s=(sp-2.4)*sqrt(b.m)*(1+b.sharp*.95+abs(b.heat)*.5)*(.75+S.rand()*.5)/(1+d*.06);if(!best||s>best.s)best={b,s}}return best}
+function pickThrow(S,f,o){const cap=24*f.pw*f.pw;let best=null;for(const b of S.obs){if(b.dead||b.fix||b.held>=0||b.m>cap||T[b.type].tmp||(b.owner===1-f.i&&b.fly>0&&len(b.vx,b.vy)>7))continue;if(b.stuck>0&&b.keep)continue;const d=len(b.x-f.x,b.y-f.y);if(d>f.reach+1.1)continue;const sp=throwSpeed(f,b),s=(sp-2.4)*sqrt(b.m)*(1+b.sharp*.95+abs(b.heat)*.5)*(.75+S.rand()*.5)/(1+d*.06);if(!best||s>best.s)best={b,s}}return best}
 function decide(S,f,reflex){
   const o=foe(S,f),L=[];let sum=0;
   for(const r of(f.rules))if(!!r.reflex===reflex&&!(f.avoid[r.id]>S.t)){let w=r.w(S,f,o);if(w>0){if(r.id==='barrage'||r.id==='punch')w*=1+.3*f.want;else if(r.id==='guard'||r.id==='dodge')w*=1-.35*f.want;if(f.quirk.box&&/^(punch|barrage|surge|breaker|hammer|spike)$/.test(r.id))w*=f.quirk.box;if(reflex&&S.rand()>(r.p??.3)*(.6+f.smart*.6))continue;L.push([r,w]);sum+=w}}
@@ -381,7 +391,7 @@ function stepFighter(S,f){
 const kits={},places={},quirks={};
 const DEFAULT={};
 function start(cfg){
-  const rand=mul(cfg.seed),S={t:0,nid:0,rand,seed:cfg.seed,L:0,R:W,obs:[],ev:[],hits:new Map(),over:null,bad:[],heat:1,clash:null,bodyT:0,wind:0,sudden:false,place:places[cfg.place],pd:{}};
+  const rand=mul(cfg.seed),S={t:0,nid:0,rand,seed:cfg.seed,L:0,R:W,obs:[],ev:[],hits:new Map(),over:null,bad:[],heat:1,patch:[],clash:null,bodyT:0,wind:0,sudden:false,place:places[cfg.place],pd:{}};
   S.coin=rand()<.5?1:0;S.flip=rand()<.5;S.mx=x=>S.flip?W-x:x;S.ms=S.flip?-1:1;
   S.F=[0,1].map(i=>fighter(S,i,cfg.f[i],kits[cfg.f[i].stand.id]||DEFAULT,quirks[cfg.f[i].user.id]));
   S.train=S.F.some(f=>f.kit.dummy);S.force=null;
@@ -401,11 +411,13 @@ function step(S){
   for(let k=0;k<SUB;k++)slice(S,DT/SUB);
   for(const c of S.hits.values())contact(S,c);
   {const q=S.F[(S.t>>1)+S.coin&1];q.kit.after?.(S,q,foe(S,q));const z=foe(S,q);z.kit.after?.(S,z,q)}
-  for(const b of S.obs){if(b.dead)continue;if(b.stuck>0&&!b.keep){b.stuck--;if(b.stuck===0)wake(b)}
+  for(const b of S.obs){if(b.dead)continue;if(b.type==='bolt'&&S.t-b.born>T.bolt.tmp){b.dead=true;continue}if(b.stuck>0&&!b.keep){b.stuck--;if(b.stuck===0)wake(b)}
     if(stat(b)||b.rope)continue;const v=len(b.vx,b.vy)+abs(b.w)*.3;if(v<.32)b.idle+=3;else if(v<1.1)b.idle++;else b.idle=0;if(b.idle>110&&!b.sleep){b.sleep=true;b.vx=b.vy=b.w=0;b.owner=-1}
     if(b.sleep&&b.y<H-b.br-.4&&S.t%30===b.id%30&&!held(S,b))wake(b);
     if(b.owner>=0&&S.t-b.ownT>90&&v<3)b.owner=-1;
-    if(b.heat>0&&b.type!=='lamp')b.heat=max(0,b.heat-.0006);if(b.type==='ice'&&b.heat>-.2)harm(S,b,.4,-1,b.x,b.y)}
+    if(b.heat>0&&b.type!=='lamp'&&!b.keep)b.heat=max(0,b.heat-.0006);if(b.type==='ice'&&b.heat>-.2)harm(S,b,.4,-1,b.x,b.y)}
+  for(const p of S.patch){if(p.heat>0)p.heat=max(0,p.heat-.0009);else if(p.heat<0)p.heat=min(0,p.heat+.0006);if(S.sudden&&p.nx){p.x=p.nx>0?S.L:S.R}}
+  if(S.patch.length&&S.t%30===0)S.patch=S.patch.filter(p=>p.sharp>.2||abs(p.heat)>.2||p.rest>.78||p.hard<.75);
   if(S.obs.some(b=>b.dead))S.obs=S.obs.filter(b=>!b.dead);
   /* two thin things can end up inside one another: ease them apart */
   if(S.t%20===0)for(let i=0;i<S.obs.length;i++)for(let j=i+1;j<S.obs.length;j++){const p=S.obs[i],q=S.obs[j];if(stat(p)||stat(q)||p.rope||q.rope)continue;const dx=q.x-p.x,dy=q.y-p.y,k=((p.bh||p.r*2)+(q.bh||q.r*2))*.5*.5;if(dx*dx+dy*dy<k*k){wake(p);wake(q);if(++q.ovl>3){q.ovl=0;if(q.hp<1e4)shatter(S,q,-1,q.x,q.y,0,0);continue}q.y-=.1;q.vy=-2.4;q.vx+=dx>=0?1.3:-1.3;p.vx-=dx>=0?1.3:-1.3;q.w+=dx>=0?2:-2;verts(q)}}

@@ -33,7 +33,7 @@ const burst=`<svg class="cb" viewBox="0 0 100 100" aria-hidden="true"><path d="$
 const trail=[];let replaced=false;
 function phTrail(){const h=location.hash||'#archive';if(replaced)trail[trail.length-1]=h;else if(trail[trail.length-2]===h)trail.pop();else if(trail[trail.length-1]!==h)trail.push(h);replaced=false}
 function phBack(){Snd.syn.rewind();Snd.play('skip',{g:.45});if(trail.length>1)history.back();else location.hash=/user/.test(view.name)?'users':'archive'}
-function phRoute(){if(!phone()){$('#dock')?.remove();$('#pbar')?.remove();$('#sheet')?.remove();layers.length=0;document.body.classList.remove('seek','sheeted');return}
+function phRoute(){if(!phone()){$('#dock')?.remove();$('#pbar')?.remove();$('#home')?.remove();$('#sheet')?.remove();layers.length=0;document.body.classList.remove('seek','sheeted');return}
   phInstall();phTrail();$('#sheet')?.classList.remove('on');document.body.classList.remove('sheeted');
   let d=$('#dock');if(!d){d=document.createElement('nav');d.id='dock';d.setAttribute('aria-label','Main');document.body.append(d);dockEvents(d)}
   const n=view.name,x=who(),seek=document.body.classList.contains('seek');d.className='d-'+n;d.style.cssText=x?(x.kind==='user'?uvars(x)+';--dc:var(--gl)':vars(x)+';--dc:var(--gl)'):'';
@@ -43,6 +43,8 @@ function phRoute(){if(!phone()){$('#dock')?.remove();$('#pbar')?.remove();$('#sh
   else if(n==='user'){const st=find(x?.stand);d.innerHTML=dk('back','Back')+dk('pages','Pages')+core(st?'Summon':'Poke',burst+em(x,'var(--ink)','var(--dc)',46),'')+dk('more','More')+'<b class="slot">Sound</b>'}
   else if(n==='duel')d.innerHTML=dk('back','Back')+dk('swap','Swap')+core('Fight',burst+'<b class="dkj" aria-hidden="true">決</b>','vsc')+dk('draw','Random')+'<b class="slot">Sound</b>';
   else d.innerHTML=dk('back','Back')+dk('pages','Parts')+core('Save',`<svg class="ca" viewBox="-6 -8 262 206" aria-hidden="true">${arrowHead()}</svg>`,'')+dk('eye','Preview')+'<b class="slot">Sound</b>';
+  /* a ribbon straight back to the wall, from anywhere that is not it */
+  let hm=$('#home');if(n==='archive')hm?.remove();else{if(!hm){hm=document.createElement('a');hm.id='home';hm.innerHTML=`<svg viewBox="0 0 28 28" aria-hidden="true">${PHI.stands}</svg><span>Archive</span>`;hm.onclick=e=>{e.preventDefault();Snd.syn.rewind();buzz(10);document.activeElement?.blur?.();location.hash=hm.getAttribute('href').slice(1)};document.body.append(hm)}hm.href='#'+(ui.tab==='users'?'users':'archive');hm.style.cssText=x?(x.kind==='user'?uvars(x):vars(x)):'';hm.className='h-'+n}
   if(!/^(stand|user)$/.test(n)||!x)$('#pbar')?.remove();
   barColour(n==='duel'?INK:n==='archive'||/form/.test(n)?(ui.tab==='users'?C_USERS:C_HOME)[0]:x?x.look.g1:INK);
   document.body.classList.remove('low')}
@@ -128,7 +130,7 @@ let parts=[],partNow=-1;
 function phBar(){parts=$$('.hero,.uh,.sec',app);partNow=-1;let b=$('#pbar');if(!b){b=document.createElement('div');b.id='pbar';b.setAttribute('aria-hidden','true');document.body.append(b)}b.innerHTML=parts.map(()=>'<i><b></b></i>').join('');const x=who();b.style.cssText=x.kind==='user'?uvars(x):vars(x);phScroll()}
 function phScroll(){const b=$('#pbar');if(!b||!parts.length||!parts[0].isConnected)return;const y=innerHeight*.5;let cur=0;parts.forEach((p,i)=>{const r=p.getBoundingClientRect(),k=Math.max(0,Math.min(1,(y-r.top)/Math.max(1,r.height)));if(r.top<y)cur=i;const e=b.children[i]?.firstChild;if(e)e.style.transform=`scaleX(${i===0&&scrollY<4?.06:k.toFixed(3)})`});
   if(cur!==partNow){partNow=cur;const t=$('#dock [data-d=pages] span');if(t)t.textContent=cur?CHN(parts[cur])[1]:'Pages';const c=getComputedStyle(parts[cur]).backgroundColor;barColour(/rgba\(0, 0, 0, 0\)/.test(c)?INK:c)}}
-let psT=0;addEventListener('scroll',()=>{if(psT||!phone())return;psT=requestAnimationFrame(()=>{psT=0;if(/^(stand|user)$/.test(view.name))phScroll();else if(/form/.test(view.name))phJump()})},{passive:true});
+let psT=0,awayY=0;addEventListener('scroll',()=>{if(psT||!phone())return;psT=requestAnimationFrame(()=>{psT=0;if(/^(stand|user)$/.test(view.name))phScroll();else if(/form/.test(view.name))phJump();const y=scrollY;if(Math.abs(y-awayY)>9){document.body.classList.toggle('away',y>awayY&&y>140);awayY=y}})},{passive:true});
 function phPages(){const form=/form/.test(view.name),list=form?$$('.forge .fs:not([hidden])'):parts;
   sheet(form?'Parts':'Pages',c=>{c.innerHTML=list.map((p,i)=>{const[n,k]=form?[($('h2,.fl',p)?.textContent||'Part'),String(i+1)]:CHN(p);return`<button type="button" class="pgl ${!form&&i===partNow?'on':''}"><b>${k}</b><span>${esc(n)}</span></button>`}).join('');
     $$('.pgl',c).forEach((b,i)=>b.onclick=()=>{Snd.syn.slash();buzz(10);history.back();setTimeout(()=>{const y=list[i].getBoundingClientRect().top+scrollY-(form?64:0);scrollTo({top:y,behavior:still()?'auto':'smooth'})},80)})},'pgs')}
@@ -170,10 +172,15 @@ function phInstall(){if(installed)return;installed=true;const h=document.head,el
 function phForm(){if(!phone())return;
   const dz=$('#dzb')?.nextElementSibling;if(dz)dz.textContent='Tap to choose one from your photos. A transparent PNG stands free of its panel.';
   const p=$('#paste');if(p&&navigator.clipboard?.readText){const b=document.createElement('button');b.type='button';b.className='slab plain clipb';b.textContent='Paste from clipboard';b.onclick=async()=>{try{const t=await navigator.clipboard.readText();if(!t)return;p.value=t;p.dispatchEvent(new Event('input',{bubbles:true}));Snd.syn.paper()}catch{toast('Long-press the box to paste instead');p.focus()}};p.after(b)}
-  const fs=$$('.forge .fs:not([hidden])'),j=document.createElement('nav');j.className='jump';j.setAttribute('aria-label','Parts of the form');j.innerHTML=fs.map(f=>`<button type="button">${esc($('h2,.fl',f)?.textContent||'Part')}</button>`).join('');
-  $$('button',j).forEach((b,i)=>b.onclick=()=>{Snd.syn.blip(4+i);buzz(8);scrollTo({top:fs[i].getBoundingClientRect().top+scrollY-62,behavior:still()?'auto':'smooth'})});$('.fh').after(j);
+  const fs=$$('.forge .fs:not([hidden])'),j=document.createElement('nav');j.className='jump';j.setAttribute('aria-label','Parts of the form');j.innerHTML=`<button type="button" class="jb" aria-label="Back"><svg viewBox="0 0 28 28" aria-hidden="true">${PHI.back}</svg></button>`+fs.map(f=>`<button type="button">${esc($('h2,.fl',f)?.textContent||'Part')}</button>`).join('');
+  $('.jb',j).onclick=()=>{document.activeElement?.blur?.();document.body.classList.remove('typing');phBack()};
+  $$('button:not(.jb)',j).forEach((b,i)=>b.onclick=()=>{Snd.syn.blip(4+i);buzz(8);scrollTo({top:fs[i].getBoundingClientRect().top+scrollY-62,behavior:still()?'auto':'smooth'})});$('.fh').after(j);
   const m=$('#smsg');m&&new MutationObserver(()=>m.textContent&&toast(m.textContent)).observe(m,{childList:true,characterData:true,subtree:true});phJump()}
-let jNow=-1;function phJump(){const j=$('.jump');if(!j)return;const fs=$$('.forge .fs:not([hidden])');let c=0;fs.forEach((f,i)=>{if(f.getBoundingClientRect().top<130)c=i});[...j.children].forEach((b,i)=>b.classList.toggle('on',i===c));if(c!==jNow){jNow=c;const b=j.children[c];b&&j.scrollTo({left:b.offsetLeft-innerWidth/2+b.offsetWidth/2,behavior:'smooth'})}}
-document.addEventListener('focusin',e=>{if(phone()&&e.target.matches?.('input:not([type=range]):not([type=color]):not([type=radio]):not([type=file]),textarea'))document.body.classList.add('typing')});
+let jNow=-1;function phJump(){const j=$('.jump');if(!j)return;const fs=$$('.forge .fs:not([hidden])');let c=0;fs.forEach((f,i)=>{if(f.getBoundingClientRect().top<130)c=i});[...j.children].slice(1).forEach((b,i)=>b.classList.toggle('on',i===c));if(c!==jNow){jNow=c;const b=j.children[c+1];b&&j.scrollTo({left:b.offsetLeft-innerWidth/2+b.offsetWidth/2,behavior:'smooth'})}}
+/* the dock steps aside only while the keyboard is really up; some phones close it without letting go of the field */
+let typedAt=0;
+window.visualViewport?.addEventListener('resize',()=>{if(!document.body.classList.contains('typing')||performance.now()-typedAt<900)return;if(innerHeight-visualViewport.height<110&&Math.abs(innerHeight-fullH)<110){document.body.classList.remove('typing');document.activeElement?.blur?.()}});
+let fullH=innerHeight;addEventListener('resize',()=>{if(!document.body.classList.contains('typing'))fullH=innerHeight});
+document.addEventListener('focusin',e=>{typedAt=performance.now();if(phone()&&e.target.matches?.('input:not([type=range]):not([type=color]):not([type=radio]):not([type=file]),textarea'))document.body.classList.add('typing')});
 document.addEventListener('focusout',()=>document.body.classList.remove('typing'));
 PHQ.addEventListener?.('change',()=>{if(view.name==='duel'){phRoute();return}if(view.name){layers.length=0;document.body.classList.remove('seek','sheeted');route(true);if(!phone())phRoute()}});

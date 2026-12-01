@@ -73,16 +73,18 @@ const PAINT={
  shard:(x,b)=>{poly2(x,b.lv);fs(x,'#e8fbff',.03)},
  lamp(x){poly2(x,[[-.16,-.42],[.16,-.42],[.5,.18],[-.5,.18]]);fs(x,'#1f8f86',.05);poly2(x,[[.02,-.42],[.16,-.42],[.5,.18],[.1,.18]]);x.fillStyle='#0f5a5c';x.fill();x.beginPath();x.arc(0,.2,.2,0,Math.PI);fs(x,'#fff0a8',.04);box(x,-.08,-.5,.16,.1);fs(x,K,0)},
  shelf(x){wood(x,3.1,.2,WOOD,{grain:2});for(const a of[-1.2,1.2]){poly2(x,[[a-.06,.1],[a+.06,.1],[a+.06,.5],[a-.06,.5]]);fs(x,'#3a2a44',.04)}},
+ bolt(x){poly2(x,[[.26,0],[.02,-.13],[-.2,-.1],[-.28,-.16],[-.24,0],[-.28,.16],[-.2,.1],[.02,.13]]);fs(x,'#f1e8dc',.045);x.fillStyle='#e0aa3e';x.fillRect(-.1,-.09,.09,.18)},wall(){},
  bench:x=>wood(x,2.7,1.05,WOOD,{grain:5}),
  stove(x){const w=2.5,h=1.35;box(x,-w/2,-h/2,w,h,.06);fs(x,'#2f2a4a',.07);box(x,-w/2,-h/2,w,h,.06);inside(x,()=>{x.fillStyle='#1d1833';x.fillRect(.2,-h,w,h*2);x.fillStyle='#6b6394';x.fillRect(-w/2,-h/2+.02,w,.07)});box(x,-.86,-.2,1.72,.62,.05);fs(x,'#0d0818',.05);const g=x.createLinearGradient(0,-.2,0,.42);g.addColorStop(0,'#ff7a1a');g.addColorStop(1,'#c0143c');x.fillStyle=g;poly2(x,[[-.74,.34],[-.6,.02],[-.45,.2],[-.25,-.1],[-.05,.16],[.15,-.12],[.35,.18],[.55,0],[.74,.34]]);x.fill();x.strokeStyle=K;x.lineWidth=.045;for(const a of[-.4,0,.4]){x.beginPath();x.moveTo(a,-.2);x.lineTo(a,.42);x.stroke()}
   for(const a of[-1,-.6,-.2,.2,.6,1]){x.beginPath();x.arc(a,-.4,.085,0,TAU);fs(x,'#e6b422',.035);x.strokeStyle=K;x.lineWidth=.03;x.beginPath();x.moveTo(a,-.4);x.lineTo(a,-.47);x.stroke()}box(x,-.95,.5,1.9,.07,.03);fs(x,'#c9c2e8',.03);for(const a of[-.6,.6]){box(x,a-.34,-h/2-.07,.68,.09,.02);fs(x,'#0d0818',.03)}}};
 const EXT={tree:[1.2,1.9],shelf:[1.7,.6],stove:[1.4,.85],lamp:[.6,.55],log:[1,.3],pipe:[1.1,.2],pan:[.8,.2]};
-function sprite(b,place){const st=b.hp>1e8?0:Math.min(3,Math.floor((1-b.hp/b.maxhp)*4)),q=b._sp;if(q&&q.st===st)return q;
+function sprite(b,place){const st=b.hp>1e8?0:Math.min(3,Math.floor((1-b.hp/b.maxhp)*4)),q=b._sp;if(q&&q.st===st&&(!b.lv||b.sh==='b'||q.br===b.br))return q;
  const e=EXT[b.type]||[b.br+.12,b.br+.12],P=b.type==='boulder'||b.type==='stove'||b.type==='tree'?104:PPM,c=cv(e[0]*2*P,e[1]*2*P),x=c.getContext('2d');x.translate(c.width/2,c.height/2);x.scale(P,P);(PAINT[b.type]||PAINT.rock)(x,b,place);
  if(st>0){const R=rng(b.id*77);x.globalCompositeOperation='source-atop';x.lineJoin='bevel';for(let i=0;i<st*2;i++){const a=R()*TAU,r=b.br;let px=Math.cos(a)*r,py=Math.sin(a)*r;x.beginPath();x.moveTo(px,py);for(let k=0;k<4;k++){px+=(-px*.45)+(R()-.5)*r*.5;py+=(-py*.45)+(R()-.5)*r*.5;x.lineTo(px,py)}x.lineWidth=.06;x.strokeStyle=K;x.stroke();x.lineWidth=.018;x.strokeStyle='#fff8';x.stroke()}}
- return b._sp={c,st,w:c.width/P,h:c.height/P,hot:null,P}}
+ return b._sp={c,st,br:b.br,w:c.width/P,h:c.height/P,hot:null,P}}
 function hotOf(s,cold){const k=cold?'cold':'hot';if(s[k])return s[k];const t=cv(s.c.width,s.c.height),y=t.getContext('2d');y.drawImage(s.c,0,0);y.globalCompositeOperation='source-in';y.fillStyle=cold?'#bff4ff':'#ff5a1a';y.fillRect(0,0,t.width,t.height);return s[k]=t}
-function thing(x,b,place,a=b.a,X=b.x,Y=b.y,sc=1){const s=sprite(b,place);x.save();x.translate(X,Y);x.rotate(a);if(sc!==1)x.scale(sc,sc);x.drawImage(s.c,-s.w/2,-s.h/2,s.w,s.h);if(b.heat>.08&&b.type!=='lamp'&&b.type!=='stove'){x.globalAlpha*=Math.min(.75,b.heat*.75);x.drawImage(hotOf(s),-s.w/2,-s.h/2,s.w,s.h)}x.restore()}
+let spk;const spikes=()=>{if(spk)return spk;spk=cv(200,200);const x=spk.getContext('2d');x.translate(100,100);x.scale(56,56);for(let i=0;i<9;i++){const a=i*TAU/9,q=1.1+((i*37)%10)/16;poly2(x,[[Math.cos(a-.22)*.6,Math.sin(a-.22)*.6],[Math.cos(a)*q,Math.sin(a)*q],[Math.cos(a+.22)*.6,Math.sin(a+.22)*.6]]);fs(x,'#f1e8dc',.07)}return spk};
+function thing(x,b,place,a=b.a,X=b.x,Y=b.y,sc=1){const s=sprite(b,place);if(b.sc!==1&&(b.sh==='b'||b.sh==='c'))sc*=b.sc;x.save();x.translate(X,Y);x.rotate(a);if(sc!==1)x.scale(sc,sc);if(b.alt&&b.alt.p==='clear'&&b.clear>.5)x.globalAlpha*=.2;if(b.spiked)x.drawImage(spikes(),-b.br*1.7/ (b.sc||1),-b.br*1.7/(b.sc||1),b.br*3.4/(b.sc||1),b.br*3.4/(b.sc||1));x.drawImage(s.c,-s.w/2,-s.h/2,s.w,s.h);if(b.heat>.08&&b.type!=='lamp'&&b.type!=='stove'){x.globalAlpha*=Math.min(.75,b.heat*.75);x.drawImage(hotOf(s),-s.w/2,-s.h/2,s.w,s.h)}x.restore()}
 
 /* ---------- fists: one pointing right, per Stand ---------- */
 const FIST={

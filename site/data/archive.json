@@ -1,5 +1,5 @@
 {
- "rev": 1796090065037,
+ "rev": 1796090222419,
  "stands": [
   {
    "id": "claymore",
@@ -21,7 +21,7 @@
    "params": {
     "persist": "B",
     "potential": "B",
-    "power": "A",
+    "power": "B",
     "precision": "C",
     "range": "D",
     "speed": "B"
@@ -51,7 +51,7 @@
     "lip": "#8a3a22"
    },
    "no": 1,
-   "updated": 1796090065037,
+   "updated": 1796090222419,
    "art": "art/claymore-1677bb620.webp"
   },
   {

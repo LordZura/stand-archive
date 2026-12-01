@@ -1,5 +1,5 @@
 {
- "rev": 1796150187489,
+ "rev": 1796155718257,
  "stands": [
   {
    "id": "claymore",
@@ -395,7 +395,43 @@
   }
  ],
  "board": {
-  "pos": {},
-  "links": []
+  "pos": {
+   "zura-niguriani": [
+    32.53,
+    38.3
+   ],
+   "luka-japaridze": [
+    48.47,
+    31.26
+   ],
+   "nika-mushkudiani": [
+    81.33,
+    21
+   ],
+   "nika-udesiani": [
+    64.15,
+    24.46
+   ]
+  },
+  "links": [
+   {
+    "a": "zura-niguriani",
+    "b": "luka-japaridze",
+    "t": "Friends",
+    "c": "#7ff0e0"
+   },
+   {
+    "a": "nika-udesiani",
+    "b": "nika-mushkudiani",
+    "t": "Friends",
+    "c": "#7ff0e0"
+   },
+   {
+    "a": "nika-udesiani",
+    "b": "luka-japaridze",
+    "t": "Friends",
+    "c": "#7ff0e0"
+   }
+  ]
  }
 }

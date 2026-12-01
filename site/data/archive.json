@@ -1,5 +1,5 @@
 {
- "rev": 1796092079248,
+ "rev": 1796093741896,
  "stands": [
   {
    "id": "claymore",
@@ -178,7 +178,7 @@
    ],
    "limitations": "- Only one property can be examined at a time.\n- The object must be within the user's field of vision.\n- It cannot reveal exact numerical measurements.\n- It does not reveal an object's purpose, history, or composition.",
    "params": {
-    "power": "C",
+    "power": "D",
     "speed": "C",
     "range": "A",
     "persist": "C",
@@ -210,7 +210,7 @@
     "crop": 5
    },
    "no": 4,
-   "updated": 1796092079248,
+   "updated": 1796093741896,
    "art": "art/crossfade-mx3r4rwk.webp"
   }
  ],

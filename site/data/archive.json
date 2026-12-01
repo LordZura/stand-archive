@@ -1,5 +1,5 @@
 {
- "rev": 1796159939958,
+ "rev": 1796159961285,
  "stands": [
   {
    "id": "claymore",
@@ -235,7 +235,7 @@
    },
    "look": {
     "cut": "yes",
-    "crop": 61
+    "crop": 29
    },
    "lines": {
     "intro": [
@@ -259,7 +259,7 @@
     }
    },
    "corner": "maker",
-   "updated": 1796159939958,
+   "updated": 1796159961284,
    "art": "art/user-zura-niguriani-mx3xqmu6.webp"
   },
   {

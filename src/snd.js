@@ -3,7 +3,7 @@
 const Snd=(()=>{
   const LS='stand-audio',set={m:.5,s:.85,mute:false};
   try{const o=JSON.parse(localStorage.getItem(LS));if(o)for(const k of['m','s'])if(o[k]>=0&&o[k]<=1)set[k]=+o[k];if(o)set.mute=!!o.mute}catch(e){}
-  let ac,master,bus,vbus,mus,musF,duckG,el,noise,voiceSrc,voiceGain,frozen=false;const buf={},load={},last={};
+  let ac,master,bus,vbus,mus,musF,duckG,noise,voiceSrc,voiceGain,frozen=false;const buf={},load={},last={};
   const ALL='punch1 punch2 punch3 summon summon2 skip muda dojyan menace menace2 hand aura ora hamon tresumev freeze chimimi tstop tresume bomb kaboom yare dora emerald starp nice yes yesiam approach omg wry kira kq dio arri sticky speedwagon pizza btd erase tstopv ger rero pillar piano oras'.split(' ');
   async function bytes(n){
     const b=window.SND&&window.SND[n];
@@ -21,18 +21,46 @@ const Snd=(()=>{
     levels(true);mood(moodNow);
     (async()=>{for(const n of ALL)await get(n)})()}
   let begun=false;
-  function unlock(){init();if(!ac)return;if(ac.state!=='running'&&!document.hidden)ac.resume();if(!begun){begun=true;music()}}
-  async function music(){try{
-    el=new Audio(URL.createObjectURL(new Blob([await bytes('soundtrack')],{type:'audio/mpeg'})));
-    el.loop=true;el.preservesPitch=false;ac.createMediaElementSource(el).connect(musF);roll()}catch(e){el=null}}
-  function roll(){if(!el||frozen)return;if(set.mute||!set.m||document.hidden)el.pause();else{const p=el.play();p&&p.catch(()=>{})}}
+  function unlock(){init();if(!ac)return;if(ac.state!=='running'&&!document.hidden)ac.resume();if(!begun){begun=true;music()}else if(cur&&cur.el.paused)roll()}
+  /* five record players, so one piece can come in while another goes out. `tail`: how long before its end a piece starts over, under itself */
+  const TR={site:['soundtrack',4.5],menu:['duelmenu',3.4],fight:['duelfight',2.6],end:['duelend',5]},deck=[];
+  let cur=null,want='site',wantO={};
+  function music(){
+    const hush='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
+    for(let i=0;i<5;i++){const el=new Audio(),g=ac.createGain();el.preservesPitch=false;g.gain.value=0;ac.createMediaElementSource(el).connect(g);g.connect(musF);const d={el,g,name:'',n:0};deck.push(d);
+      /* phones only let a player start later if it was first touched now */
+      el.src=hush;const p=el.play();p&&p.then(()=>{if(!d.name)el.pause()}).catch(()=>{});
+      el.ontimeupdate=()=>{if(d!==cur||!el.duration||frozen||dragging)return;if(el.currentTime>el.duration-TR[d.name][1])start(d.name,{top:true,in:.5,out:1.2})};
+      el.onended=()=>{if(d===cur)start(d.name,{top:true,in:.1,out:.1})}}
+    start(want,wantO)}
+  const busyDeck=d=>d===cur||d.n>ac.currentTime;
+  function load_(d,name){if(d.name===name&&d.el.src)return;const f=TR[name][0],el=d.el;d.name=name;el.playbackRate=1;el.preload='auto';
+    const blob=()=>bytes(f).then(b=>{if(d.name!==name)return;el.onerror=null;el.src=URL.createObjectURL(new Blob([b],{type:'audio/mpeg'}));if(d===cur)roll()}).catch(()=>{});
+    if(location.protocol==='file:'||window.SND)return blob();el.onerror=()=>{el.onerror=null;blob()};el.src='sounds/'+f+'.mp3'}
+  const free=name=>deck.find(d=>!busyDeck(d)&&d.name===name)||deck.find(d=>!busyDeck(d)&&!d.name)||deck.filter(d=>d!==cur).sort((a,b)=>a.n-b.n)[0];
+  /* have the next piece waiting with the needle down */
+  function prepare(name){if(!begun||!ac||cur&&cur.name===name||deck.some(d=>d.name===name))return;load_(free(name),name)}
+  function start(name,o={}){
+    const d=free(name),old=cur,g=d.g.gain;load_(d,name);d.n=0;d.el.playbackRate=1;if(o.top&&d.el.currentTime>.05)try{d.el.currentTime=0}catch(e){}
+    cur=d;let gone=false;
+    /* the old piece only goes once the new one is really sounding, so a slow connection leaves no hole */
+    const swap=()=>{if(gone)return;gone=true;d.el.removeEventListener('playing',swap);const t=ac.currentTime;if(d===cur){g.cancelScheduledValues(t);g.setTargetAtTime(1,t,o.in??.22)}
+      if(old&&old!==cur){const k=o.out??.26;old.g.gain.cancelScheduledValues(t);old.g.gain.setTargetAtTime(0,t,k);old.n=t+k*5;setTimeout(()=>{if(old!==cur&&ac.currentTime>=old.n-.1){old.el.pause();old.g.gain.cancelScheduledValues(ac.currentTime);old.g.gain.value=0}},k*5200)}};
+    if(old){old.n=ac.currentTime+9;d.el.addEventListener('playing',swap);setTimeout(swap,set.mute||!set.m?0:3500)}else swap();
+    roll()}
+  /* which piece belongs to where you are. soft: keep whatever already plays, unless it is the site's */
+  function scene(name,o={}){if(!begun||!ac){want=name;wantO={};return}if(o.soft&&cur&&cur.name!=='site')return;want=name;undrag();if(cur&&cur.name===name&&!o.top)return;start(name,o)}
+  function roll(){if(!cur||frozen)return;const no=set.mute||!set.m||document.hidden;for(const d of deck){if(no){if(d.name)d.el.pause()}else if(d===cur||d.n>ac.currentTime){const p=d.el.play();p&&p.catch(()=>{})}}}
+  /* the record slows under the last blow */
+  let dragging=0;function undrag(){if(!dragging)return;cancelAnimationFrame(dragging);dragging=0}
+  function drag(to,ms){const d=cur;if(!d)return;undrag();const t0=performance.now();(function f(){const k=Math.min(1,(performance.now()-t0)/ms);try{d.el.playbackRate=1+(to-1)*k*(2-k)}catch(e){}dragging=k<1?requestAnimationFrame(f):0})()}
   function levels(slow){if(!ac)return;const t=ac.currentTime,k=slow?1.1:.08;
     bus.gain.setTargetAtTime(set.mute?0:set.s,t,.03);vbus.gain.setTargetAtTime(set.mute?0:set.s*1.05,t,.03);
     mus.gain.setTargetAtTime(set.mute?0:set.m*set.m*.75,t,k);roll()}
   let moodNow='full';
   /* writing screens muffle the music so it sits behind your thoughts */
-  function mood(m){moodNow=m;if(!ac)return;const t=ac.currentTime,[f,g]={full:[19000,1],read:[9000,.8],write:[1100,.75],weak:[620,.8]}[m];
-    musF.frequency.setTargetAtTime(f,t,.5);duckG.gain.cancelScheduledValues(t);duckG.gain.setTargetAtTime(g,t,.4);duckG.base=g;if(el&&!frozen&&!spinning)try{el.playbackRate=m==='weak'?.94:1}catch(e){}}
+  function mood(m,k=1){moodNow=m;if(!ac)return;const t=ac.currentTime,[f,g]={full:[19000,1],read:[9000,.8],write:[1100,.75],weak:[620,.8],tense:[520,.55],ko:[420,.5]}[m];
+    musF.frequency.cancelScheduledValues(t);musF.frequency.setTargetAtTime(f,t,.5*k);duckG.gain.cancelScheduledValues(t);duckG.gain.setTargetAtTime(g,t,.4*k);duckG.base=g;if(cur&&!frozen&&!spinning&&m!=='ko')try{cur.el.playbackRate=m==='weak'?.94:1}catch(e){}}
   function duck(to,secs){if(!ac)return;const t=ac.currentTime,b=duckG.base||1;duckG.gain.cancelScheduledValues(t);duckG.gain.setTargetAtTime(b*to,t,.06);duckG.gain.setTargetAtTime(b,t+secs,.45)}
   const ok=(n,ms)=>{const t=performance.now();if(t-(last[n]||-1e9)<ms)return false;last[n]=t;return true};
   async function play(n,o={}){
@@ -100,12 +128,12 @@ const Snd=(()=>{
   const pluck=(s,i=0,g=.1)=>{if(!live()||!ok('~pluck',60))return;const t=theme(s);t.inst(t.notes[i%t.notes.length][0],g,0,((i%5)-2)*.16)};
   const syn={};for(const k in raw)syn[k]=v=>{if(ac&&ac.state==='running'&&!set.mute&&set.s&&ok('~'+k,k==='pen'?38:k==='cut'?45:k==='hover'||k==='blip'||k==='slide'?34:60))raw[k](v)};
   /* time stop drags the record to a halt, then lets it go */
-  let spinning=false;const spin=(a,b,ms,end)=>{if(!el)return end&&end();spinning=true;const t0=performance.now();(function f(){const k=Math.min(1,(performance.now()-t0)/ms);try{el.playbackRate=Math.max(.08,a+(b-a)*k)}catch(e){}if(k<1)requestAnimationFrame(f);else{spinning=false;end&&end()}})()};
-  return{init,unlock,play,voice,hushVoice,syn,mood,duck,set,motif,pluck,lab:{tone,hiss},get on(){return !!live()},
-    freeze(){if(frozen)return;frozen=true;spin(1,.08,650,()=>el&&el.pause())},
+  let spinning=false;const spin=(a,b,ms,end)=>{const el=cur&&cur.el;if(!el)return end&&end();spinning=true;const t0=performance.now();(function f(){const k=Math.min(1,(performance.now()-t0)/ms);try{el.playbackRate=Math.max(.08,a+(b-a)*k)}catch(e){}if(k<1)requestAnimationFrame(f);else{spinning=false;end&&end()}})()};
+  return{init,unlock,play,voice,hushVoice,syn,mood,duck,scene,prepare,drag,set,motif,pluck,lab:{tone,hiss},get on(){return !!live()},
+    freeze(){if(frozen)return;frozen=true;spin(1,.08,650,()=>cur&&cur.el.pause())},
     thaw(){if(!frozen)return;frozen=false;roll();spin(.08,1,900)},
     change(k,v){set[k]=v;try{localStorage.setItem(LS,JSON.stringify(set))}catch(e){}levels()},
     hidden(){if(!ac)return;roll();document.hidden?ac.suspend():begun&&ac.resume()},
-    get state(){return{ctx:ac&&ac.state,loaded:Object.keys(buf).length,total:ALL.length,music:el&&{t:el.currentTime,paused:el.paused,rate:el.playbackRate},frozen}},
+    get state(){return{ctx:ac&&ac.state,loaded:Object.keys(buf).length,total:ALL.length,music:cur&&{name:cur.name,t:cur.el.currentTime,paused:cur.el.paused,rate:cur.el.playbackRate,gain:cur.g.gain.value,f:musF.frequency.value,v:duckG.gain.value,decks:deck.map(d=>d.name+':'+d.g.gain.value.toFixed(2)+(d.el.paused?'p':''))},frozen}},
     get ac(){return ac},get master(){return master}}
 })();

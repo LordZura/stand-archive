@@ -1,6 +1,6 @@
 /* ===== DUEL, THE FIGHT: pure numbers. No page, no clock, no browser maths: the same seed is the same fight everywhere. ===== */
 const DuelSim=(()=>{
-const RULES=2,DT=1/60,SUB=2,W=18,H=8.4,UR=.92,G=15,UG=3.2,PI=3.141592653589793;
+const RULES=3,DT=1/60,SUB=2,W=18,H=8.4,UR=.92,G=15,UG=3.2,PI=3.141592653589793;
 const{sqrt,abs,floor,min,max,imul}=Math;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,len=(x,y)=>sqrt(x*x+y*y);
 /* own sine: browsers are allowed to disagree about theirs */
@@ -154,10 +154,10 @@ function hurt(S,f,dmg,info){
   if(S.over&&S.t>S.over.t)return 0;if(f.inv>0&&info.kind!=='pressure')return 0;
   const a=info.by>=0?S.F[info.by]:null;info.raw=dmg;
   /* a quick user is sometimes simply not there any more */
-  if(a&&a!==f&&f.stun<=0&&f.bound<=0&&f.hang<=0&&!f.act&&/^(punch|hammer|medium|longarm|spike|orb|weapon|object)$/.test(info.kind)&&S.rand()<f.evade){bump(f,'evade');f.vx-=(info.dy||0)*5*(S.rand()<.5?1:-1);f.vy-=2;ev(S,{e:'dodge',i:f.i,x:f.x,y:f.y});return 0}
+  if(a&&a!==f&&f.stun<=0&&f.bound<=0&&f.hang<=0&&!f.act&&/^(punch|hammer|medium|longarm|spike|orb|weapon|object)$/.test(info.kind)&&!f.kit.catches?.(f)&&S.rand()<f.evade){bump(f,'evade');f.vx-=(info.dy||0)*5*(S.rand()<.5?1:-1);f.vy-=2;ev(S,{e:'dodge',i:f.i,x:f.x,y:f.y});return 0}
   info.front=abs(info.dx||0)>.12&&info.dx*f.face<0;info.stun=info.stun||0;info.launch=info.launch||0;
   if(S.heat>1)dmg*=S.heat;
-  if(f.guard>0&&info.front&&!info.through){dmg*=.35;info.stun=floor(info.stun*.3);info.launch*=.3;info.blocked=true;bump(f,'blocked')}
+  if(f.guard>0&&info.front&&!info.through){if(!f.kit.ownGuard)dmg*=.35;info.stun=floor(info.stun*.3);info.launch*=.3;info.blocked=true;bump(f,'blocked')}
   /* a Stand already standing in front catches part of what comes by hand, if its grades are up to it */
   else if(a&&a!==f&&info.front&&f.front>.7&&!f.kit.ownCover&&!info.through&&/^(punch|barrage|hammer|medium|longarm|weapon|orb)$/.test(info.kind)&&S.rand()<clamp((.1+.2*f.acc+.16*f.smart)*clamp(melee(S,f)/melee(S,a),.55,1.5),.04,.6)){dmg*=.6;info.stun=floor(info.stun*.7);info.soak=.4;bump(f,'cover')}
   if(f.kit.struck)dmg=f.kit.struck(S,f,dmg,info);
@@ -238,7 +238,7 @@ function fighter(S,i,spec,kit,quirk){
   f.str=grade(u.strength,[1.3,1.15,1,.86,.74]);f.knock=grade(u.strength,[.84,.92,1,1.06,1.13]);f.cruise=grade(u.speed,[7.4,6.8,6.2,5.7,5.2],8.2);f.dodgeCd=grade(u.speed,[110,135,160,190,225]);
   f.react=grade(u.iq,[7,10,13,17,21],5);f.smart=grade(u.iq,[.92,.78,.64,.5,.36],.98);f.knows=grade(u.iq,[7,6,6,5,4],7);
   f.maxhp=grade(u.endurance,[1400,1330,1260,1195,1130],1550);f.stunK=grade(u.endurance,[.84,.92,1,1.06,1.12]);f.charm=grade(u.charm,[15,11,8,4,0],18);
-  f.evade=grade(u.speed,[.15,.1,.06,.03,.01],.2);f.spd=grade(p.speed,[1.2,1.1,1,.9,.8],1.35);
+  f.evade=grade(u.speed,[.15,.1,.06,.03,.01],.2);f.spd=grade(p.speed,[1.2,1.1,1,.9,.8],1.35);f.cad=1/f.spd;
   /* close-range worth: power first, then how fast the blows come, then how cleanly they land. Only the Stand's own grades: how strong its user is has nothing to do with it */
   f.hand=f.pw*f.pw*sqrt(5/f.gap)*(.72+.37*f.acc);f.front=0;f.want=0;f.wantT=0;f.temper=kit.temper||0;
   f.pace=grade(p.persist,[1.16,1.08,1,.92,.85],1.25);
@@ -273,7 +273,7 @@ function strike(S,f,o,{dmg,kind='punch',stun=10,launch:la=0,force=.4,x,y,through
 /* ---------- what anyone can do ---------- */
 const ACTS={
  punch:{ // wind up, dart in, hit
-  start(S,f,a){a.w=max(4,(a.w||f.wind)-(f.front>.7?2:0));a.reach=a.reach||f.reach;a.dmg=a.dmg||33*f.pw;f.cd.punch=a.cdn||46;spend(f,a.cost??4);ev(S,{e:'wind',i:f.i,kind:a.kind||'punch',w:a.w})},
+  start(S,f,a){a.w=max(4,(a.w||f.wind)-(f.front>.7?2:0));a.reach=a.reach||f.reach;a.dmg=a.dmg||33*f.pw;f.cd.punch=(a.cdn||46)*f.cad;spend(f,a.cost??4);ev(S,{e:'wind',i:f.i,kind:a.kind||'punch',w:a.w})},
   step(S,f,a){const o=foe(S,f),d=norm(o.x-f.x,o.y-f.y);
    if(a.t<a.w+2&&gapTo(f,o)>.5){f.vx+=d[0]*.42;f.vy+=d[1]*.36}
    if(a.t<a.w){f.tx=f.x-d[0]*1.3;f.ty=f.y-d[1]*1.1-.3;f.sk=260}

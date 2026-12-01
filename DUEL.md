@@ -17,9 +17,9 @@ Two Stand Users, each with their Stand behind them, fight on their own in a room
 
 ## A new Stand
 
-Add `kits/<id>.js` with `DuelSim.kit(id, {...})`: `init`, `step` (count down, and `check()` every limit the profile states), `struck` (being hit), `release` (extra force for a blow), `after` (once everything has moved), `acts` (things it does over time), `rules` (if this, then that, with a weight). `fists: false` for a Stand that doesn't punch, which also takes its barrage away. Then `DuelLook[id]`: which way the picture faces, where the face is (`[x, y, size]` as parts of the visible cut picture), call-out names, fist colours, `hud`, `over`, `front`, `world`. A fist drawing goes in `FIST` in `draw.js`. Until a kit exists the Stand is sealed on the challenge screen.
+Add `kits/<id>.js` with `DuelSim.kit(id, {...})`: `init`, `step` (count down, and `check()` every limit the profile states), `struck` (being hit), `release` (extra force for a blow), `after` (once everything has moved), `acts` (things it does over time), `rules` (if this, then that, with a weight). `fists: false` for a Stand that doesn't punch, which also takes its barrage away. Then `DuelLook[id]`: which way the picture faces, where the face is (`[x, y, size]` as parts of the visible cut picture), call-out names, fist colours, `hud` (220×56), `over`, `front`, `world`, `guard` (its guard shape, else plain slabs). A fist drawing goes in `FIST` in `draw.js`. Until a kit exists the Stand is sealed on the challenge screen.
 
-The bottom 38% of the visible picture is cut; a kit can set its own `cut`. Pictures are only ever mirrored, never turned.
+The bottom 30% of the visible picture is cut; a kit can set its own `cut`. Pictures are only ever mirrored, never turned.
 
 ## A new user
 
@@ -27,7 +27,11 @@ Users come from the archive by themselves, replacing the stand-in. `users/<id>.j
 
 ## Intent, grades, training
 
-Every number comes from the grades in the archive through `grade()`; nothing about a particular Stand or user is written in. `melee()` is close-range worth (used by clashes, cover, turned fists and intent). `mood()` decides who closes in and who keeps away; a kit adds `temper` and `mood`, a user's quirk may add `mood`, `box`, `step`. `kits/dummy.js` is the training dummy; a kit's `train` list gives it extra buttons. A Stand in separate pieces sets `parts` in its look and keeps `f.k.orbs` (see CROSSFADE).
+Every number comes from the grades in the archive through `grade()`; nothing about a particular Stand or user is written in. `melee()` is close-range worth (used by clashes, cover, turned fists and intent). `mood()` decides who closes in and who keeps away; a kit adds `temper` and `mood`, a user's quirk may add `mood`, `box`, `step`. `ownGuard` means a blocked blow is not weakened by the 35% rule, because the kit decides (CLAYMORE only takes less of what it stores). `kits/dummy.js` is the training dummy; a kit's `train` list gives it extra buttons. A Stand in separate pieces sets `parts` in its look and keeps `f.k.orbs` (see CROSSFADE).
+
+## Music
+
+`Snd.scene(name)` in `src/snd.js` fades from one piece to another: `site`, `menu` (challenge screen and training), `fight`, `end`. The menu piece goes muffled during the opening, the fight piece starts on the gong, the record slows with the last blow. `TR` says which file and how early a piece starts over under itself.
 
 ## Links
 

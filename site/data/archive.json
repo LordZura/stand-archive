@@ -1,5 +1,5 @@
 {
- "rev": 1796087182517,
+ "rev": 1796088940737,
  "stands": [
   {
    "appearance": "Claymore is a muscular humanoid Stand with an imposing, sculptural appearance. Its body resembles dark terracotta covered with hardened ivory ceramic armor plates, accented by bronze details.\n\nIts design features thick shoulders, powerful forearms, and intricate spiral patterns resembling hand-shaped clay. Its forearms are wrapped in material resembling traditional boxing hand wraps.\n\nDespite its muscular build, parts of its body can soften, deform, and reshape like clay before hardening again.",
@@ -28,7 +28,7 @@
     "surface": "spiral"
    },
    "main": {
-    "body": "Claymore can absorb and temporarily store physical impact within its own body.\n\nWhen struck, the affected area compresses and deforms, absorbing a portion of the incoming force. Claymore can subsequently release that stored energy through its own movements, turning incoming attacks into powerful counterattacks.\n\nThe harder the impact, the more energy it can potentially store.",
+    "body": "Claymore can absorb and temporarily store physical impact within its own body.\n\nWhen struck, the affected area compresses and deforms, absorbing around 90% of the incoming force and storing it. Only about 10% gets through. Claymore can subsequently release that stored energy through its own movements, turning incoming attacks into powerful counterattacks.\n\nThe harder the impact, the more energy it can potentially store.\n\nClaymore takes less damage only from an impact it is storing. If its body is not in the way, or it has no room left, the whole impact lands.",
     "title": "Pressure Storage"
    },
    "name": "CLAYMORE",
@@ -44,12 +44,12 @@
    },
    "secondary": [
     {
-     "body": "Claymore can freely reshape its own clay-like body, allowing it to adapt its physical structure to different situations.\n\nIt can:\n- Reshape its fists and forearms into different striking forms.\n- Create additional protective layers.\n- Alter the proportions of its limbs.\n- Form curved surfaces to redirect incoming impacts.\n- Redistribute its material to reinforce particular body sections.\n\nUnlike its Pressure Storage ability, Molding does not require incoming attacks.",
+     "body": "Claymore can freely reshape its own clay-like body, allowing it to adapt its physical structure to different situations.\n\nIt can:\n- Reshape its fists and forearms into different striking forms.\n- Create additional protective layers, so that more of it can catch and store an impact.\n- Alter the proportions of its limbs.\n- Form curved surfaces to redirect incoming impacts.\n- Redistribute its material to reinforce particular body sections.\n\nUnlike its Pressure Storage ability, Molding does not require incoming attacks.",
      "title": "Molding"
     }
    ],
    "type": "Humanoid / Close-Range",
-   "updated": 1796031127499,
+   "updated": 1796087749567,
    "id": "claymore",
    "art": "art/claymore-1677bb620.webp"
   },

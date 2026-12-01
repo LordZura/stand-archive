@@ -45,4 +45,4 @@ function pick(){
   else{x.globalAlpha=.55;at(u.ink,u,ux,uy,uk,11);x.globalAlpha=1;at(u.c,u,ux,uy,uk);x.globalAlpha=.6;at(s.ink,s,sx,sy,k,12);x.globalAlpha=.55;x.save();x.translate(i?w-sx:sx,sy);x.scale(m*s.faces*k*1.05,k*1.06);x.drawImage(s.glow,-s.w/2,-s.h/2,s.w,s.h);x.restore();x.globalAlpha=1;at(s.c,s,sx,sy,k)}
   if(!still()){fig.animate([{translate:(i?60:-60)+'% 6%',scale:1.25,opacity:0},{translate:'0 0',scale:.97,opacity:1,offset:.6},{scale:1}],{duration:hit?460:620,easing:'cubic-bezier(.1,.9,.2,1)'})}
   if(hit){setTimeout(()=>{if(!fig.isConnected)return;const q=mid(fig);pal=[c.g,c.f,c.gl,PAP];FX.burst(q,20,700);shake(7,220,root);S0.slam(i?14:4,.35);Snd.play('punch2',{g:.6,rate:.9});Snd.motif(p.s)},still()?0:150)}}
- put(0);put(1);Snd.mood('full');Snd.play('menace2',{g:.6});fitAll(root)}
+ put(0);put(1);Snd.scene('menu');Snd.mood('full');Snd.prepare('fight');Snd.play('menace2',{g:.6});fitAll(root)}

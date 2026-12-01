@@ -1,46 +1,15 @@
 {
- "rev": 1796089822497,
+ "rev": 1796090065037,
  "stands": [
   {
-   "appearance": "Claymore is a muscular humanoid Stand with an imposing, sculptural appearance. Its body resembles dark terracotta covered with hardened ivory ceramic armor plates, accented by bronze details.\n\nIts design features thick shoulders, powerful forearms, and intricate spiral patterns resembling hand-shaped clay. Its forearms are wrapped in material resembling traditional boxing hand wraps.\n\nDespite its muscular build, parts of its body can soften, deform, and reshape like clay before hardening again.",
-   "extra": [],
+   "id": "claymore",
+   "name": "CLAYMORE",
    "jp": "クレイモア",
-   "limitations": "- Can store a maximum of three ordinary impact charges.\n- Stored energy lasts approximately 10 seconds.\n- Cannot release more force than it has absorbed.\n- Can only reshape its own body, not external materials.\n- Excessive force can overload its storage capacity and crack its hardened exterior.\n- Its abilities are primarily effective at close range.",
-   "look": {
-    "accent": "#c98f32",
-    "arms": "guard",
-    "back": "halo",
-    "base": "#b4512d",
-    "body": "plate",
-    "cut": "yes",
-    "emblem": "fist",
-    "face": "slab",
-    "frame": "stone",
-    "g1": "#0c6b68",
-    "g2": "#13968b",
-    "gear": "none",
-    "glow": "#7ff0e0",
-    "ground": "burst",
-    "head": "hero",
-    "layout": "duel",
-    "lip": "#8a3a22",
-    "plate": "#f4e6c8",
-    "surface": "spiral"
-   },
+   "type": "Humanoid / Close-Range",
+   "appearance": "Claymore is a muscular humanoid Stand with an imposing, sculptural appearance. Its body resembles dark terracotta covered with hardened ivory ceramic armor plates, accented by bronze details.\n\nIts design features thick shoulders, powerful forearms, and intricate spiral patterns resembling hand-shaped clay. Its forearms are wrapped in material resembling traditional boxing hand wraps.\n\nDespite its muscular build, parts of its body can soften, deform, and reshape like clay before hardening again.",
    "main": {
     "body": "Claymore can absorb and temporarily store physical impact within its own body.\n\nWhen struck, the affected area compresses and deforms, absorbing around 90% of the incoming force and storing it. Only about 10% gets through. Claymore can subsequently release that stored energy through its own movements, turning incoming attacks into powerful counterattacks.\n\nThe harder the impact, the more energy it can potentially store.\n\nClaymore takes less damage only from an impact it is storing. If its body is not in the way, or it has no room left, the whole impact lands.",
     "title": "Pressure Storage"
-   },
-   "name": "CLAYMORE",
-   "no": 1,
-   "overall": "A close-range Stand specializing in impact absorption, physical adaptation, and powerful counterattacks. Its greatest strength is turning an opponent's aggression against them, combining endurance and physical versatility with carefully timed retaliation.",
-   "params": {
-    "persist": "B",
-    "potential": "B",
-    "power": "B",
-    "precision": "C",
-    "range": "D",
-    "speed": "B"
    },
    "secondary": [
     {
@@ -48,9 +17,41 @@
      "title": "Molding"
     }
    ],
-   "type": "Humanoid / Close-Range",
-   "updated": 1796087749567,
-   "id": "claymore",
+   "limitations": "- Can store a maximum of three ordinary impact charges.\n- Stored energy lasts approximately 10 seconds.\n- Cannot release more force than it has absorbed.\n- Can only reshape its own body, not external materials.\n- Excessive force can overload its storage capacity and crack its hardened exterior.\n- Its abilities are primarily effective at close range.",
+   "params": {
+    "persist": "B",
+    "potential": "B",
+    "power": "A",
+    "precision": "C",
+    "range": "D",
+    "speed": "B"
+   },
+   "overall": "A close-range Stand specializing in impact absorption, physical adaptation, and powerful counterattacks. Its greatest strength is turning an opponent's aggression against them, combining endurance and physical versatility with carefully timed retaliation.",
+   "extra": [],
+   "look": {
+    "cry": "ora",
+    "head": "hero",
+    "body": "plate",
+    "arms": "guard",
+    "back": "halo",
+    "gear": "none",
+    "surface": "spiral",
+    "ground": "burst",
+    "emblem": "fist",
+    "face": "slab",
+    "frame": "stone",
+    "layout": "duel",
+    "base": "#b4512d",
+    "plate": "#f4e6c8",
+    "accent": "#c98f32",
+    "glow": "#7ff0e0",
+    "g1": "#0c6b68",
+    "g2": "#13968b",
+    "cut": "yes",
+    "lip": "#8a3a22"
+   },
+   "no": 1,
+   "updated": 1796090065037,
    "art": "art/claymore-1677bb620.webp"
   },
   {

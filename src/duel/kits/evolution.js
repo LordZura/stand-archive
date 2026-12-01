@@ -172,6 +172,8 @@ D.kit('evolution',{id:'evolution',temper:-.12,
   DEF[c.n].step?.(S,f,o,c)},
  dent,target:(S,f,by)=>{const c=f.k.made,b=c&&body(f,c);if(!b)return null;if(b.seg){const s=seg(c),dx=s[2]-s[0],dy=s[3]-s[1],t=clamp(((by.x-s[0])*dx+(by.y-s[1])*dy)/(dx*dx+dy*dy||1),.1,.9);return{x:s[0]+dx*t,y:s[1]+dy*t,r:.2,c}}return{...b,c}},
  /* through a wall it takes along whatever it is holding or wearing */
+ /* what of it would still cut somebody who walked into it */
+ hazard(S,f){const c=f.k.made;if(!c||c.n==='drone')return null;const b=body(f,c),t=thorn(c);return b&&t>.3?{x:b.x,y:b.y,r:b.seg?.5:b.r,k:t,n:c.n}:null},
  leave(S,f,soft){const c=f.k.made;if(c&&!(soft&&!c.put&&!c.wall&&!c.fly))fall(S,f,'time')},
  shift(f,dx){const c=f.k.made;if(c)for(const q of['x','px','bx'])if(c[q]!==undefined)c[q]+=dx},
  struck:cover,

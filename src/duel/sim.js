@@ -364,19 +364,19 @@ const ACTS={
      a.ph=1;a.p=0}}
    else if(a.ph===1){a.p++;
     if(floor(a.p/f.gap)>floor((a.p-1)/f.gap)){f.fists++;const jx=(S.rand()-.5)*1.3,jy=(S.rand()-.5)*1.5,x=o.x-d[0]*o.r*.55+jx*abs(d[1])+jx*.4,y=o.y-d[1]*o.r*.55+jy;
-     if(o.kit.parryFist&&g<f.reach+1.1&&o.kit.parryFist(S,o,f,x,y,7.1*f.pw)){if(S.over||f.act!==a)return true}
-     else if(g<f.reach+1.1&&S.rand()<f.acc){const b=o.hp;strike(S,f,o,{dmg:7.1*f.pw,kind:'barrage',stun:7,force:.16,x,y,crit:S.rand()<.4});a.hits++;bump(f,'barrageHit');o.hang=4;o.vx=o.vx*.5+d[0]*.5;o.vy=o.vy*.5+d[1]*.4-.1;if(S.over)return true}
+     if(!a.sure&&o.kit.parryFist&&g<f.reach+1.1&&o.kit.parryFist(S,o,f,x,y,7.1*f.pw)){if(S.over||f.act!==a)return true}
+     else if(g<f.reach+1.1&&(S.rand()<f.acc||a.sure)){const b=o.hp;strike(S,f,o,{dmg:7.1*f.pw,kind:'barrage',stun:7,force:.16,x,y,crit:S.rand()<.4});a.hits++;bump(f,'barrageHit');o.hang=4;o.vx=o.vx*.5+d[0]*.5;o.vy=o.vy*.5+d[1]*.4-.1;if(S.over)return true}
      else ev(S,{e:'graze',i:f.i,x,y,dx:d[0],dy:d[1]});
      if(a.p%15===0)smash(S,f,o.x+d[0]*.8,o.y+d[1]*.8,.7,d[0],d[1],12*f.pw)}
     if(g>f.reach+2.1){learn(S,f,'barrage',a.hits>4);return true}
     /* the one being hit may tear free */
-    if(a.p%16===0&&a.p>20&&o.calm<=0&&S.rand()<.09+.11*o.smart){ev(S,{e:'break free',i:o.i,x:o.x,y:o.y});o.stun=0;o.hang=0;o.calm=40;bump(o,'free');
+    if(!a.sure&&a.p%16===0&&a.p>20&&o.calm<=0&&S.rand()<.09+.11*o.smart){ev(S,{e:'break free',i:o.i,x:o.x,y:o.y});o.stun=0;o.hang=0;o.calm=40;bump(o,'free');
       if(ready(o,'dodge')){o.cd.dodge=o.dodgeCd;const s=S.rand()<.5?1:-1;o.vx=-d[1]*s*9+d[0]*3;o.vy=d[0]*s*9-2;o.inv=14;ev(S,{e:'dodge',i:o.i,x:o.x,y:o.y})}
       else{o.vx=d[0]*9;o.vy=d[1]*9-2;f.vx=-d[0]*4;f.vy=-d[1]*4}learn(S,f,'barrage',a.hits>8);return true}
     if(a.p>=a.len){a.ph=2;a.p=0;ev(S,{e:'windfin',i:f.i})}}
    else{a.p++;f.tx=f.x-d[0]*.9;f.ty=f.y-d[1]*.9-.5;if(a.p<12){if(a.hits>3&&g<f.reach+1.4)o.hang=3}
     else{f.tx=f.x+d[0]*(g+.3);f.ty=f.y+d[1]*(g+.3);f.sk=2200}
-    if(a.p===14){if(g<f.reach+1.4&&!o.inv&&!(o.kit.parry&&o.kit.parry(S,o,f,{n:'barrage',kind:'finish',dmg:30*f.pw,stun:16,launch:13,hard:.6}))){const ex=f.kit.release?.(S,f,a)||0;o.calm=0;const h=strike(S,f,o,{dmg:30*f.pw,extra:ex,kind:'finish',stun:16,launch:14.5*(.85+f.pw*.18)+min(5,ex/18),force:1});if(ex)f.kit.landed?.(S,f,h>0);bump(f,'finish');learn(S,f,'barrage',true);smash(S,f,o.x+d[0],o.y+d[1],1,d[0],d[1],30*f.pw)}else ev(S,{e:'whiff',i:f.i,x:f.sx,y:f.sy})}
+    if(a.p===14){if(g<f.reach+1.4&&!o.inv&&!(!a.sure&&o.kit.parry&&o.kit.parry(S,o,f,{n:'barrage',kind:'finish',dmg:30*f.pw,stun:16,launch:13,hard:.6}))){const ex=f.kit.release?.(S,f,a)||0;o.calm=0;const h=strike(S,f,o,{dmg:30*f.pw,extra:ex,kind:'finish',stun:16,launch:14.5*(.85+f.pw*.18)+min(5,ex/18),force:1});if(ex)f.kit.landed?.(S,f,h>0);bump(f,'finish');learn(S,f,'barrage',true);smash(S,f,o.x+d[0],o.y+d[1],1,d[0],d[1],30*f.pw)}else ev(S,{e:'whiff',i:f.i,x:f.sx,y:f.sy})}
     if(a.p>24)return true}
    return false}},
  clash:{step(S,f,a){f.hang=3;f.inv=2;const o=foe(S,f),d=norm(o.x-f.x,o.y-f.y),c=S.clash;if(!c)return true;f.tx=c.x-d[0]*1.15;f.ty=c.y-d[1]*1.15;f.sk=900;return false},end(S,f){if(S.clash)S.clash=null}},
@@ -484,7 +484,7 @@ function through(S,k,y,id,mem,first){const s=k?1:-1,dx=-s*(W+GAP),was={};for(con
   for(let q=0;q<4&&S.obs.length<26;q++){const o=mk(S,was.place.chip||'chip',s>0?.5:W-.5,clamp(y+(q-1.5)*.6,.5,H-.5),{vx:s*(6+S.rand()*7),vy:-S.rand()*4,w:(S.rand()-.5)*12});o.ghost=0;o.ghostT=S.t+60}
   return was}
 /* time stands still for everything but one. Nothing lands until it moves again */
-function stopped(S){const q=S.stop,f=S.F[q.i],o=foe(S,f);S.t0++;q.t--;q.n++;f.face=o.x>f.x?1:-1;f.tx=f.x+f.face;f.ty=f.y-.4;f.sk=260;f.kit.still(S,f,o,q);follow(S,f);f.x=clamp(f.x+f.vx*DT,S.L+f.r,S.R-f.r);f.y=clamp(f.y+f.vy*DT,f.r,H-f.r);if(q.t<=0){S.stop=null;f.kit.resume(S,f,o,q)}if(S.t%6===0)sane(S)}
+function stopped(S){const q=S.stop,f=S.F[q.i],o=foe(S,f);S.t0++;q.t--;q.n++;f.face=o.x>f.x?1:-1;f.tx=f.x+f.face;f.ty=f.y-.4;f.sk=260;f.kit.still(S,f,o,q);follow(S,f);f.x=clamp(f.x+f.vx*DT,S.L+f.r,S.R-f.r);f.y=clamp(f.y+f.vy*DT,f.r,H-f.r);if(q.t<=0||S.over||S.lull>0){S.stop=null;f.kit.resume(S,f,o,q)}if(S.t%6===0)sane(S)}
 /* somewhere is about to be a bad place to stand; whoever is sharp enough sees it coming */
 function warn(S,x0,y0,x1,y1,t){S.danger.push({x0,y0,x1,y1,t,see:S.F.map(f=>S.rand()<.25+.7*f.smart)})}
 function beware(S,f){for(const z of S.danger){if(!z.see[f.i]||f.x<z.x0-1.1||f.x>z.x1+1.1||f.y<z.y0-1.1||f.y>z.y1+1.1)continue;const l=f.x-z.x0+1.1,r=z.x1+1.1-f.x,u=f.y-z.y0+1.1,d=z.y1+1.1-f.y,L=f.x-l>S.L+f.r?l:99,R=f.x+r<S.R-f.r?r:99,U=f.y-u>f.r?u:99,B=f.y+d<H-f.r?d:99,m=min(L,R,U,B);if(m>=99)continue;const a=.4+.25*f.smart;if(m===L)f.vx-=a;else if(m===R)f.vx+=a;else if(m===U)f.vy-=a;else f.vy+=a;return}}

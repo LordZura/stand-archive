@@ -40,8 +40,8 @@ function pick(){
  const turn=(i,hit)=>{ch[i?'b':'a']=ch[i?'B':'A'][ch.f[i]];team();put(i,hit)};
  root.onclick=e=>{const c=e.target.closest('.vk-c');if(c&&!c.disabled){const i=+c.dataset.i,k=i?'B':'A',p=pair(c.dataset.s),T=ch[k],n=cap(i),at=T.findIndex(q=>q.s.id===p.s.id);
    if(n===1){if(T[0]&&T[0].s.id===p.s.id){Snd.pluck(p.s,0);return}ch[k]=[p];ch.f[i]=0;const z=1-i,o=z?'B':'A';if(isDummy(p)&&isDummy(ch[o][0])){ch[o]=[pair(pickOf(able()).id)];turn(z,true)}}
-   /* choosing somebody never takes them out again: that is what the cross on their picture is for */
-   else if(at>=0){if(ch.f[i]===at){Snd.pluck(p.s,0);Snd.syn.lock();return}ch.f[i]=at}
+   /* a click on somebody who is in takes them out, whoever is being looked at */
+   else if(at>=0){if(T.length<2){Snd.pluck(p.s,0);return}T.splice(at,1);if(at<ch.f[i])ch.f[i]--;ch.f[i]=Math.min(ch.f[i],T.length-1);Snd.syn.paper();turn(i,false);return}
    else if(T.length>=n)T[ch.f[i]]=p;else{T.push(p);ch.f[i]=T.length-1}
    turn(i,true);return}
   const fi=e.target.closest('.vk-i');if(fi){openFile(fi.closest('.h1')?1:0);return}

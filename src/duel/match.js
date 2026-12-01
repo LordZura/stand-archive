@@ -68,17 +68,20 @@ const MATCH={
   if(!g.clip){const P=D.places[e.id];later(g,1250,()=>tab(g,P))}},
  through(g){const f=g.S.F.find(f=>f.launched>0);if(f)Fz.dust(f.x,f.y,6)},
  /* STAR PLATINUM */
- worldcall(g,e,f,c){vox(g,e.i,'world');callout(g,e.i,0,'時止','Star Platinum: The World');Fz.ring(e.x,e.y,2.6,c.gl,.2,.5);for(let k=0;k<4;k++)Fz.kana(e.x+r(-1.6,1.6),e.y+r(-1.4,.6),'ゴ',r(.8,1.2),c.gl,{life:1.2});g.focus=null;punchIn(g,f.x,f.y,1.28,2);slowmo(g,.32,1.75);say(g,['Star Platinum: The World.'],8)},
+ worldcall(g,e,f,c){vox(g,e.i,'world');callout(g,e.i,0,'時止','Star Platinum: The World');Fz.ring(e.x,e.y,2.6,c.gl,.2,.5);for(let k=0;k<4;k++)Fz.kana(e.x+r(-1.6,1.6),e.y+r(-1.4,.6),'ゴ',r(.8,1.2),c.gl,{life:1.2});g.focus=null;punchIn(g,f.x,f.y,1.28,2.4);slowmo(g,.26,.6);say(g,['Star Platinum: The World.'],8)},
+ scraped(g,e){Fz.spark(e.x,e.y,7,['#ff4f9a','#fff',PAP]);S0.stick(e.x);word_(g,e.i,'STILL SHARP','#ff4f9a',4,1);say(g,['It was standing still. It was still sharp.'],5)},
+ begin(g,e){Fz.ring(e.x,e.y,3,'#ffe14a',.2,.5);S0.clock(e.x,0)},
+ closer(g,e){say(g,[`${uname(g,e.i)} went to look.`],9)},
  soon(g,e){vox(g,e.i,'resume')},
- stop(g,e){g.flash=[0,0];S0.frozen();Fz.flash(2);frz(g,240);quake(g,.3);word_(g,e.i,'TIME HAS STOPPED','#ffe14a',9);say(g,['Two seconds. Nobody else had any of them.'],9);if(!g.clip&&!g.frozen){g.frozen=true;Snd.freeze()}buzz([20,30,20])},
+ stop(g,e){g.flash=[0,0];S0.frozen();Fz.flash(2);frz(g,240);quake(g,.3);word_(g,e.i,'TIME HAS STOPPED','#ffe14a',9);say(g,['Five seconds. Nobody else had any of them.'],9);if(!g.clip&&!g.frozen){g.frozen=true;Snd.freeze()}buzz([20,30,20])},
  stillhit(g,e){const c=g.col[e.i];Fz.fist(g.pl[e.i].s.id,g.look[e.i].fist,g.S.F[e.i].sx,g.S.F[e.i].sy,e.x,e.y,.9,.5);Fz.star(e.x,e.y,r(.4,.65),c.gl,{life:.3});S0.flurry(e.x,Math.min(1,e.n/16));if(e.n%4===1)S0.fists();g.flash[1-e.i]=0},
  flick(g,e){S0.click(e.x);Fz.ring(e.x,e.y,.8,g.col[e.i].gl,.1,.3);word_(g,e.i,'TURNED ROUND',null,3)},
  resume(g,e){S0.thawed();Fz.flash(2);frz(g,90);const o=g.S.F[1-e.i];Fz.ring(o.x,o.y,5,PAP,.4,.5);if(e.n){Fz.star(o.x,o.y,3,g.col[e.i].gl,{life:.3});BAM(o.x,o.y-1.4,'オラァ','#ffe14a',1.6);quake(g,.6);slowmo(g,.4,.5)}say(g,['And then time moved again.'],9);if(g.frozen){g.frozen=false;Snd.thaw()}buzz([30,20,80])},
  caught(g,e){S0.thud(e.x,'metal',8);Fz.ring(e.x,e.y,1.1,g.col[e.i].gl,.14,.3);Fz.spark(e.x,e.y,7);word_(g,e.i,'CAUGHT','#ffe14a',4);frz(g,40);say(g,[`It caught the ${word(e.type)} out of the air.`,`The ${word(e.type)} stopped between two fingers.`],3)},
  inhale(g,e){S0.gust();word_(g,e.i,'DEEP BREATH',null,3);say(g,['It breathed in, and the room leaned toward it.'],3)},
  angry(g,e){vox(g,e.i,'angry');say(g,[`${uname(g,e.i)} was angry now. It did not show.`],9)},
- feign(g,e){S0.ko(e.x);Fz.ring(e.x,e.y,5,PAP,.4,.8);quake(g,.5);frz(g,200);slowmo(g,.4,.9);Snd.duck(.15,2.4);g.heartT=g.t;say(g,[`${uname(g,e.i)} did not get up.`],9);for(let k=0;k<3;k++)later(g,k*520+200,()=>Snd.syn.heart())},
- heartbeat(g,e,f,c){Snd.syn.heart();S0.awaken();vox(g,e.i,'rise');Fz.flash(2);Fz.ring(e.x,e.y,6,c.gl,.5,.7);Fz.star(e.x,e.y,2,c.gl,{life:.25});quake(g,.4);g.flood={i:e.i,t:0};BAM(e.x,e.y-1.4,'ドクン','#ff5aa6',1.5);callout(g,e.i,0,'心臓','It had only stopped his heart');say(g,['Star Platinum had been holding his heart still.'],9);buzz([20,60,20])},
+ feign(g,e){S0.ko(e.x);Fz.ring(e.x,e.y,5,PAP,.4,.8);quake(g,.5);frz(g,200);slowmo(g,.4,.9);Snd.duck(.15,2.4);later(g,g.clip?0:750,()=>{if(!g.clip)banner(g,`${g.pl[e.i].s.name} falls`,'敗')});say(g,[`${uname(g,e.i)} did not get up.`],9);for(let k=0;k<3;k++)later(g,k*520+200,()=>Snd.syn.heart())},
+ heartbeat(g,e,f,c){Snd.syn.heart();S0.awaken();g.root.classList.remove('feigned');vox(g,e.i,e.close?'ora':'rise');Fz.flash(2);Fz.ring(e.x,e.y,6,c.gl,.5,.7);Fz.star(e.x,e.y,2,c.gl,{life:.25});quake(g,.4);g.flood={i:e.i,t:0};BAM(e.x,e.y-1.4,'ドクン','#ff5aa6',1.5);callout(g,e.i,0,'心臓','It had only stopped his heart');say(g,['Star Platinum had been holding his heart still.'],9);buzz([20,60,20])},
  room(g,e){const P=D.places[e.id];Fz.flash(1);if(g.clip)return;later(g,g.mode?.id==='fate'?1750:30,()=>{const o=$('.vs-open');o.className='vs-open on room';o.innerHTML=`<div class="vs-room ${e.side===undefined||e.side?'r':'l'}"><i>${P.jp}</i><b>${P.name}</b></div>`;later(g,1300,()=>{if(o.classList.contains('room')){o.className='vs-open';o.innerHTML=''}})});Snd.syn.whoosh(e.side?1:-1);say(g,[P.line],6);modeHud(g)},
  leaving(g){const m=g.S.m,id=m.l[m.n%m.l.length];if(!g.clip)A.backdrop(id,g.bp,H);S0.wind(W/2)}};
 /* things the rules put into the picture */
@@ -104,7 +107,7 @@ function stillFx(g,x,bx,by,bw,bh,dt){const q=g.still;if(!q)return 0;q.t+=dt;if(q
  x.save();if(R<23){x.beginPath();x.arc(X,Y,R,0,TAU);x.clip()}/* one pass: every colour becomes the same cold one, only its light is kept */x.globalCompositeOperation='color';x.fillStyle='#8f86b4';x.fillRect(bx,by,bw,bh);x.restore();
  if(q.t<.5||q.out){x.save();x.beginPath();x.arc(X,Y,R,0,TAU);x.arc(X,Y,Math.max(0,R-1.6),0,TAU,true);x.clip('evenodd');x.globalCompositeOperation='difference';x.fillStyle='#fff';x.fillRect(bx,by,bw,bh);x.restore();x.beginPath();x.arc(X,Y,R,0,TAU);x.lineWidth=.14;x.strokeStyle='#ffe14a';x.stroke()}return 1}
 /* what a legend says, when it really said it */
-function vox(g,i,k,o={}){let v=g.look[i].vox?.[k];if(Array.isArray(v))v=pickOf(v);if(v&&!S0.mute)Snd.voice(v,{g:.95,...o})}
+function vox(g,i,k,o={}){let v=g.look[i].vox?.[k];if(Array.isArray(v))v=pickOf(v);if(v&&!S0.mute)Snd.voice(v,{g:1,late:4000,gap:200,...o})}
 /* the name of the room, small, once everybody is in it */
 function tab(g,P){if(g.phase!=='fight')return;const o=$('.vs-call'),e=document.createElement('div');e.className='vs-tab';e.innerHTML=`<i>${P.jp}</i><b>${P.name}</b>`;o.append(e);setTimeout(()=>e.remove(),1700)}
 /* ---------- the tournament ---------- */

@@ -51,3 +51,4 @@
 @media (max-width:700px){.vs-tab{font-size:1.2rem;top:26%}.vs-tab i{font-size:1.15rem}}
 /* on its way out it must not swallow a click meant for what is under it */
 .vk-ov.off,.vk-file.off{pointer-events:none}
+.vs-mid b.st{color:var(--purple,#5b2fb0);scale:1.2}

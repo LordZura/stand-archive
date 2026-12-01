@@ -32,7 +32,8 @@ const usrc=u=>u.art||memo('sh'+u.id+u.look.glow,()=>blobUrl(u.svg||sized(shade(u
 const ssrc=s=>s.modes?memo('dm',()=>blobUrl(dummySvg)):s.art||memo('ss'+s.id+artKey(s.look),()=>blobUrl(sized(figureSvg(s.look,hash(s.name)))));
 const spec=p=>({stand:{id:p.s.id,...p.s.params},user:{id:p.u.id,...p.u.params}});
 /* a link remembers the rules and the grades it was fought under */
-const stamp=(A,B)=>D.RULES+(hash(JSON.stringify(Array.isArray(A)?[A.map(spec),B.map(spec)]:[spec(A),spec(B)]))%46656).toString(36).padStart(3,'0');
+/* raise LV when a legend's own rules change: only their links grow old */
+const LV=2,stamp=(A,B)=>D.RULES+(hash(JSON.stringify(Array.isArray(A)?[A.map(spec),B.map(spec)]:[spec(A),spec(B)])+([B].flat().some(isLegend)?'L'+LV:''))%46656).toString(36).padStart(3,'0');
 const pid=p=>p.s.id+'~'+p.u.id,link=(a,b,pl,seed)=>`duel/${pid(a)}/${pid(b)}/${pl}/${(seed>>>0).toString(36)}.${stamp(a,b)}`;
 const mlink=(md,A,B,pl,seed)=>!md||md==='duel'?link(A[0],B[0],pl,seed):`duel/@${md}/${A.map(pid)}/${B.map(pid)}/${pl}/${(seed>>>0).toString(36)}.${stamp(A,B)}`;
 const tone2=(p,alt)=>{const L=p.s.look;return{g:alt?mix(L.g1,'#ff2e88',.35):L.g1,f:fieldOf(L),gl:alt?'#ff5aa6':L.glow,ba:L.base,ac:L.accent,pl:L.plate}};
@@ -308,13 +309,15 @@ function patches(g,x,t){for(const p of g.S.patch){const age=Math.min(1,(g.S.t-(p
 function spots(g,x,al){if(!g.spot){const c=g.spot=cv(128,128),y=c.getContext('2d'),q=y.createRadialGradient(64,64,6,64,64,64);q.addColorStop(0,'rgba(18,10,24,.46)');q.addColorStop(.55,'rgba(18,10,24,.22)');q.addColorStop(1,'rgba(18,10,24,0)');y.fillStyle=q;y.fillRect(0,0,128,128)}
  for(const f of g.S.F){const X=lerp(f.rx??f.x,f.x,al),Y=lerp(f.ry??f.y,f.y,al),sx=lerp(f.rsx??f.sx,f.sx,al),sy=lerp(f.rsy??f.sy,f.sy,al);x.drawImage(g.spot,X-2.1,Y-2.1,4.2,4.2);if(g.rise[f.i]>.2&&!g.pl[f.i].s.modes&&!g.pt[f.i]){x.drawImage(g.spot,sx-2.7,sy-2.7,5.4,5.4);
   const l=Math.hypot(sx-X,sy-Y);if(l>1.5){x.fillStyle=g.col[f.i].gl;x.globalAlpha=.75;for(let q=.4+(g.t*1.6%.42);q<l-.3;q+=.42){const r=.07*(1-Math.abs(q/l-.5));x.beginPath();x.arc(X+(sx-X)*q/l,Y+(sy-Y)*q/l,r+.02,0,TAU);x.fill()}x.globalAlpha=1}}}}
+/* a man without a pulse has nothing left, as far as anyone can see */
+const seen=f=>f.k.dead>0?0:Math.max(0,f.hp);
 /* health and energy carried over the user's head, and one word for the state they are in */
 const state=f=>f.k.dead>0?['NO PULSE','#ff5aa6']:f.k.crack>0?['OVERLOADED','#ff5aa6']:f.bound>0?['BOUND','#d8b06a']:f.stun>9?['STUNNED','#ffe14a']:f.launched>0?['THROWN','#ff9d2e']:f.guard>0?['GUARDING','#9fd8ff']:f.k.armor>0?['WRAPPED','#f4e6c8']:f.awake>0?['AWAKENED','#ffe14a']:f.chill>0?['CHILLED','#9fe6f2']:null;
 function plate(g,x,f,t,al,dt){const i=f.i,S=g.S,o=S.F[1-i],c=g.col[i],k=Math.max(.72,Math.min(g.tight?.95:1.3,(g.tall?38:60)/g.cam.s)),w=2.1*k,at=q=>[lerp(q.rx??q.x,q.x,al),lerp(q.ry??q.y,q.y,al)];let[X,Y]=at(f);const[oX,oY]=at(o),dx=X-oX;Y-=1.5+.1*k;
  /* never on top of each other */
  if(Math.abs(Y-oY+1.5)<.8*k&&Math.abs(dx)<w*1.08)X+=Math.sign(dx||i-.5)*(w*1.08-Math.abs(dx))/2;
  X=Math.max(w/2+.1,Math.min(W-w/2-.1,X));Y=Math.max(.5*k,Math.min(H-.6,Y));
- const p=Math.max(0,f.hp/f.maxhp),L=g.lagp=g.lagp||[1,1];L[i]=p>L[i]?p:L[i]+(p-L[i])*Math.min(1,dt*2.6);const gone=S.over&&S.over.win===1-i;if(g.phase==='over'&&!gone)return;
+ const p=seen(f)/f.maxhp,L=g.lagp=g.lagp||[1,1];L[i]=p>L[i]?p:L[i]+(p-L[i])*Math.min(1,dt*2.6);const gone=S.over&&S.over.win===1-i;if(g.phase==='over'&&!gone)return;
  const s=i?-1:1,h=.25*k,e=.1*k,bar=(a,b,y0,y1,col)=>{x.fillStyle=col;x.beginPath();x.moveTo(X+s*(a-.5)*w+.05*k*s,Y+y0);x.lineTo(X+s*(b-.5)*w+.05*k*s,Y+y0);x.lineTo(X+s*(b-.5)*w-.05*k*s,Y+y1);x.lineTo(X+s*(a-.5)*w-.05*k*s,Y+y1);x.fill()};
  const low=p<.3&&Math.floor(t*6)%2;bar(-.035,1.035,-.06*k,h+e+.1*k,low?'#ff2e88':f.awake>0?'#ffe14a':K);if(low||f.awake>0)bar(-.02,1.02,-.03*k,h+e+.07*k,K);bar(0,1,0,h,'#3a2650');bar(0,L[i],0,h,'#fff6dc');bar(0,p,0,h,p<.3?'#ff5aa6':c.gl);bar(0,p,0,h*.28,'rgba(255,255,255,.4)');x.fillStyle=K;x.globalAlpha=.4;for(let q=1;q<4;q++)x.fillRect(X+(q/4-.5)*w-.012*k,Y,.024*k,h);x.globalAlpha=1;
  bar(0,1,h+.045*k,h+.045*k+e,'#2b1a3d');bar(0,Math.max(0,f.energy)/100,h+.045*k,h+.045*k+e,f.energy<12?'#b3123f':'#ffc21a');
@@ -323,7 +326,7 @@ function plate(g,x,f,t,al,dt){const i=f.i,S=g.S,o=S.F[1-i],c=g.col[i],k=Math.max
 function word_(g,i,txt,col,pr=1,user){if(g.phase!=='fight'&&!g.clip)return;const w=g.wd=g.wd||[{t:-9,pr:0,n:0},{t:-9,pr:0,n:0}],q=w[i];if(g.t-q.t<(pr>q.pr?.18:.55))return;q.t=g.t;q.pr=pr;q.n++;const f=g.S.F[i],k=Math.max(.8,Math.min(1.6,60/g.cam.s)),X=user?f.x:f.sx,Y=(user?f.y-1.1:f.sy-1.75)-(q.n%2)*.2;Fz.word(Math.max(1.4,Math.min(W-1.4,X)),Math.max(.9,Y),txt,col||g.col[i].gl,.46*k)}
 const out=(S,i)=>{const a=S.F[i].act;return S.F[i].front>.45||a&&/^(barrage|punch|clash|guard|bind|throw|fire|ringshot)$/.test(a.n)};
 /* a Stand goes when its user does */
-const gone_=(g,i)=>{const S=g.S,f=S.F[i];return S.over&&S.over.win===1-i?Math.max(0,1-(S.t-S.over.t)/40):S.m.next===i?Math.max(0,Math.min(1,(S.lull-78)/40)):f.k.dead>0?(f.k.dead>90?(f.k.dead-90)/14:f.k.dead<14?1-f.k.dead/14:0):1};
+const gone_=(g,i)=>{const S=g.S,f=S.F[i];return S.over&&S.over.win===1-i?Math.max(0,1-(S.t-S.over.t)/40):S.m.next===i?Math.max(0,Math.min(1,(S.lull-78)/40)):f.k.dead>0?Math.max(0,1-f.k.dead/16):1};
 function spring(q,dt){q.v+=(-q.x*260-q.v*17)*dt;q.x+=q.v*dt;if(q.x>.3)q.x=.3;if(q.x<-.34)q.x=-.34}
 function body(x,fig,X,Y,face,sq,o={}){x.save();x.translate(X,Y);if(o.z)x.scale(o.z,o.z);x.scale(face*fig.faces*(1-sq*.8),1+sq);if(o.a!==undefined)x.globalAlpha=o.a;
  if(o.aura){x.globalAlpha=(o.a??1)*o.aura;const k=1.05+.025*Math.sin(o.t*7);x.drawImage(fig.glow,-fig.w/2*k,-fig.h*.5*k-.06,fig.w*k,fig.h*k);x.globalAlpha=o.a??1}
@@ -397,13 +400,13 @@ function walls(g,x,t){const S=g.S;if(!S.sudden&&!(S.L>.05))return;for(const s of
 
 /* ---------- the numbers on top ---------- */
 globalThis.DuelCap=(x,s,X,Y,col='#fdf4e1',z=13)=>{x.font='400 '+z+'px "League Gothic","Noto Sans CJK JP","Arial Narrow",sans-serif';x.letterSpacing='1px';x.textBaseline='middle';x.lineJoin='round';x.lineWidth=4;x.strokeStyle=K;x.strokeText(s,X,Y);x.fillStyle=col;x.fillText(s,X,Y);x.letterSpacing='0px'};
-function hud(g){const S=g.S;S.F.forEach((f,i)=>{const p=Math.max(0,f.hp/f.maxhp),h=g.hp=g.hp||[1,1];if(Math.abs(h[i]-p)>.0008){const was=h[i],el=$$('.vs-side')[i],bar=$('.vs-bar',el);$('.vhp',bar).style.transform=`translateX(${(i?-1:1)*(1-p)*100}%)`;bar.setAttribute('aria-valuenow',Math.round(p*100));el.classList.toggle('low',p<.3);
+function hud(g){const S=g.S;S.F.forEach((f,i)=>{const p=seen(f)/f.maxhp,h=g.hp=g.hp||[1,1];if(Math.abs(h[i]-p)>.0008){const was=h[i],el=$$('.vs-side')[i],bar=$('.vs-bar',el);$('.vhp',bar).style.transform=`translateX(${(i?-1:1)*(1-p)*100}%)`;bar.setAttribute('aria-valuenow',Math.round(p*100));el.classList.toggle('low',p<.3);
    if(was-p>.018&&!g.calm){const b=$('.vtear',bar).cloneNode();b.style.cssText=`display:block;${i?'right':'left'}:${p*100}%;width:${(was-p)*100}%`;b.className='vtear off';bar.append(b);setTimeout(()=>b.remove(),900)}h[i]=p;clearTimeout(g['lag'+i]);g['lag'+i]=setTimeout(()=>{const l=$('.vlag',bar);if(l)l.style.transform=`translateX(${(i?-1:1)*(1-g.hp[i])*100}%)`},360)}});
- if(S.t%4===0||!g.en){const N=g.en=g.en||$$('.vs-en').map((e,i)=>({i:$('i',e),b:$('b',e),e,h:$('.vs-hn',$$('.vs-side')[i])}));S.F.forEach((f,i)=>{const q=N[i],v=Math.max(0,Math.round(f.energy)),hp=Math.ceil(Math.max(0,f.hp));if(q.v!==v){q.v=v;q.i.style.transform=`scaleX(${v/100})`;q.b.textContent=v;q.e.classList.toggle('dry',v<12)}if(q.hp!==hp){q.hp=hp;q.h.textContent=hp+' / '+f.maxhp}})}
+ if(S.t%4===0||!g.en){const N=g.en=g.en||$$('.vs-en').map((e,i)=>({i:$('i',e),b:$('b',e),e,h:$('.vs-hn',$$('.vs-side')[i])}));S.F.forEach((f,i)=>{const q=N[i],v=Math.max(0,Math.round(f.energy)),hp=Math.ceil(seen(f));if(q.v!==v){q.v=v;q.i.style.transform=`scaleX(${v/100})`;q.b.textContent=v;q.e.classList.toggle('dry',v<12)}if(q.hp!==hp){q.hp=hp;q.h.textContent=hp+' / '+f.maxhp}})}
  /* the narrator steps back when somebody is standing in the words */
  if(S.t%6===0){const n=$('.vs-nar p');if(n){const b=n.getBoundingClientRect(),in_=S.F.some(f=>{const p=toScr(g,f.x,f.y),X=p.x/g.d,Y=p.y/g.d,m=g.cam.s*1.1;return X>b.left-m&&X<b.right+m&&Y>b.top-m});n.style.opacity=in_?.3:''}}
  if(S.t%5===0||!g.ic){g.ic=g.ic||$$('.vs-ic').map(c=>c.getContext('2d',{willReadFrequently:true}));g.ic.forEach((x,i)=>{x.setTransform(2,0,0,2,0,0);x.clearRect(0,0,220,56);x.save();if(i){/* keep the things readable, only their order mirrors */}g.look[i].hud?.(x,S.F[i],220,56,g.t);x.restore()})}
- if(g.mode&&S.t%6===0)modeHud(g);const left=S.sudden?-1:Math.max(0,Math.ceil((D.SUD-(S.t-S.t0))/60)),m=$('.vs-mid b');if(g.left!==left){g.left=left;m.textContent=g.train?'練':S.sudden?'刻':left;g.root.classList.toggle('sudden',!!S.sudden&&!g.train);if(!g.train&&left<=5&&left>0&&!S.over)S0.tick(W/2)}}
+ if(g.mode&&S.t%6===0)modeHud(g);const st=S.stop&&S.stop.n>108?Math.ceil(S.stop.t/60):0,left=st?'s'+st:S.sudden?-1:Math.max(0,Math.ceil((D.SUD-(S.t-S.t0))/60)),m=$('.vs-mid b');if(g.left!==left){g.left=left;m.textContent=st||(g.train?'練':S.sudden?'刻':left);if(st)S0.clock(W/2,st);m.classList.toggle('st',!!st);g.root.classList.toggle('sudden',!!S.sudden&&!g.train);if(!g.train&&left<=5&&left>0&&!S.over)S0.tick(W/2)}}
 
 /* ---------- the opening ---------- */
 async function opening(g){const o=$('.vs-open'),pl=g.place,wait=ms=>new Promise(k=>{g.go=k;later(g,ms,k)});let skipped=false;g.phase='open';g.enter=.0001;g.rise=[0,0];g.skip=()=>{skipped=true;g.go?.()};

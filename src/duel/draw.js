@@ -8,23 +8,31 @@ const box=(x,a,b,w,h,r=0)=>{x.beginPath();r?x.roundRect(a,b,w,h,r):x.rect(a,b,w,
 /* ---------- pictures: measured, cut, torn, outlined ---------- */
 const figs=new Map();
 function loadImg(src){return new Promise((ok,no)=>{const im=new Image();if(/^https?:/.test(src))im.crossOrigin='anonymous';im.onload=()=>ok(im);im.onerror=()=>{const j=new Image();j.onload=()=>ok(j);j.onerror=no;j.src=src};im.src=src;im.decoding='async'})}
-function bounds(im,hint){const W=im.naturalWidth||400,H=im.naturalHeight||560,k=Math.min(1,360/Math.max(W,H)),c=cv(W*k,H*k),x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,c.width,c.height);
+function bounds(im,hint){const W=im.naturalWidth||im.width||400,H=im.naturalHeight||im.height||560,k=Math.min(1,360/Math.max(W,H)),c=cv(W*k,H*k),x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,c.width,c.height);
  try{const d=x.getImageData(0,0,c.width,c.height).data;let a=c.width,b=c.height,e=-1,f=-1,n=0;for(let j=0;j<c.height;j++)for(let i=0;i<c.width;i++)if(d[(j*c.width+i)*4+3]>18){n++;if(i<a)a=i;if(i>e)e=i;if(j<b)b=j;if(j>f)f=j}
   if(f<0)throw 0;return{x:a/k,y:b/k,w:(e-a+1)/k,h:(f-b+1)/k,solid:n>c.width*c.height*.985}}catch(_){return hint||{x:0,y:0,w:W,h:H,solid:false}}}
 /* opt: cut, faces (1 right, -1 left), glow, rim, size in metres (height target), area, maxw, ppm */
 async function figure(key,src,opt){const k=key+'|'+src+'|'+(opt.ppm||PPM)+opt.glow+(opt.alt||'');if(!figs.has(k))figs.set(k,make(src,opt).catch(()=>{figs.delete(k);return null}));return figs.get(k)}
+/* a picture of separate pieces, taken apart along the space between them */
+async function pieces(key,src,o){const k='P'+key+'|'+src+'|'+(o.ppm||PPM)+o.glow;if(!figs.has(k))figs.set(k,(async()=>{const im=await loadImg(src),W=im.naturalWidth,H=im.naturalHeight,z=Math.min(1,420/Math.max(W,H)),w=Math.ceil(W*z),h=Math.ceil(H*z),c=cv(w,h),x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,w,h);let D;
+ const cut=(m,box)=>{const t=cv(W,H),y=t.getContext('2d');y.drawImage(im,0,0);y.globalCompositeOperation='destination-in';y.imageSmoothingQuality='high';y.drawImage(m,0,0,W,H);return make(null,{...o,im:t,cut:0})};
+ try{D=x.getImageData(0,0,w,h).data}catch(_){return Promise.all((o.boxes||[[0,0,.5,1],[.5,0,.5,1]]).map(([a,b,e,f])=>{const m=cv(w,h),y=m.getContext('2d');y.beginPath();y.ellipse((a+e/2)*w,(b+f/2)*h,e*w/2,f*h/2,0,0,TAU);y.fill();return cut(m)}))}
+ const lab=new Int32Array(w*h),size=[0];for(let i=0;i<w*h;i++){if(lab[i]||D[i*4+3]<90)continue;const id=size.length;size.push(0);const st=[i];lab[i]=id;while(st.length){const p=st.pop();size[id]++;const X=p%w;for(const q of[X?p-1:-1,X<w-1?p+1:-1,p-w,p+w])if(q>=0&&q<w*h&&!lab[q]&&D[q*4+3]>=90){lab[q]=id;st.push(q)}}}
+ const big=size.map((n,i)=>[n,i]).slice(1).sort((a,b)=>b[0]-a[0]).slice(0,2).map(q=>q[1]);if(big.length<2)big.push(big[0]);
+ /* the soft edge goes to whichever piece is nearest */
+ return Promise.all(big.map(id=>{const m=cv(w,h),y=m.getContext('2d'),d=y.createImageData(w,h);for(let i=0;i<w*h;i++){let on=lab[i]===id;if(!on&&!lab[i])for(const q of[i-1,i+1,i-w,i+w,i-w-1,i-w+1,i+w-1,i+w+1])if(lab[q]===id){on=true;break}if(on)d.data[i*4+3]=255}y.putImageData(d,0,0);return cut(m)}))})().catch(()=>{figs.delete(k);return null}));return figs.get(k)}
 async function make(src,o){
- const im=await loadImg(src),b=bounds(im,o.hint),cut=b.solid?.12:o.cut??.38,sh=b.h*(1-cut),ppm=o.ppm||PPM;
+ const im=o.im||await loadImg(src),b=bounds(im,o.hint),cut=b.solid?.12:o.cut??.38,sh=b.h*(1-cut),ppm=o.ppm||PPM;
  /* equal presence: same visible area, but nobody wider than the cap */
  let h=o.h,w=h*b.w/sh;if(o.area){const s=Math.sqrt(o.area/(w*h));h*=s;w*=s}if(o.maxw&&w>o.maxw){h*=o.maxw/w;w=o.maxw}if(o.maxh&&h>o.maxh){w*=o.maxh/h;h=o.maxh}
  const pad=Math.ceil(ppm*.12),pw=Math.round(w*ppm),ph=Math.round(h*ppm),c=cv(pw+pad*2,ph+pad*2),x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(im,b.x,b.y,b.w,sh,pad,pad,pw,ph);
  if(b.solid){x.globalCompositeOperation='destination-in';poly2(x,[[pad+pw*.06,pad],[pad+pw,pad+ph*.04],[pad+pw*.94,pad+ph],[pad,pad+ph*.95]]);x.fill();x.globalCompositeOperation='source-over'}
  /* the torn edge */
- const R=rng(hash(src)),tear=[],amp=ph*.06;let X=pad-4,up=true;while(X<pad+pw+6){tear.push([X,pad+ph-(up?R()*amp*1.35:R()*amp*.25)]);X+=ppm*(.05+R()*.09);up=!up}
+ if(cut){const R=rng(hash(src||'')),tear=[],amp=ph*.06;let X=pad-4,up=true;while(X<pad+pw+6){tear.push([X,pad+ph-(up?R()*amp*1.35:R()*amp*.25)]);X+=ppm*(.05+R()*.09);up=!up}
  x.save();x.globalCompositeOperation='destination-out';x.beginPath();x.moveTo(-9,c.height+9);tear.forEach(p=>x.lineTo(p[0],p[1]));x.lineTo(c.width+9,c.height+9);x.fill();x.restore();
  x.save();x.globalCompositeOperation='source-atop';const g=x.createLinearGradient(0,pad+ph*.7,0,pad+ph);g.addColorStop(0,o.glow+'00');g.addColorStop(.75,o.glow+'b8');g.addColorStop(1,o.glow+'ff');x.fillStyle=g;x.fillRect(0,pad+ph*.7,c.width,ph*.3+pad);
  const st=ppm*.075;x.fillStyle=K;for(let j=0;j<6;j++)for(let i=0;i<pw/st+2;i++){const r=st*.48*(1-j/6);x.beginPath();x.arc(pad+i*st+(j&1?st/2:0),pad+ph-j*st*.85,r*.62,0,TAU);x.fill()}
- x.lineWidth=ppm*.05;x.strokeStyle=K;x.lineJoin='round';poly2(x,tear,false);x.stroke();x.restore();
+ x.lineWidth=ppm*.05;x.strokeStyle=K;x.lineJoin='round';poly2(x,tear,false);x.stroke();x.restore()}
  const tint=col=>{const t=cv(c.width,c.height),y=t.getContext('2d');y.drawImage(c,0,0);y.globalCompositeOperation='source-in';y.fillStyle=col;y.fillRect(0,0,t.width,t.height);return t};
  const ink=tint(K),glow=tint(o.glow),rim=tint(o.rim||o.glow),out=cv(c.width,c.height),y=out.getContext('2d');
  const ring=(m,r,n)=>{for(let i=0;i<n;i++){const a=i/n*TAU;y.drawImage(m,Math.cos(a)*r,Math.sin(a)*r)}};ring(rim,ppm*.05,14);ring(ink,ppm*.03,12);y.drawImage(c,0,0);
@@ -74,7 +82,7 @@ function sprite(b,place){const st=b.hp>1e8?0:Math.min(3,Math.floor((1-b.hp/b.max
  if(st>0){const R=rng(b.id*77);x.globalCompositeOperation='source-atop';x.lineJoin='bevel';for(let i=0;i<st*2;i++){const a=R()*TAU,r=b.br;let px=Math.cos(a)*r,py=Math.sin(a)*r;x.beginPath();x.moveTo(px,py);for(let k=0;k<4;k++){px+=(-px*.45)+(R()-.5)*r*.5;py+=(-py*.45)+(R()-.5)*r*.5;x.lineTo(px,py)}x.lineWidth=.06;x.strokeStyle=K;x.stroke();x.lineWidth=.018;x.strokeStyle='#fff8';x.stroke()}}
  return b._sp={c,st,w:c.width/P,h:c.height/P,hot:null,P}}
 function hotOf(s,cold){const k=cold?'cold':'hot';if(s[k])return s[k];const t=cv(s.c.width,s.c.height),y=t.getContext('2d');y.drawImage(s.c,0,0);y.globalCompositeOperation='source-in';y.fillStyle=cold?'#bff4ff':'#ff5a1a';y.fillRect(0,0,t.width,t.height);return s[k]=t}
-function thing(x,b,place,a=b.a,X=b.x,Y=b.y,sc=1){const s=sprite(b,place);x.save();x.translate(X,Y);x.rotate(a);if(sc!==1)x.scale(sc,sc);x.drawImage(s.c,-s.w/2,-s.h/2,s.w,s.h);if(b.heat>.08&&b.type!=='lamp'){x.globalAlpha*=Math.min(.75,b.heat*.75);x.drawImage(hotOf(s),-s.w/2,-s.h/2,s.w,s.h)}x.restore()}
+function thing(x,b,place,a=b.a,X=b.x,Y=b.y,sc=1){const s=sprite(b,place);x.save();x.translate(X,Y);x.rotate(a);if(sc!==1)x.scale(sc,sc);x.drawImage(s.c,-s.w/2,-s.h/2,s.w,s.h);if(b.heat>.08&&b.type!=='lamp'&&b.type!=='stove'){x.globalAlpha*=Math.min(.75,b.heat*.75);x.drawImage(hotOf(s),-s.w/2,-s.h/2,s.w,s.h)}x.restore()}
 
 /* ---------- fists: one pointing right, per Stand ---------- */
 const FIST={
@@ -137,5 +145,5 @@ const bgs={};
 function backdrop(id,ppm,H){const k=id+Math.round(ppm);if(bgs.k===k)return bgs.c;const c=cv(PW*ppm,PH*ppm),x=c.getContext('2d',{alpha:false});x.scale(ppm,ppm);x.translate(-X0,-Y0);PLACE[id].paint(x,H);bgs.k=k;return bgs.c=c}
 const cards={};
 function postcard(id,w,h,H){const k=id+w+'x'+h;if(cards[k])return cards[k];const c=cv(w,h),x=c.getContext('2d'),s=Math.max(w/18,h/8.6);x.scale(s,s);x.translate(-(18-w/s)/2,-(8.7-h/s));PLACE[id].paint(x,H);return cards[k]=c}
-return{K,PAP,PPM,TAU,cv,poly2,box,fs,hatch,halftone,figure,figs,sprite,thing,fist,PLACE,backdrop,postcard,X0,Y0,PW,PH,loadImg}
+return{K,PAP,PPM,TAU,cv,poly2,box,fs,hatch,halftone,figure,figs,pieces,sprite,thing,fist,PLACE,backdrop,postcard,X0,Y0,PW,PH,loadImg}
 })();

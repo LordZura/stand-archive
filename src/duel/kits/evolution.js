@@ -18,21 +18,25 @@ function fall(S,f,why){const c=f.k.made;if(!c)return;f.k.made=null;f.k.shieldHit
 function grow(S,f){const c=f.k.made;if(!c||c.evolved)return;c.evolved=true;c.used++;bump(f,'evolved');ev(S,{e:'evolve',i:f.i,n:c.n,x:f.sx,y:f.sy})}
 const over=f=>{const c=f.k.made;return!c||!c.evolved?1:3};
 /* three times better at its one job, as far as the material allows */
-const power=(f,base)=>{const c=f.k.made;return Math.min(base*over(f),c.evolved?46+c.hard*92:999)*(1+Math.abs(c.heat)*.2)};
+const power=(f,base)=>{const c=f.k.made;return Math.min(base*over(f),c.evolved?58+c.hard*100:999)*(1+Math.abs(c.heat)*.2)};
 const wear=(S,f,n)=>{const c=f.k.made;if(!c)return;c.dur-=n;if(c.dur<=0){bump(f,'worn');fall(S,f,'worn')}};
-D.kit('evolution',{id:'evolution',
+D.kit('evolution',{id:'evolution',temper:-.12,
+ /* without a tool it would rather not be near; with a proven one it would */
+ mood:(S,f)=>{const c=f.k.made;return!c?-.4:c.n==='launcher'?-.3:c.n==='shield'?.1:c.evolved?.5:.2},
+ edge:(S,f)=>{const c=f.k.made;return c&&/spear|hammer|club|saw/.test(c.n)?(c.evolved?1.16:1.06):1},
+ train:[['Drop it some parts',(S,f)=>{for(const t of['knife','pipe','crate','plank','coil','saw','rope'])if(S.obs.length<24)D.mk(S,t,D.clamp(f.x+(S.rand()-.5)*5,1.2,16.8),1.4)}],['Make it wear out',(S,f)=>{if(f.k.made)fall(S,f,'worn')}]],
  init(S,f){const l=[...NAMES];while(l.length>f.knows-1)l.splice(Math.floor(S.rand()*l.length),1);f.k={made:null,known:[...l,'club'],count:0}},
  step(S,f,o){const k=f.k,c=k.made;
   if(c){c.t--;c.spin+=c.n==='saw'?(c.evolved?.9:.5):0;check(S,c.t>=0,'creation outlived its time');check(S,c.parts.length<=3,'too many parts');if(c.t<=0)return fall(S,f,'time');
    for(const p of c.parts){p.b.x=f.sx;p.b.y=f.sy}
-   if(c.n==='saw'&&!S.over&&f.stun<=0&&S.t%9===0&&gapTo(f,o)<(c.evolved?1.9:1.45)&&!o.inv){const d=norm(o.x-f.x,o.y-f.y);o.lastBy=f.i;const h=D.hurt(S,o,power(f,8.5)*.9,{by:f.i,kind:'weapon',obj:'saw',x:o.x-d[0]*.7,y:o.y-d[1]*.7,dx:d[0],dy:d[1],stun:3,force:.25});if(h>0){bump(f,'weaponHit');o.vx+=d[0]*1.6;o.vy+=d[1]*1.6;if(!c.evolved){c.uses++;if(c.uses>=2)grow(S,f)}wear(S,f,h*.75)}}}},
+   if(c.n==='saw'&&!S.over&&f.stun<=0&&S.t%9===0&&gapTo(f,o)<(c.evolved?1.9:1.45)&&!o.inv){const d=norm(o.x-f.x,o.y-f.y);o.lastBy=f.i;const h=D.hurt(S,o,power(f,10)*.9,{by:f.i,kind:'weapon',obj:'saw',x:o.x-d[0]*.7,y:o.y-d[1]*.7,dx:d[0],dy:d[1],stun:3,force:.25});if(h>0){bump(f,'weaponHit');o.vx+=d[0]*1.6;o.vy+=d[1]*1.6;if(!c.evolved){c.uses++;if(c.uses>=2)grow(S,f)}wear(S,f,h*.75)}}}},
  acts:{
-  build:{start(S,f,a){spend(f,24);f.cd.build=300;f.k.count++;a.steady=true;a.len=Math.floor((50+a.parts.length*12)*(f.awake>0?.45:1));for(const b of a.parts){b.held=f.i;b.part=1;b.sleep=false;b.stuck=0;b._x=b.x;b._y=b.y}check(S,a.parts.length<=3,'parts');for(const b of a.parts)check(S,len(b.x-f.sx,b.y-f.sy)<=R+.01,'reach 5 m');ev(S,{e:'call',i:f.i,ab:0,n:a.n2,x:f.sx,y:f.sy});bump(f,'build')},
+  build:{start(S,f,a){spend(f,20);f.cd.build=210;f.k.count++;a.steady=true;a.len=Math.floor((32+a.parts.length*9)*(f.awake>0?.45:1));for(const b of a.parts){b.held=f.i;b.part=1;b.sleep=false;b.stuck=0;b._x=b.x;b._y=b.y}check(S,a.parts.length<=3,'parts');for(const b of a.parts)check(S,len(b.x-f.sx,b.y-f.sy)<=R+.01,'reach 5 m');ev(S,{e:'call',i:f.i,ab:0,n:a.n2,x:f.sx,y:f.sy});bump(f,'build')},
    step(S,f,a){const k=Math.min(1,a.t/(a.len*.6)),e=k*k*(3-2*k);f.tx=f.x-f.face*.9;f.ty=f.y-1;f.sk=160;
     a.parts.forEach((b,i)=>{if(b.dead)return;const ang=a.t*.11+i*2.1,r=(1-k)*1+.35,x=f.sx+f.face*1.05+D.cos(ang)*r,y=f.sy+.1+D.sin(ang)*r*.6;b.x=b._x+(x-b._x)*e;b.y=b._y+(y-b._y)*e;b.a+=.09*(1-k)+.02;D.verts(b)});
     if(a.t%11===0)ev(S,{e:'click',i:f.i,x:f.sx+f.face,y:f.sy});
     if(a.t>=a.len){const ps=a.parts.filter(b=>!b.dead);if(!ps.length)return true;const hard=ps.reduce((s,b)=>s+b.hard,0)/ps.length,m=ps.reduce((s,b)=>s+b.m,0);
-      S.obs=S.obs.filter(b=>!ps.includes(b));f.k.made={n:a.n2,parts:ps.map(b=>({b,type:b.type})),t:LIFE,evolved:false,used:0,uses:0,hard,m,heat:ps.reduce((s,b)=>s+b.heat,0)/ps.length,sharp:Math.max(...ps.map(b=>b.sharp)),dur:80+170*hard,max:80+170*hard,spin:0};
+      S.obs=S.obs.filter(b=>!ps.includes(b));f.k.made={n:a.n2,parts:ps.map(b=>({b,type:b.type})),t:LIFE,evolved:false,used:0,uses:0,hard,m,heat:ps.reduce((s,b)=>s+b.heat,0)/ps.length,sharp:Math.max(...ps.map(b=>b.sharp)),dur:120+250*hard,max:120+250*hard,spin:0};
       if(a.n2==='shield')f.k.shieldHit=shield;a.done=true;bump(f,'made');bump(f,'made:'+a.n2);ev(S,{e:'made',i:f.i,n:a.n2,x:f.sx+f.face,y:f.sy,types:ps.map(b=>b.type)});return true}
     return false},
    end(S,f,a){if(a.done)return;f.cd.build=Math.min(f.cd.build,150);for(const b of a.parts){if(b.held===f.i){b.held=-1;b.part=0;b.vx=(S.rand()-.5)*3;b.vy=-1;b.owner=f.i;b.ownT=S.t;D.confine(S,b)}}ev(S,{e:'scatter',i:f.i,x:f.sx,y:f.sy})}},
@@ -47,19 +51,19 @@ D.kit('evolution',{id:'evolution',
  rules:[
   /* not working? take it apart and make something else */
   {id:'scrap',w(S,f,o){const c=f.k.made;if(!c||!f.quirk.adapt||!ready(f,'build')||f.energy<30)return 0;if(c.idle===undefined||c.u!==c.uses){c.u=c.uses;c.idle=S.t}if(S.t-c.idle<520)return 0;const p=plans(S,f);return p.some(q=>WORTH[q.n]>2.5&&q.n!==c.n)?2:0},do(S,f){bump(f,'scrap');fall(S,f,'scrap');f.cd.build=20}},
-  {id:'build',w(S,f,o){if(f.k.made||!ready(f,'build')||f.energy<26||gapTo(f,o)<1.1)return 0;const p=plans(S,f);if(!p.length)return 0;f._p=p;const poor=p.length===1&&p[0].n==='club';if(poor&&S.t-(f.k.free||0)<400)return 0;return(poor?1.6:3.4)+(f.quirk.maker||0)+(gapTo(f,o)>3?1.6:0)},
+  {id:'build',w(S,f,o){if(f.k.made||!ready(f,'build')||f.energy<26||gapTo(f,o)<1.1)return 0;const p=plans(S,f);if(!p.length)return 0;f._p=p;const poor=p.length===1&&p[0].n==='club';if(poor&&S.t-(f.k.free||0)<230)return 0;return(poor?1.8:3.6)+(f.want<0?1.2:0)+(f.quirk.maker||0)+(gapTo(f,o)>3?1.6:0)},
    do(S,f){let p=f._p;if(S.rand()<f.smart){const v=p.map(q=>WORTH[q.n]*(.6+S.rand()*.6)*(q.n===f.k.last?.5:1)*(q.n==='club'?.6:1));p=p[v.indexOf(Math.max(...v))]}else p=p[Math.floor(S.rand()*p.length)];f.k.last=p.n;begin(S,f,'build',{n2:p.n,parts:p.p})}},
   {id:'weapon',w(S,f,o){const c=f.k.made;if(!c||!ready(f,'weapon')||f.energy<9)return 0;const g=gapTo(f,o),n=c.evolved?0:1.4;
     if(c.n==='spear')return g<f.reach+1.7?4.6+n:0;if(c.n==='hammer')return g<f.reach+.8?4.8+n:0;if(c.n==='club')return g<f.reach+.65?3.9+n:0;
     if(c.n==='snare')return g<4&&o.bound<=0?4.4:0;if(c.n==='launcher'){f._b=dist3(S,f,o)?ammo(S,f):null;return f._b?4.6:0}return 0},
    do(S,f){const c=f.k.made;if(c.n==='launcher')return begin(S,f,'fire',{b:f._b});if(c.n==='snare')return begin(S,f,'bind');
-    const A={spear:{dmg:40,reach:1.6,w:4,stun:12,la:0,cd:100},hammer:{dmg:50,reach:.6,w:13,stun:18,la:12,cd:135},club:{dmg:36,reach:.4,w:6,stun:14,la:7,cd:105}}[c.n];
+    const A={spear:{dmg:50,reach:1.8,w:3,stun:13,la:0,cd:84},hammer:{dmg:62,reach:.7,w:10,stun:18,la:12,cd:120},club:{dmg:50,reach:.5,w:4,stun:15,la:7,cd:88}}[c.n];
     f.cd.weapon=A.cd;const p=power(f,A.dmg);
     begin(S,f,'punch',{kind:'weapon',obj:c.n,w:f.wind+A.w,reach:f.reach+A.reach,dmg:p,stun:A.stun,launch:A.la*(c.evolved?1.2:1),force:c.evolved?.95:.6,cost:8,cdn:60,
      hit(S,f,o,h){if(h>4){bump(f,'weaponHit');c.uses++;wear(S,f,p*.8);if(f.k.made===c&&!c.evolved)grow(S,f);if(c.heat<-.4)o.chill=70}}})}}]});
 function ammo(S,f){let best=null;for(const b of S.obs){if(b.dead||b.fix||b.rope||b.held>=0||b.m>6.5)continue;const d=len(b.x-f.sx,b.y-f.sy);if(d>R)continue;const s=Math.sqrt(b.m)*(1+b.sharp)-d*.1;if(!best||s>best.s)best={b,s}}return best&&best.b}
 const dist3=(S,f,o)=>gapTo(f,o)>1.6;
-function shield(S,f,d,info){const c=f.k.made;if(!c||!info.front||info.kind==='pressure')return d;const pass=c.evolved?.17:.5,b=d*(1-pass);info.soak=Math.max(info.soak||0,1-pass);info.shield=true;c.uses++;bump(f,'weaponHit');ev(S,{e:'shield',i:f.i,x:info.x,y:info.y,f:info.force||.2});info.stun=Math.floor(info.stun*(c.evolved?.2:.6));info.launch*=c.evolved?.2:.6;wear(S,f,b*(c.evolved?.75:1.25));if(f.k.made===c&&!c.evolved&&b>7)grow(S,f);return d*pass}
+function shield(S,f,d,info){const c=f.k.made;if(!c||!info.front||info.kind==='pressure')return d;const pass=c.evolved?.15:.45,b=d*(1-pass);info.soak=Math.max(info.soak||0,1-pass);info.shield=true;c.uses++;bump(f,'weaponHit');ev(S,{e:'shield',i:f.i,x:info.x,y:info.y,f:info.force||.2});info.stun=Math.floor(info.stun*(c.evolved?.2:.6));info.launch*=c.evolved?.2:.6;wear(S,f,b*(c.evolved?.75:1.25));if(f.k.made===c&&!c.evolved&&b>7)grow(S,f);return d*pass}
 })(DuelSim);
 /*SHOW*/
 (globalThis.DuelLook=globalThis.DuelLook||{}).evolution={text:'1i634nq',faces:1,face:[.575,.2,.3],calls:['Material Reconfiguration','Functional Evolution'],kj:['再構成','機能進化'],frames:['gear','strip','split'],fist:['#f1e8dc','#cdbfd8'],hint:{x:0,y:0,w:1110,h:1314},

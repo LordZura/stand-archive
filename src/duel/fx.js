@@ -29,6 +29,8 @@ const F={
  kana(x,y,txt,s,col,o={}){add({k:'kana',c:kana(txt,col),x,y,vx:o.vx??r(-.5,.5),vy:o.vy??r(-1.4,-.5),g:0,drag:.95,rot:o.rot??r(-.28,.28),vr:r(-.1,.1),s,life:o.life||.8,n:[...txt].length,shake:o.shake||0})},
  streak(x,y,dx,dy,len,col,w=.09){add({k:'streak',x,y,dx,dy,len,col,w,life:.14,soft:1})},
  fist(id,cols,x0,y0,x1,y1,s,life=.16){add({k:'fist',f:A.fist(id,cols),x0,y0,x:x1,y:y1,s,life,rot:Math.atan2(y1-y0,x1-x0)})},
+ num(x,y,n,s,col){add({k:'num',d:digits(col),n:String(n),x,y,vx:r(-.7,.7),vy:-2.6,g:3.2,drag:.97,s,life:1.05})},
+ mring(x,y,a,s){add({k:'mring',x,y,a,s,life:.26})},
  ghost(fig,x,y,face,life=.22,al=.4){add({k:'ghost',fig,x,y,face,life,al,soft:1})},
  slash(x,y,rot,s,col){add({k:'slash',x,y,rot,s,col,life:.22})},
  flame(x,y,w){add({k:'flame',x:x+r(-w,w),y,vx:r(-.3,.3),vy:r(-4.6,-2.4),g:-3,drag:.985,s:r(.1,.26),col:['#ffe14a','#ff9d2e','#ff5a1a','#e0218a'][Math.random()*4|0],life:r(.25,.55),rot:0,vr:0,soft:1})},
@@ -48,6 +50,8 @@ function draw(x,dt,floorY,front){
   case'flame':x.globalAlpha=(1-k)*.9;x.save();x.translate(p.x,p.y);x.rotate(Math.atan2(p.vy,p.vx));put(x,p,'tear',p.s*.8*(1-k*.8),p.s*1.2*(1-k*.4));x.restore();break;
   case'streak':x.globalAlpha=1-k;x.strokeStyle=p.col;x.lineWidth=p.w*(1-k*.6);x.lineCap='butt';x.beginPath();x.moveTo(p.x-p.dx*p.len*(1-k*.6),p.y-p.dy*p.len*(1-k*.6));x.lineTo(p.x,p.y);x.stroke();break;
   case'fist':{const e=1-Math.pow(1-Math.min(1,k*2.2),2),X=p.x0+(p.x-p.x0)*e,Y=p.y0+(p.y-p.y0)*e;x.globalAlpha=k>.6?(1-k)/.4:1;x.save();x.translate(X,Y);x.rotate(p.rot);if(Math.abs(p.rot)>Math.PI/2)x.scale(1,-1);x.scale(p.s,p.s);x.drawImage(p.f.c,-p.f.ox,-p.f.oy,p.f.w,p.f.h);x.restore();break}
+  case'num':{const u=p.s*(k<.1?.6+k*6:1.2-Math.min(.2,(k-.1))),w=u*.37;x.globalAlpha=k>.7?(1-k)/.3:1;[...p.n].forEach((d,j)=>x.drawImage(p.d[+d],p.x+(j-p.n.length/2)*w,p.y-u/2,u*.571,u));break}
+  case'mring':{const e=1-Math.pow(1-Math.min(1,k*3),3);x.globalAlpha=k>.6?(1-k)/.4:1;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.scale(.36,1);for(const[c,w]of[[K,.17],['#e6b422',.11],['#a6ffd2',.035]]){x.strokeStyle=c;x.lineWidth=w;x.beginPath();x.arc(0,0,p.s*e,0,TAU);x.stroke()}x.fillStyle='rgba(110,255,190,.4)';x.fill();x.restore();break}
   case'ghost':x.globalAlpha=(1-k)*p.al;x.save();x.translate(p.x,p.y);x.scale(p.face*p.fig.faces,1);x.drawImage(p.fig.glow,-p.fig.w/2,-p.fig.h/2,p.fig.w,p.fig.h);x.restore();break;
   case'slash':{const e=Math.min(1,k*3),w=.16*p.s*(k<.3?1:1-(k-.3)/.7);x.globalAlpha=1;x.save();x.translate(p.x,p.y);x.rotate(p.rot);for(const[c,m]of[[K,1.9],[p.col,1.2],['#fff',.5]]){x.fillStyle=c;x.beginPath();x.moveTo(-p.s,0);x.quadraticCurveTo(-p.s+p.s*e,-w*m-.1*p.s,-p.s+2*p.s*e,0);x.quadraticCurveTo(-p.s+p.s*e,w*m-.1*p.s,-p.s,0);x.fill()}x.restore();break}
   case'kana':{const s=p.s*(k<.12?.5+k/.12*.62:1.12-Math.min(.12,(k-.12)*.6)),h=s,w=s*p.c.width/p.c.height;x.globalAlpha=k>.75?(1-k)/.25:1;x.save();x.translate(p.x+(p.shake?r(-p.shake,p.shake):0),p.y+(p.shake?r(-p.shake,p.shake):0));x.rotate(p.rot);x.drawImage(p.c,-w/2,-h/2,w,h);x.restore();break}
@@ -58,5 +62,5 @@ function draw(x,dt,floorY,front){
 function over(x,w,h,dt){const D=Math.hypot(w,h);lines=lines.filter(l=>(l.t+=dt)<l.life);for(const l of lines){const k=l.t/l.life,e=1-Math.pow(1-k,2);x.globalAlpha=k<.6?1:(1-k)/.4;x.fillStyle=l.col;for(const q of l.l){const r0=D*(q.r+(l.inw?(1-e)*.25:e*.28)),r1=D*1.1;x.beginPath();x.moveTo(l.x+r0*Math.cos(q.a),l.y+r0*Math.sin(q.a));x.lineTo(l.x+r1*Math.cos(q.a-q.w),l.y+r1*Math.sin(q.a-q.w));x.lineTo(l.x+r1*Math.cos(q.a+q.w),l.y+r1*Math.sin(q.a+q.w));x.fill()}}x.globalAlpha=1;
  if(flashN>0){flashN--;x.globalCompositeOperation='difference';x.fillStyle='#fff';x.fillRect(0,0,w,h);x.globalCompositeOperation='source-over'}}
 function warm(cols){for(const c of cols.slice(0,2))for(const t of['バキ','ドッ','ガッ','ゴッ','ドゴォ','バキィ','ズドン','ドグォ','ドドド','ドゴォン','ズガァン'])kana(t,c);for(const t of['ドド','ガガ','バババ','ゴ','ガシャン','パリン','ゴン','ガッ'])kana(t,PAP);for(const c of cols){starS(c,PAP);digits(c);for(const t of['ドド','ガガ','バババ','ゴ'])kana(t,c)}starS(PAP,PAP);starS('#ffe14a',PAP)}
-return{...F,warm,digits,get n(){return P.length},set cap(v){cap=v},draw,over,kc:kana}
+return{...F,warm,digits,kc2:kana,get n(){return P.length},set cap(v){cap=v},draw,over,kc:kana}
 })();

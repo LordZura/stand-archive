@@ -25,6 +25,10 @@ The bottom 38% of the visible picture is cut; a kit can set its own `cut`. Pictu
 
 Users come from the archive by themselves, replacing the stand-in. `users/<id>.js` adds instincts (`adapt`, `feint`, `maker`) and the face. The file name must match the user's id, which follows the name.
 
+## Intent, grades, training
+
+Every number comes from the grades in the archive through `grade()`; nothing about a particular Stand or user is written in. `melee()` is close-range worth (used by clashes, cover, turned fists and intent). `mood()` decides who closes in and who keeps away; a kit adds `temper` and `mood`, a user's quirk may add `mood`, `box`, `step`. `kits/dummy.js` is the training dummy; a kit's `train` list gives it extra buttons. A Stand in separate pieces sets `parts` in its look and keeps `f.k.orbs` (see CROSSFADE).
+
 ## Links
 
 `#duel/<stand>~<user>/<stand>~<user>/<place>/<seed>.<stamp>`. The stamp covers the rules number and both fighters' grades, so an old link says it is old instead of showing a different fight. Raise `RULES` in `sim.js` whenever a change would make fights go differently.

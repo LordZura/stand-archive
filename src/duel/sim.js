@@ -1,6 +1,6 @@
 /* ===== DUEL, THE FIGHT: pure numbers. No page, no clock, no browser maths: the same seed is the same fight everywhere. ===== */
 const DuelSim=(()=>{
-const RULES=1,DT=1/60,SUB=2,W=18,H=8.4,UR=.92,G=15,UG=3.2,PI=3.141592653589793;
+const RULES=2,DT=1/60,SUB=2,W=18,H=8.4,UR=.92,G=15,UG=3.2,PI=3.141592653589793;
 const{sqrt,abs,floor,min,max,imul}=Math;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,len=(x,y)=>sqrt(x*x+y*y);
 /* own sine: browsers are allowed to disagree about theirs */
@@ -47,7 +47,7 @@ const tagSets={};for(const k in T){tagSets[k]=new Set((T[k].g||'').split(' '))}
 const has=(o,t)=>tagSets[o.type].has(t);
 
 function mk(S,type,x,y,o={}){
-  const d=T[type],b={id:++S.nid,type,mat:d.mat,sh:d.sh,x,y,a:o.a||0,vx:o.vx||0,vy:o.vy||0,w:o.w||0,m:d.m,hard:d.hard,sharp:d.sharp||0,heat:d.heat||0,rest:d.b,mu:d.mu??.45,hp:d.hp,maxhp:d.hp,fix:!!d.fix,
+  const d=T[type],b={id:++S.nid,type,alt:null,mat:d.mat,sh:d.sh,x,y,a:o.a||0,vx:o.vx||0,vy:o.vy||0,w:o.w||0,m:d.m,hard:d.hard,sharp:d.sharp||0,heat:d.heat||0,rest:d.b,mu:d.mu??.45,hp:d.hp,maxhp:d.hp,fix:!!d.fix,
     owner:-1,ownT:-999,fly:0,held:-1,stuck:0,idle:0,sleep:false,rope:null,gen:o.gen||0,born:S.t,hitT:[-99,-99],cuts:0,pvx:0,pvy:0,ax:0,ghost:undefined,ghostT:-1,part:0,keep:false,dead:false,holds:false,refr:0,ovl:0,bw:0,bh:0,lv:null,wv:null,r:0,br:0,im:0,ii:0};
   if(d.sh==='b'){b.bw=d.w;b.bh=d.h;b.lv=[[-d.w/2,-d.h/2],[d.w/2,-d.h/2],[d.w/2,d.h/2],[-d.w/2,d.h/2]]}
   else if(d.sh==='p'||d.sh==='t'){const n=d.sh==='t'?3:7,a0=S.rand()*6.28;b.lv=[];for(let i=0;i<n;i++){const a=a0+i*2*PI/n,r=d.r*(.9+S.rand()*.16);b.lv.push([cos(a)*r,sin(a)*r])}b.r=d.r}
@@ -136,14 +136,15 @@ function wallsUser(S,f){
   else if(hit>2)ev(S,{e:'bounce',i:f.i,x:f.x-nx*f.r,y:f.y-ny*f.r,nx,ny,v:hit});
   if(ny<0)f.vy=-max(hit*.94,3.4+S.rand()*2.6);else if(ny>0)f.vy=max(hit*.9,1.2);else f.vx=nx*max(hit*.97,2.2);
   /* a bounce leans a little toward the other one, so they keep meeting */
-  if(!f.stun&&!f.launched){const o=S.F[1-f.i],d=norm(o.x-f.x,o.y-f.y),k=.18+S.rand()*.34,s=len(f.vx,f.vy);let vx=f.vx*(1-k)+d[0]*s*k,vy=f.vy*(1-k)+d[1]*s*k;const r=turn(vx,vy,(S.rand()-.5)*.5);vx=r[0];vy=r[1];
+  if(!f.stun&&!f.launched){const o=S.F[1-f.i],d=norm(o.x-f.x,o.y-f.y),k=(.18+S.rand()*.34)*(f.want>0?.65+.6*f.want:max(-.35,.65+f.want*1.15)),s=len(f.vx,f.vy);let vx=f.vx*(1-k)+d[0]*s*k,vy=f.vy*(1-k)+d[1]*s*k;const r=turn(vx,vy,(S.rand()-.5)*.5);vx=r[0];vy=r[1];
     if(nx&&vx*nx<.8)vx=nx*(.8+S.rand()*1.5);if(ny&&vy*ny<.8)vy=ny*(1+S.rand()*2);f.vx=vx;f.vy=vy}}
 function cruise(S,f){if(f.hang>0||f.launched>0)return;const s=len(f.vx,f.vy),v=f.cruise*(f.chill>0?.6:1)*(f.bound>0?.25:1);
-  if(!f.act&&f.stun<=0){const o=f.o,dx=o.x-f.x,dy=o.y-f.y,d=len(dx,dy);if(d>3.4){f.vx+=dx/d*.034;f.vy+=dy/d*.022}}
+  if(!f.cruise)return;if(!f.act&&f.stun<=0){const o=f.o,dx=o.x-f.x,dy=o.y-f.y,d=len(dx,dy);const g=f.want>0?(d>2.4?.022+.05*f.want:0):d<7.5?f.want*(.022+.034*f.smart):.016;f.vx+=dx/d*g;f.vy+=dy/d*g*.65}
   if(s<.05){f.vx=(S.rand()-.5)*2;f.vy=-2;return}
   if(s<v*.85){const k=f.stun>0?1.004:1.03;f.vx*=k;f.vy*=k}else if(s>v*1.3){f.vx*=.975;f.vy*=.975}}
 
 /* ---------- what a blow does ---------- */
+const rouse=(S,f)=>{f.awoke=true;f.awake=f.awakeLen};
 const ev=(S,e)=>{e.t=S.t;S.ev.push(e)};
 const foe=(S,f)=>S.F[1-f.i];
 const bump=(f,k,n=1)=>{f.n[k]=(f.n[k]||0)+n};
@@ -151,19 +152,24 @@ function check(S,ok,msg){if(!ok&&S.bad.length<40)S.bad.push(S.t+' '+msg)}
 /* info: by, kind, x, y, dx, dy, force 0..1, stun, launch, obj */
 function hurt(S,f,dmg,info){
   if(S.over&&S.t>S.over.t)return 0;if(f.inv>0&&info.kind!=='pressure')return 0;
-  const a=info.by>=0?S.F[info.by]:null;info.raw=dmg;info.front=abs(info.dx||0)>.12&&info.dx*f.face<0;info.stun=info.stun||0;info.launch=info.launch||0;
+  const a=info.by>=0?S.F[info.by]:null;info.raw=dmg;
+  /* a quick user is sometimes simply not there any more */
+  if(a&&a!==f&&f.stun<=0&&f.bound<=0&&f.hang<=0&&!f.act&&/^(punch|hammer|medium|longarm|spike|orb|weapon|object)$/.test(info.kind)&&S.rand()<f.evade){bump(f,'evade');f.vx-=(info.dy||0)*5*(S.rand()<.5?1:-1);f.vy-=2;ev(S,{e:'dodge',i:f.i,x:f.x,y:f.y});return 0}
+  info.front=abs(info.dx||0)>.12&&info.dx*f.face<0;info.stun=info.stun||0;info.launch=info.launch||0;
   if(S.heat>1)dmg*=S.heat;
   if(f.guard>0&&info.front&&!info.through){dmg*=.35;info.stun=floor(info.stun*.3);info.launch*=.3;info.blocked=true;bump(f,'blocked')}
+  /* a Stand already standing in front catches part of what comes by hand, if its grades are up to it */
+  else if(a&&a!==f&&info.front&&f.front>.7&&!f.kit.ownCover&&!info.through&&/^(punch|barrage|hammer|medium|longarm|weapon|orb)$/.test(info.kind)&&S.rand()<clamp((.1+.2*f.acc+.16*f.smart)*clamp(melee(S,f)/melee(S,a),.55,1.5),.04,.6)){dmg*=.6;info.stun=floor(info.stun*.7);info.soak=.4;bump(f,'cover')}
   if(f.kit.struck)dmg=f.kit.struck(S,f,dmg,info);
   if(f.k.shieldHit)dmg=f.k.shieldHit(S,f,dmg,info);
   /* long beatings weaken, so nobody is ever beaten from full to nothing in one go */
   const c=f.chain;if(S.t-c.t>34)c.d=0;c.t=S.t;
-  if(c.d>f.maxhp*.22)dmg*=.4;dmg=min(dmg,max(0,f.maxhp*.33-c.d));c.d+=dmg;
-  f.hp-=dmg;bump(f,'taken',dmg);if(a&&a!==f)bump(a,'dealt',dmg);else bump(f,'self',a===f?dmg:0);if(info.kind==='place')bump(f,'place',dmg);
+  if(!S.train){if(c.d>f.maxhp*.22)dmg*=.4;dmg=min(dmg,max(0,f.maxhp*.33-c.d))}c.d+=dmg;
+  if(!S.train)f.hp-=dmg;bump(f,'taken',dmg);if(a&&a!==f)bump(a,'dealt',dmg);else bump(f,'self',a===f?dmg:0);if(info.kind==='place')bump(f,'place',dmg);
   if(info.stun&&f.calm<=0&&!(f.act&&(f.act.solid||(f.act.steady&&info.stun<12)))){f.stun=max(f.stun,floor(info.stun*f.stunK));drop(S,f,info)}
   if(info.launch){const k=info.launch*f.knock;f.vx=info.dx*k;f.vy=info.dy*k;f.launched=info.launch>9?60:0;f.hang=0}
   ev(S,{e:'hit',i:f.i,by:info.by,kind:info.kind,x:info.x,y:info.y,dx:info.dx||0,dy:info.dy||0,d:dmg,f:info.force||0,blocked:!!info.blocked,soak:info.soak||0,obj:info.obj,crit:!!info.crit,launch:info.launch||0,hp:f.hp/f.maxhp});
-  if(!f.awoke&&f.hp>0&&f.hp<f.maxhp*.3&&foe(S,f).hp/foe(S,f).maxhp>f.hp/f.maxhp+.07){f.awoke=true;f.awake=f.awakeLen;f.inv=max(f.inv,24);f.stun=0;f.energy=min(100,f.energy+45);f.cd.barrage=min(f.cd.barrage||0,30);const o=foe(S,f),d=norm(o.x-f.x,o.y-f.y);if(len(o.x-f.x,o.y-f.y)<4.2){o.vx=d[0]*8;o.vy=d[1]*8-1.5;if(o.act)cancel(S,o)}if(f.act)cancel(S,f);f.kit.awaken?.(S,f);bump(f,'awake');ev(S,{e:'awaken',i:f.i,x:f.x,y:f.y})}
+  if(!f.awoke&&!S.train&&f.hp>0&&f.hp<f.maxhp*f.awakeAt&&foe(S,f).hp/foe(S,f).maxhp>f.hp/f.maxhp+.07){rouse(S,f);f.inv=max(f.inv,24);f.stun=0;f.energy=min(100,f.energy+45);f.cd.barrage=min(f.cd.barrage||0,30);const o=foe(S,f),d=norm(o.x-f.x,o.y-f.y);if(len(o.x-f.x,o.y-f.y)<4.2){o.vx=d[0]*8;o.vy=d[1]*8-1.5;if(o.act)cancel(S,o)}if(f.act)cancel(S,f);f.kit.awaken?.(S,f);bump(f,'awake');ev(S,{e:'awaken',i:f.i,x:f.x,y:f.y})}
   if(f.hp<=0&&!S.over){f.hp=0;S.over={t:S.t,win:1-f.i,by:info.kind,obj:info.obj||null,x:info.x,y:info.y,dx:info.dx||0,dy:info.dy||0};const l=max(13,info.launch||0);f.vx=(info.dx||0)*l;f.vy=(info.dy||0)*l-2;f.launched=90;f.stun=999;f.hang=0;drop(S,f,info)}
   else if(f.hp<=0&&S.over&&S.over.t===S.t&&S.over.win===f.i){f.hp=0;S.over.win=-1}
   return dmg}
@@ -171,7 +177,7 @@ function cancel(S,f){const a=f.act;f.act=null;f.hang=0;f.guard=0;if(a){ACTS[a.n]
 function drop(S,f){if(f.act)cancel(S,f);for(const b of S.obs)if(b.held===f.i&&!b.part){b.held=-1;b.owner=f.i;b.ownT=S.t;b.vx=f.vx*.4;b.vy=f.vy*.4;verts(b)}}
 /* thrown into something */
 function slam(S,f,v,nx,ny,b){
-  const d=min(95,(v-5)*4.6*(b?1+b.sharp*.7+abs(b.heat)*.3:1));f.launched=0;ev(S,{e:'slam',i:f.i,x:f.x-nx*f.r,y:f.y-ny*f.r,nx,ny,v,mat:b?b.mat:'wall'});
+  const d0=min(95,(v-5)*4.6*(b?1+b.sharp*.7+abs(b.heat)*.3:1)),d=f.kit.cushion?f.kit.cushion(S,f,d0,nx,ny):d0;f.launched=0;ev(S,{e:'slam',i:f.i,x:f.x-nx*f.r,y:f.y-ny*f.r,nx,ny,v,mat:b?b.mat:'wall'});
   hurt(S,f,d,{by:f.lastBy,kind:'slam',x:f.x-nx*f.r,y:f.y-ny*f.r,dx:nx,dy:ny,force:clamp(v/18,0,1),stun:10,through:true});f.vx*=.6;f.vy*=.6;
   if(!b&&v>9&&S.obs.length<24&&S.place.chip!==false&&S.rand()<.7){for(let k=0;k<2;k++){const o=mk(S,S.place.chip||'chip',f.x-nx*(f.r-.3),f.y-ny*(f.r-.3),{vx:nx*(2+S.rand()*4)+(S.rand()-.5)*4,vy:ny*(2+S.rand()*3)-S.rand()*4,w:(S.rand()-.5)*10});o.ghost=f.i;o.ghostT=S.t+30}bump(f,'chips')}}
 /* things take damage too */
@@ -193,7 +199,10 @@ function explode(S,x,y,by){
 function contact(S,c){
   let{a,b}=c,nx=c.nx,ny=c.ny;const v=c.vn;
   if(b&&b.user&&!a.user){[a,b]=[b,a];nx=-nx;ny=-ny}
-  if(a.user&&b&&b.user){if(v>4){ev(S,{e:'knock',x:c.x,y:c.y,v});for(const f of[a,b]){const o=foe(S,f);if(f.launched>0&&v>7){const h=min(60,(v-5)*5);f.launched=0;hurt(S,f,h,{by:o.i,kind:'slam',x:c.x,y:c.y,dx:f===a?-nx:nx,dy:f===a?-ny:ny,force:.5,stun:8,through:true})}}}return}
+  if(a.user&&b&&b.user){if(v>4){ev(S,{e:'knock',x:c.x,y:c.y,v});
+   /* the users themselves run into each other: this, and not being thrown about, is what their strength is for */
+   if(!S.clash&&S.t>S.bodyT&&a.hang<=0&&b.hang<=0&&!S.over){S.bodyT=S.t+45;for(const f of[a,b]){const o=foe(S,f),k=f===a?-1:1,q=o.str/f.str;f.vx+=nx*k*3.2*q;f.vy+=ny*k*3.2*q;f.lastBy=o.i;hurt(S,f,7*o.str*o.str,{by:o.i,kind:'body',x:c.x,y:c.y,dx:nx*k,dy:ny*k,force:.15});bump(o,'body')}}
+   for(const f of[a,b]){const o=foe(S,f);if(f.launched>0&&v>7){const h=min(60,(v-5)*5);f.launched=0;hurt(S,f,h,{by:o.i,kind:'slam',x:c.x,y:c.y,dx:f===a?-nx:nx,dy:f===a?-ny:ny,force:.5,stun:8,through:true})}}}return}
   if(a.user){const f=a;if(b.dead)return;
     /* (nx,ny) points from the user into the thing: how fast is the thing itself coming? */
     const own=-(b.pvx*nx+b.pvy*ny),by=b.owner>=0&&b.owner!==f.i?b.owner:b.owner===f.i?f.i:-1;
@@ -222,17 +231,26 @@ function fighter(S,i,spec,kit,quirk){
   const f={user:true,i,kit,quirk:quirk||{},spec,x:W/2-rev*5.4,y:4.4,vx:0,vy:0,r:UR,im:1/6,ii:0,w:0,rest:.86,mu:.05,face:rev,
     sx:W/2-rev*6.6,sy:3.8,svx:0,svy:0,act:null,stun:0,inv:0,calm:0,guard:0,hang:0,launched:0,chill:0,bound:0,lastBy:-1,stunT:0,
     energy:60,cd:{},think:0,tries:{},avoid:{},chain:{d:0,t:-99},n:{},k:{},awoke:false,awake:0,fists:0};
-  f.pw=grade(p.power,[1.3,1.12,1,.87,.74]);f.gap=grade(p.speed,[3,4,5,7,10],2);f.wind=grade(p.speed,[7,9,11,14,18],5);f.reach=grade(p.range,[4.2,3.5,2.95,2.5,2.05],5.2);
-  f.regen=grade(p.persist,[14.5,12.5,10.8,9,7.4],18)/60;f.bLen=grade(p.persist,[126,108,92,76,60],150);f.hold=grade(p.persist,[1.3,1.15,1,.88,.76]);
+  f.pw=grade(p.power,[1.24,1.12,1,.89,.78],1.4);f.gap=grade(p.speed,[4,4.5,5,6,8],3);f.wind=grade(p.speed,[7,9,11,14,18],5);f.reach=grade(p.range,[4.2,3.5,2.95,2.5,2.05],5.2);
+  f.regen=grade(p.persist,[15.5,12.2,9.2,7.2,5.4],20)/60;f.bLen=grade(p.persist,[126,108,92,76,60],150);f.hold=grade(p.persist,[1.3,1.15,1,.88,.76]);
   f.acc=grade(p.precision,[.92,.85,.76,.66,.55],.97);f.err=grade(p.precision,[.045,.085,.14,.21,.3],.02);f.crit=grade(p.precision,[.14,.11,.08,.05,.03]);
-  f.awakeLen=grade(p.potential,[780,640,520,400,300],960);f.awakeK=grade(p.potential,[1.34,1.27,1.2,1.13,1.07]);
+  f.awakeLen=grade(p.potential,[780,640,520,400,300],960);f.awakeK=grade(p.potential,[1.48,1.36,1.26,1.17,1.1]);f.awakeAt=grade(p.potential,[.37,.335,.3,.27,.24],.42);
   f.str=grade(u.strength,[1.3,1.15,1,.86,.74]);f.knock=grade(u.strength,[.84,.92,1,1.06,1.13]);f.cruise=grade(u.speed,[7.4,6.8,6.2,5.7,5.2],8.2);f.dodgeCd=grade(u.speed,[110,135,160,190,225]);
   f.react=grade(u.iq,[7,10,13,17,21],5);f.smart=grade(u.iq,[.92,.78,.64,.5,.36],.98);f.knows=grade(u.iq,[7,6,6,5,4],7);
   f.maxhp=grade(u.endurance,[1400,1330,1260,1195,1130],1550);f.stunK=grade(u.endurance,[.84,.92,1,1.06,1.12]);f.charm=grade(u.charm,[15,11,8,4,0],18);
-  f.hp=f.maxhp;f.think=30;kit.init?.(S,f);return f}
+  f.evade=grade(u.speed,[.15,.1,.06,.03,.01],.2);f.spd=grade(p.speed,[1.2,1.1,1,.9,.8],1.35);
+  /* close-range worth: power first, then how fast the blows come, then how cleanly they land. Only the Stand's own grades: how strong its user is has nothing to do with it */
+  f.hand=f.pw*f.pw*sqrt(5/f.gap)*(.72+.37*f.acc);f.front=0;f.want=0;f.wantT=0;f.temper=kit.temper||0;
+  f.pace=grade(p.persist,[1.16,1.08,1,.92,.85],1.25);
+  /* a short-armed Stand has to go and get it; a long-armed one can wait */
+  f.temper+=clamp((2.95-f.reach)*.3,-.35,.3);f.hp=f.maxhp;f.think=30;kit.init?.(S,f);return f}
+const melee=(S,f)=>f.hand*(.8+.2*f.energy/100)*(f.awake>0?f.awakeK:1)*(f.chill>0?.92:1)*(f.kit.edge?f.kit.edge(S,f):1);
 const dist=(f,o)=>len(o.x-f.x,o.y-f.y),gapTo=(f,o)=>dist(f,o)-o.r;
 const busy=f=>f.act||f.stun>0||f.bound>0;
 function begin(S,f,n,o={}){f.act={n,t:0,...o};bump(f,'a:'+n);const A=ACTS[n]||f.kit.acts?.[n];A.start?.(S,f,f.act);return f.act}
+/* what they want right now: above 0 closes in, below 0 keeps away. Read from the grades, the state of things and the Stand's own temper; a sharper user reads it better. */
+function mood(S,f){const o=foe(S,f),r=melee(S,f)/melee(S,o);let w=f.temper+(r-1)*1.5+(f.hp/f.maxhp-o.hp/o.maxhp)*.45+(humanoid(f)?(ready(f,'barrage')&&f.energy>=32?.16:-.2):0)+(humanoid(o)&&!ready(o,'barrage')?.12:0)+(f.awake>0?.35:0);
+  if(o.stun>0||o.bound>0)w+=.4;if(f.kit.mood)w+=f.kit.mood(S,f,o);if(f.quirk.mood)w+=f.quirk.mood(S,f,o);w+=(S.rand()-.5)*1.5*(1.05-f.smart);f.want=clamp(w,-1,1);f.wantT=14+f.react*2+floor(S.rand()*16)}
 const ready=(f,k)=>!(f.cd[k]>0);
 const spend=(f,n)=>{f.energy-=n};
 /* did it work? some users stop trying what keeps failing */
@@ -255,7 +273,7 @@ function strike(S,f,o,{dmg,kind='punch',stun=10,launch:la=0,force=.4,x,y,through
 /* ---------- what anyone can do ---------- */
 const ACTS={
  punch:{ // wind up, dart in, hit
-  start(S,f,a){a.w=a.w||f.wind;a.reach=a.reach||f.reach;a.dmg=a.dmg||33*f.pw;f.cd.punch=a.cdn||46;spend(f,a.cost??4);ev(S,{e:'wind',i:f.i,kind:a.kind||'punch',w:a.w})},
+  start(S,f,a){a.w=max(4,(a.w||f.wind)-(f.front>.7?2:0));a.reach=a.reach||f.reach;a.dmg=a.dmg||33*f.pw;f.cd.punch=a.cdn||46;spend(f,a.cost??4);ev(S,{e:'wind',i:f.i,kind:a.kind||'punch',w:a.w})},
   step(S,f,a){const o=foe(S,f),d=norm(o.x-f.x,o.y-f.y);
    if(a.t<a.w+2&&gapTo(f,o)>.5){f.vx+=d[0]*.42;f.vy+=d[1]*.36}
    if(a.t<a.w){f.tx=f.x-d[0]*1.3;f.ty=f.y-d[1]*1.1-.3;f.sk=260}
@@ -263,7 +281,7 @@ const ACTS={
    if(a.t===a.w+2){ev(S,{e:'swing',i:f.i,kind:a.kind||'punch',x:f.sx,y:f.sy,dx:d[0],dy:d[1]});
     if(gapTo(f,o)<=a.reach+.55){
      if(o.kit.parry&&o.kit.parry(S,o,f,a)){learn(S,f,a.kind||'punch',false)}
-     else{const extra=f.kit.release?.(S,f,a)||0,h=strike(S,f,o,{dmg:a.dmg,kind:a.kind||'punch',stun:a.stun??11,launch:a.launch||(extra>60?11:0),force:a.force??(.35+min(.6,extra/160)),extra});bump(f,'punchHit');learn(S,f,a.kind||'punch',h>a.dmg*.4);a.hit?.(S,f,o,h);if(!a.launch&&h>0){o.vx+=d[0]*4.2*f.str;o.vy+=d[1]*3.4}}}
+     else{const extra=f.kit.release?.(S,f,a)||0,h=strike(S,f,o,{dmg:a.dmg,kind:a.kind||'punch',stun:(a.stun??11)+(o.front<.3?2:0),launch:a.launch||0,through:a.through,force:a.force??(.35+min(.5,extra/120)),extra});bump(f,'punchHit');learn(S,f,a.kind||'punch',h>a.dmg*.4);a.hit?.(S,f,o,h);if(!a.launch&&!a.hold&&h>0){o.vx+=d[0]*4.2*f.pw;o.vy+=d[1]*3.4}}}
     else{learn(S,f,a.kind||'punch',false);ev(S,{e:'whiff',i:f.i,x:f.x+d[0]*a.reach,y:f.y+d[1]*a.reach})}
     smash(S,f,f.x+d[0]*a.reach*.8,f.y+d[1]*a.reach*.8,.6,d[0],d[1],16*f.pw)}
    return a.t>a.w+12}},
@@ -278,10 +296,11 @@ const ACTS={
      if(mutual||answer){if(answer){if(o.act)cancel(S,o);begin(S,o,'barrage')}clash(S,f,o);return false}
      a.ph=1;a.p=0}}
    else if(a.ph===1){a.p++;
-    if(a.p%f.gap===0){f.fists++;const jx=(S.rand()-.5)*1.3,jy=(S.rand()-.5)*1.5,x=o.x-d[0]*o.r*.55+jx*abs(d[1])+jx*.4,y=o.y-d[1]*o.r*.55+jy;
-     if(g<f.reach+1.1&&S.rand()<f.acc){const b=o.hp;strike(S,f,o,{dmg:7.1*f.pw,kind:'barrage',stun:7,force:.16,x,y,crit:S.rand()<.4});a.hits++;bump(f,'barrageHit');o.hang=4;o.vx=o.vx*.5+d[0]*.5;o.vy=o.vy*.5+d[1]*.4-.1;if(S.over)return true}
+    if(floor(a.p/f.gap)>floor((a.p-1)/f.gap)){f.fists++;const jx=(S.rand()-.5)*1.3,jy=(S.rand()-.5)*1.5,x=o.x-d[0]*o.r*.55+jx*abs(d[1])+jx*.4,y=o.y-d[1]*o.r*.55+jy;
+     if(o.kit.parryFist&&g<f.reach+1.1&&o.kit.parryFist(S,o,f,x,y,7.1*f.pw)){if(S.over||f.act!==a)return true}
+     else if(g<f.reach+1.1&&S.rand()<f.acc){const b=o.hp;strike(S,f,o,{dmg:7.1*f.pw,kind:'barrage',stun:7,force:.16,x,y,crit:S.rand()<.4});a.hits++;bump(f,'barrageHit');o.hang=4;o.vx=o.vx*.5+d[0]*.5;o.vy=o.vy*.5+d[1]*.4-.1;if(S.over)return true}
      else ev(S,{e:'graze',i:f.i,x,y,dx:d[0],dy:d[1]});
-     if(a.p%(f.gap*3)===0)smash(S,f,o.x+d[0]*.8,o.y+d[1]*.8,.7,d[0],d[1],12*f.pw)}
+     if(a.p%15===0)smash(S,f,o.x+d[0]*.8,o.y+d[1]*.8,.7,d[0],d[1],12*f.pw)}
     if(g>f.reach+2.1){learn(S,f,'barrage',a.hits>4);return true}
     /* the one being hit may tear free */
     if(a.p%16===0&&a.p>20&&o.calm<=0&&S.rand()<.09+.11*o.smart){ev(S,{e:'break free',i:o.i,x:o.x,y:o.y});o.stun=0;o.hang=0;o.calm=40;bump(o,'free');
@@ -290,7 +309,7 @@ const ACTS={
     if(a.p>=a.len){a.ph=2;a.p=0;ev(S,{e:'windfin',i:f.i})}}
    else{a.p++;f.tx=f.x-d[0]*.9;f.ty=f.y-d[1]*.9-.5;if(a.p<12){if(a.hits>3&&g<f.reach+1.4)o.hang=3}
     else{f.tx=f.x+d[0]*(g+.3);f.ty=f.y+d[1]*(g+.3);f.sk=2200}
-    if(a.p===14){if(g<f.reach+1.4&&!o.inv){const ex=f.kit.release?.(S,f,a)||0;o.calm=0;strike(S,f,o,{dmg:30*f.pw,extra:ex,kind:'finish',stun:16,launch:14.5*(.85+f.pw*.18),force:1});bump(f,'finish');learn(S,f,'barrage',true);smash(S,f,o.x+d[0],o.y+d[1],1,d[0],d[1],30*f.pw)}else ev(S,{e:'whiff',i:f.i,x:f.sx,y:f.sy})}
+    if(a.p===14){if(g<f.reach+1.4&&!o.inv&&!(o.kit.parry&&o.kit.parry(S,o,f,{n:'barrage',kind:'finish',dmg:30*f.pw,stun:16,launch:13,hard:.6}))){const ex=f.kit.release?.(S,f,a)||0;o.calm=0;strike(S,f,o,{dmg:30*f.pw,extra:ex,kind:'finish',stun:16,launch:14.5*(.85+f.pw*.18),force:1});bump(f,'finish');learn(S,f,'barrage',true);smash(S,f,o.x+d[0],o.y+d[1],1,d[0],d[1],30*f.pw)}else ev(S,{e:'whiff',i:f.i,x:f.sx,y:f.sy})}
     if(a.p>24)return true}
    return false}},
  clash:{step(S,f,a){f.hang=3;f.inv=2;const o=foe(S,f),d=norm(o.x-f.x,o.y-f.y),c=S.clash;if(!c)return true;f.tx=c.x-d[0]*1.15;f.ty=c.y-d[1]*1.15;f.sk=900;return false},end(S,f){if(S.clash)S.clash=null}},
@@ -310,13 +329,14 @@ function clash(S,f,o){
   bump(f,'clash');ev(S,{e:'clash',x:S.clash.x,y:S.clash.y,i:f.i})}
 function stepClash(S){
   const c=S.clash;if(!c)return;const f=S.F[c.a],o=S.F[1-c.a];if(S.over||!f.act||f.act.n!=='clash'||!o.act||o.act.n!=='clash'){S.clash=null;for(const q of[f,o])if(q.act&&q.act.n==='clash')q.act=null;return}
-  c.t++;const p=q=>q.pw*(8/q.gap)*(.7+q.acc*.45)*(q.awake>0?1.18:1)*(.8+q.energy/260);
-  c.dr=c.dr*.94+(S.rand()-.5)*.011;c.m+=c.dr+(p(f)-p(o))*.0016;
+  c.t++;const pa=melee(S,f),pb=melee(S,o);
+  c.dr=c.dr*.94+(S.rand()-.5)*.011;c.m+=c.dr+(pa-pb)/(pa+pb)*.05;
+  for(const[q,s]of[[f,1],[o,-1]])if(q.kit.clashTick)c.m+=s*q.kit.clashTick(S,q,foe(S,q),c);
   const sep=4.6,k=dist(f,o)-sep;f.vx+=c.dx*k*.5;f.vy+=c.dy*k*.5;o.vx-=c.dx*k*.5;o.vy-=c.dy*k*.5;
   c.x=(f.x+o.x)/2+c.dx*c.m*1.1;c.y=(f.y+o.y)/2+c.dy*c.m*1.1;
   if(c.t%3===0)ev(S,{e:'fists',x:c.x+(S.rand()-.5)*.7,y:c.y+(S.rand()-.5)*1.2,k:c.t/c.len});
   if(c.t>=c.len||abs(c.m)>=1){const w=c.m>=0?f:o,l=w===f?o:f,s=w===f?1:-1;S.clash=null;f.act=o.act=null;f.hang=o.hang=0;f.inv=o.inv=0;l.calm=0;
-    ev(S,{e:'clashEnd',i:w.i,x:c.x,y:c.y});bump(w,'clashWon');strike(S,w,l,{dmg:58*w.pw,kind:'clash',stun:20,launch:16,force:1,through:true,x:c.x+c.dx*s,y:c.y+c.dy*s,crit:false});w.vx=-c.dx*s*2;w.vy=-c.dy*s*2;w.cd.barrage=max(w.cd.barrage,300)}}
+    ev(S,{e:'clashEnd',i:w.i,x:c.x,y:c.y});bump(w,'clashWon');strike(S,w,l,{dmg:58*w.pw,extra:w.kit.release?.(S,w,{n:'clash',kind:'clash'})||0,kind:'clash',stun:20,launch:16,force:1,through:true,x:c.x+c.dx*s,y:c.y+c.dy*s,crit:false});w.vx=-c.dx*s*2;w.vy=-c.dy*s*2;w.cd.barrage=max(w.cd.barrage,300)}}
 
 /* ---------- instincts: if this, then that ---------- */
 const COMMON=[
@@ -331,23 +351,27 @@ const COMMON=[
 function pickThrow(S,f,o){const cap=24*f.pw*f.pw;let best=null;for(const b of S.obs){if(b.dead||b.fix||b.held>=0||b.m>cap||(b.owner===1-f.i&&b.fly>0&&len(b.vx,b.vy)>7))continue;if(b.stuck>0&&b.keep)continue;const d=len(b.x-f.x,b.y-f.y);if(d>f.reach+1.1)continue;const sp=throwSpeed(f,b),s=(sp-2.4)*sqrt(b.m)*(1+b.sharp*.95+abs(b.heat)*.5)*(.75+S.rand()*.5)/(1+d*.06);if(!best||s>best.s)best={b,s}}return best}
 function decide(S,f,reflex){
   const o=foe(S,f),L=[];let sum=0;
-  for(const r of(f.rules))if(!!r.reflex===reflex&&!(f.avoid[r.id]>S.t)){const w=r.w(S,f,o);if(w>0){if(reflex&&S.rand()>(r.p??.3)*(.6+f.smart*.6))continue;L.push([r,w]);sum+=w}}
+  for(const r of(f.rules))if(!!r.reflex===reflex&&!(f.avoid[r.id]>S.t)){let w=r.w(S,f,o);if(w>0){if(r.id==='barrage'||r.id==='punch')w*=1+.3*f.want;else if(r.id==='guard'||r.id==='dodge')w*=1-.35*f.want;if(f.quirk.box&&/^(punch|barrage|surge|breaker|hammer|spike)$/.test(r.id))w*=f.quirk.box;if(reflex&&S.rand()>(r.p??.3)*(.6+f.smart*.6))continue;L.push([r,w]);sum+=w}}
   if(!L.length)return;let r;
   if(S.rand()<f.smart)r=L.reduce((a,b)=>b[1]>a[1]?b:a)[0];else{let k=S.rand()*sum;for(const[q,w]of L){r=q;if((k-=w)<=0)break}}
   if(r.w(S,f,o)<=0)return;bump(f,'d:'+r.id);r.do(S,f,o)}
 
 function stepFighter(S,f){
-  const o=foe(S,f);for(const k in f.cd)if(f.cd[k]>0)f.cd[k]--;
+  const o=foe(S,f);for(const k in f.cd)if(f.cd[k]>0)f.cd[k]-=f.pace;
   for(const k of['inv','calm','hang','chill','bound','launched','awake','guard'])if(f[k]>0)f[k]--;
   f.energy=min(100,f.energy+f.regen*(f.awake>0?1.5:1));
   if(f.stun>0){f.stun--;if(++f.stunT>110){f.stun=0;f.calm=60}}else if(f.bound<=0)f.stunT=0;
   if(f.launched>0&&len(f.vx,f.vy)<7.5)f.launched=0;
   const dx=o.x-f.x;if(abs(dx)>.5)f.face=dx>0?1:-1;
-  f.kit.step?.(S,f,o);
-  f.tx=f.x-f.face*1.25;f.ty=f.y-.62;f.sk=110;
+  f.quirk.step?.(S,f,o);f.kit.step?.(S,f,o);
+  if(--f.wantT<=0)mood(S,f);
+  /* a little outside striking distance the Stand already steps in front: sooner for the sharp, quicker for the fast */
+  const near=gapTo(f,o)<f.reach+.7+1.5*f.smart+(f.spd-1)*2&&f.stun<=0&&!S.over;f.front=near?min(1,f.front+.04*f.spd*f.spd):max(0,f.front-.025);
+  const fr=f.front*f.front*(3-2*f.front);f.tx=f.x+f.face*(-1.25+2.2*fr);f.ty=f.y-.62+.4*fr;f.sk=110*f.spd;
   if(f.act){const a=f.act,A=ACTS[a.n]||f.kit.acts[a.n];if(A.step(S,f,a)){if(f.act===a){A.end?.(S,f,a);f.act=null;f.think=max(f.think,6)}}else a.t++}
   else if(!S.over&&f.stun<=0&&f.bound<=0){
-    if(f.launched<=0&&S.t>50){if(S.t%3===f.i)decide(S,f,true);
+    if(f.launched<=0&&S.t>50){if((S.t+(S.coin?1-f.i:f.i))%3===0)decide(S,f,true);
+    if(!f.act&&S.force&&S.force.i===f.i){const q=f.rules.find(z=>z.id===S.force.id);f.energy=100;for(const k in f.cd)f.cd[k]=0;f.avoid={};if(!q||--S.force.t<=0)S.force=null;else if(q.w(S,f,o)>0){S.force=null;q.do(S,f,o)}}
     if(!f.act&&--f.think<=0){f.think=floor(f.react*.6+S.rand()*9)+3;decide(S,f,false)}}}
   /* the Stand follows on a spring */
   const K=f.sk,c=2*sqrt(K)*.9;for(let k=0;k<2;k++){f.svx+=((f.tx-f.sx)*K-f.svx*c)*DT/2;f.svy+=((f.ty-f.sy)*K-f.svy*c)*DT/2;f.sx+=f.svx*DT/2;f.sy+=f.svy*DT/2}
@@ -357,17 +381,18 @@ function stepFighter(S,f){
 const kits={},places={},quirks={};
 const DEFAULT={};
 function start(cfg){
-  const rand=mul(cfg.seed),S={t:0,nid:0,rand,seed:cfg.seed,L:0,R:W,obs:[],ev:[],hits:new Map(),over:null,bad:[],heat:1,clash:null,wind:0,sudden:false,place:places[cfg.place],pd:{}};
-  S.flip=rand()<.5;S.mx=x=>S.flip?W-x:x;S.ms=S.flip?-1:1;
+  const rand=mul(cfg.seed),S={t:0,nid:0,rand,seed:cfg.seed,L:0,R:W,obs:[],ev:[],hits:new Map(),over:null,bad:[],heat:1,clash:null,bodyT:0,wind:0,sudden:false,place:places[cfg.place],pd:{}};
+  S.coin=rand()<.5?1:0;S.flip=rand()<.5;S.mx=x=>S.flip?W-x:x;S.ms=S.flip?-1:1;
   S.F=[0,1].map(i=>fighter(S,i,cfg.f[i],kits[cfg.f[i].stand.id]||DEFAULT,quirks[cfg.f[i].user.id]));
-  for(const f of S.F){f.rules=[...COMMON,...(f.kit.rules||[])];const o=foe(S,f);f.o=o;f.think=26+o.charm+floor(rand()*8);f.vx=f.face*(2.5+rand()*2);f.vy=-3-rand()*3}
+  S.train=S.F.some(f=>f.kit.dummy);S.force=null;
+  for(const f of S.F){f.rules=[...COMMON.filter(r=>!(f.kit.skip||[]).includes(r.id)),...(f.kit.rules||[])];if(f.kit.only)f.rules=f.rules.filter(r=>f.kit.only(f).includes(r.id));const o=foe(S,f);f.o=o;f.think=26+o.charm+floor(rand()*8);f.vx=f.face*(2.5+rand()*2);f.vy=-3-rand()*3}
   S.place.setup(S);return S}
 const SUD=75*60,END=108*60;
 function step(S){
   S.t++;S.ev=[];S.hits.clear();
   /* whoever is first to move takes turns, so no side is favoured */
-  const first=S.t&1;stepFighter(S,S.F[first]);stepFighter(S,S.F[1-first]);stepClash(S);S.place.step?.(S);
-  if(!S.over){if(S.t===SUD){S.sudden=true;ev(S,{e:'sudden'})}
+  const first=(S.t+S.coin)&1;stepFighter(S,S.F[first]);stepFighter(S,S.F[1-first]);stepClash(S);S.place.step?.(S);
+  if(!S.over&&!S.train){if(S.t===SUD){S.sudden=true;ev(S,{e:'sudden'})}
     if(S.sudden){const k=clamp((S.t-SUD)/(26*60),0,1);S.L=k*4.6;S.R=W-k*4.6;S.heat=1+k*.9;
       for(const b of S.obs){if(b.fix&&!b.dead&&(b.x-b.br<S.L-.4||b.x+b.br>S.R+.4)&&S.t%10===0){b.hp=min(b.hp,1);shatter(S,b,-1,b.x,b.y,0,0)}if(b.rope&&(b.rope.x<S.L+.3||b.rope.x>S.R-.3))cut(S,b);if(b.stuck>0&&(b.x<S.L+.2||b.x>S.R-.2)){b.stuck=0;b.x=clamp(b.x,S.L+.4,S.R-.4)}if(!stat(b)){wake(b);b.x=clamp(b.x,S.L+.1,S.R-.1)}}
       if(S.t>SUD+20*60&&S.t%12===0)for(const f of S.F)hurt(S,f,1.2+(S.t-SUD-20*60)/60*.35,{by:-1,kind:'pressure',x:f.x,y:f.y,dx:0,dy:0})}
@@ -375,7 +400,7 @@ function step(S){
   for(const b of S.obs){b.pvx=b.vx;b.pvy=b.vy;if(!stat(b)&&!b.sleep){b.fly=len(b.vx,b.vy)>6?b.fly+1:0}if(b.ghost!==undefined&&b.ghostT<S.t)b.ghost=undefined}
   for(let k=0;k<SUB;k++)slice(S,DT/SUB);
   for(const c of S.hits.values())contact(S,c);
-  for(const f of S.F)f.kit.after?.(S,f,foe(S,f));
+  {const q=S.F[(S.t>>1)+S.coin&1];q.kit.after?.(S,q,foe(S,q));const z=foe(S,q);z.kit.after?.(S,z,q)}
   for(const b of S.obs){if(b.dead)continue;if(b.stuck>0&&!b.keep){b.stuck--;if(b.stuck===0)wake(b)}
     if(stat(b)||b.rope)continue;const v=len(b.vx,b.vy)+abs(b.w)*.3;if(v<.32)b.idle+=3;else if(v<1.1)b.idle++;else b.idle=0;if(b.idle>110&&!b.sleep){b.sleep=true;b.vx=b.vy=b.w=0;b.owner=-1}
     if(b.sleep&&b.y<H-b.br-.4&&S.t%30===b.id%30&&!held(S,b))wake(b);
@@ -387,10 +412,10 @@ function step(S){
   if(S.over)ev(S,{e:'after'});
   if(S.t%6===0)sane(S)}
 function held(S,b){for(const q of S.obs)if(q!==b&&!q.dead&&q.y>b.y&&abs(q.x-b.x)<q.br+b.br&&q.y-b.y<q.br+b.br+.2)return true;return false}
-function sane(S){for(const f of S.F){check(S,f.x===f.x&&f.y===f.y&&f.vx===f.vx,'NaN fighter');check(S,f.x>S.L-.6&&f.x<S.R+.6&&f.y>-.2&&f.y<H+.2,'fighter out '+f.x.toFixed(2)+','+f.y.toFixed(2));check(S,f.stunT<=150,'long stun');check(S,f.chain.d<=f.maxhp*.351,'chain')}
+function sane(S){for(const f of S.F){check(S,f.x===f.x&&f.y===f.y&&f.vx===f.vx,'NaN fighter');check(S,f.x>S.L-.6&&f.x<S.R+.6&&f.y>-.2&&f.y<H+.2,'fighter out '+f.x.toFixed(2)+','+f.y.toFixed(2));check(S,f.stunT<=150,'long stun');check(S,S.train||f.chain.d<=f.maxhp*.351,'chain')}
   for(const b of S.obs){check(S,b.x===b.x&&b.vx===b.vx&&b.a===b.a,'NaN '+b.type);check(S,b.x>S.L-1.6&&b.x<S.R+1.6&&b.y>-1.8&&b.y<H+1.2,'out '+b.type+' '+b.x.toFixed(1)+','+b.y.toFixed(1))}}
 
-return{RULES,DT,W,H,UR,G,T,SUD,END,start,step,kits,places,quirks,DEFAULT,
+return{RULES,DT,W,H,UR,G,UG,T,SUD,END,start,step,kits,places,quirks,DEFAULT,
  kit:(id,k)=>{kits[id]=k},place:(id,p)=>{places[id]=p},quirk:(id,q)=>{quirks[id]=q},
- sin,cos,len,norm,turn,clamp,grade,has,mk,verts,wake,stat,ev,foe,bump,check,hurt,harm,cut,shatter,explode,confine,cancel,begin,ready,spend,learn,aim,launch,throwSpeed,threat,smash,strike,dist,gapTo,busy,pickThrow,slam,held,verts,ACTS}
+ sin,cos,len,norm,turn,clamp,grade,has,mk,verts,wake,stat,ev,foe,bump,check,hurt,harm,cut,shatter,explode,confine,cancel,begin,ready,spend,learn,aim,launch,throwSpeed,threat,smash,strike,dist,gapTo,busy,melee,rouse,pickThrow,slam,held,verts,ACTS}
 })();

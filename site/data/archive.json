@@ -1,5 +1,5 @@
 {
- "rev": 1796142541018,
+ "rev": 1796142627222,
  "stands": [
   {
    "id": "claymore",
@@ -231,12 +231,12 @@
     "speed": "C",
     "iq": "C",
     "endurance": "D",
-    "charm": "E"
+    "charm": "D"
    },
    "look": {
     "cut": "yes"
    },
-   "updated": 1796083495710,
+   "updated": 1796142627222,
    "art": "art/user-zura-niguriani-mx3xqmu6.webp"
   },
   {

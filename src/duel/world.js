@@ -1,0 +1,31 @@
+/* ---------- what the places do, and what it looks and sounds like ---------- */
+const BAM=(x,y,t,c,s=1.1)=>Fz.kana(x,y,t,s,c,{life:1});
+const WORLD={
+ bumper(g,e){const b=g.S.obs.find(q=>q.id===e.id);if(b)b._lit=g.S.t;S0.thud(e.x,'spring',8);Fz.ring(e.x,e.y,1,'#ff9ac4',.14,.22);if(e.hard){quake(g,.12);Fz.star(e.x,e.y,1.1,'#ffe14a',{life:.14});BAM(e.x,e.y-.8,'ポォン','#ffe14a',.9);say(g,['The bumper did not care whose side it was on.'],2)}},
+ flip(g,e){S0.thud(e.x,'spring',14);Fz.dust(e.x,e.y,5,0,-1.4,1)},
+ multiball(g,e){S0.ring(e.x);BAM(e.x,e.y+.6,'MULTIBALL','#3ff0ff',.7);say(g,['One more ball.'],2)},
+ horn(g,e){S0.horn(e.dir>0?1:W-1);say(g,['The light turned red. Something did not slow down.','A horn. Then the headlights.'],4);BAM(e.dir>0?1.6:W-1.6,H-2.4,'プォォン','#ffe14a',1.2)},
+ truck(g,e){S0.gust();S0.rumble();quake(g,.25)},
+ run(g,e){S0.fin(e.x);BAM(e.x,e.y-1,'ドガァン','#ff5aa6',1.4);frz(g,120);quake(g,.5);buzz([30,20,60]);say(g,[`${uname(g,e.i)} had not looked both ways.`],5)},
+ 'charge up'(g,e){S0.hiss(e.x);say(g,['The hair on their arms stood up.'],2)},
+ lightning(g,e){S0.boom(e.x);S0.crack(e.x);Fz.flash(2);quake(g,.45);frz(g,90);for(let i=0;i<14;i++)Fz.spark(e.x,e.y,2,['#eaffa0','#fff','#d8ff5a'],6);Fz.ring(e.x,e.y,3,'#d8ff5a',.3,.4);BAM(e.x+.8,Math.max(1.2,e.y-1.4),'ピシャア','#eaffa0',1.4);say(g,['It found the highest thing there was.','Lightning never asks who started it.'],4);buzz(40)},
+ 'wave in'(g,e){S0.gust();BAM(e.dir>0?1.4:W-1.4,H-3,'ザッパァン','#9ff0e0',1.1);say(g,['The sea came aboard.'],3)},
+ 'spin up'(g,e){S0.click(e.x);S0.ring(e.x);say(g,['Nobody had pulled the lever.'],2)},reel(g,e){S0.click(e.x);S0.stick(e.x)},
+ slot(g,e){const t=['Nothing. The machine kept the coin.','Three coins. It paid out, all over the room.','Three bolts. Both of them felt it.','Three skulls.'][e.r];say(g,[t],4);if(e.r){S0.made(e.x);BAM(e.x,4,['','大当り','充電','凶'][e.r],['','#ffc21a','#7ff0e0','#fdf4e1'][e.r],1.5);if(e.r===2)for(const f of g.S.F)Fz.ring(f.x,f.y,2,'#7ff0e0',.2,.5)}else S0.crack(e.x)},
+ toll(g,e){S0.toll(e.x);quake(g,.22);Fz.ring(e.x,e.y,6,'#ffe27a',.4,.7);BAM(e.x,e.y+1.4,'ゴォォン','#ffe27a',1.4);say(g,e.by>=0?[`${name(g,e.by)} struck the bell, and the bell answered.`]:['The bell tolled for both of them.'],3)},
+ tremor(g,e){S0.rumble();quake(g,.2);say(g,['Something overhead let go.'],3);BAM(9,1.2,'ゴゴゴ','#bff4ff',1.1)},
+ blizzard(g,e){S0.gust();say(g,['The cold came in through the mouth of the cave.'],3)},
+ ladle(g,e){S0.click(e.x);S0.wind(e.x)},pour(g,e){S0.flare(e.x);S0.hiss(e.x);BAM(e.x+.9,2,'ドロォ','#ffb02e',1.2);say(g,['The ladle tipped.'],3);quake(g,.1)},poured(g,e){S0.hiss(e.x);for(let i=0;i<10;i++)Fz.ember(e.x+r(-1,1),e.y,'#ffb02e')},belt(g,e){S0.click(W/2);say(g,['The belt changed its mind.'],1)},
+ bite(g,e){S0.thud(e.x,'wood',15);S0.crack(e.x);Fz.star(e.x,e.y,1.5,'#ff8ab8',{life:.16});BAM(e.x,e.y-1,'ガブッ','#ff4f9a',1.3);frz(g,90);quake(g,.25);say(g,[`The plant had been waiting for ${uname(g,e.i)}.`,'It was hungry after all.'],4)},spat(g,e){S0.clay(e.x,.8);Fz.ink(e.x,e.y,8,7,0,-1);say(g,['It did not like the taste.'],3)},sprinkle(g,e){S0.hiss(W/2)},
+ groan(g,e){S0.horn2(W/2);say(g,['The cable groaned.'],3)},fall(g,e){S0.gust();BAM(9,3.4,'ガクン','#ffb53a',1.3);say(g,['The floor stopped holding them.'],4);slowmo(g,.6,.4)},landing(g,e){S0.boom(W/2);S0.slam(W/2,1);quake(g,.7);frz(g,90);Fz.dust(5,H,14,0,-1,1.6);Fz.dust(13,H,14,0,-1,1.6);BAM(9,6.4,'ズドォン','#ffb53a',1.6);say(g,['The brakes held. Nothing else did.'],4);buzz([40,20,40])},
+ swept(g,e){S0.slam(e.x,.8);BAM(e.x,e.y-1.2,'ゴォン','#ffd36a',1.3);frz(g,80);quake(g,.3);say(g,[`The pendulum kept time. ${uname(g,e.i)} had not.`],4)},'strike hour'(g,e){S0.toll(W/2);say(g,['Somewhere above, the hour.'],1)},
+ glass(g,e){S0.crack(e.x);S0.thud(e.x,'glass',15);say(g,['The glass took it. Just.','A crack ran across the window.'],3)},flood(g,e){S0.boom(W/2);S0.gust();quake(g,.6);frz(g,120);for(let i=0;i<30;i++)Fz.spark(r(0,W),r(2,7),2,['#bff4ff','#fff','#5ab0f0'],7);BAM(9,3.4,'バリィン','#bff4ff',1.8);say(g,['The window gave way.'],6)},fin(g,e){S0.rumble();say(g,['A fin.','They were not alone in the water.'],4);BAM(e.x,e.y-.6,'ズズズ','#7ff0ff',1)},'shark bite'(g,e){S0.thud(e.x,'wood',15);S0.crack(e.x);Fz.star(e.x,e.y,1.6,'#fff',{life:.16});BAM(e.x,e.y-1,'ガブリ','#ff5a7a',1.4);frz(g,110);quake(g,.35);say(g,[`It chose ${uname(g,e.i)}.`],5)},
+ lit(g,e){if(Math.random()<.3)Fz.spark(e.x,e.y-1,2,['#fff6cf','#ffe27a'],2)},stagehand(g,e){S0.snap(e.x);say(g,['Somebody backstage let go of a rope.'],3)},
+ 'magnet on'(g,e){S0.horn2(e.x);S0.ring(e.x);say(g,['The magnet woke up.'],3);BAM(e.x,2.2,'ブゥゥン','#e0ff4a',1)},'magnet off'(g,e){S0.click(e.x);say(g,['And then it let go.'],4)},
+ puff(g,e){S0.clay(e.x,.4);Fz.dust(e.x,e.y,10,0,-1,1.6);say(g,['The sack burst. The air turned red.'],2)},sneeze(g,e){if(g.S.t-(g.snzT||-99)>70){g.snzT=g.S.t;BAM(e.x,e.y-1.3,'ハックション',PAP,.7);S0.dodge(e.x)}},
+ brakes(g,e){S0.screech(W/2);say(g,['The brakes.','Everything in the carriage remembered it was moving.'],3)},jolt(g,e){S0.slam(W/2,.4);quake(g,.35);BAM(9,2.2,e.dir>0?'キキィ →':'← キキィ','#ffcf7a',1)},tunnel(g,e){S0.gust();say(g,['A tunnel.'],1)},
+ shoot(g,e){S0.stick(e.x)},'shoot up'(g,e){S0.snap(e.x);S0.thud(e.x,'bamboo',14);Fz.dust(e.x,e.y,9,0,-1.6,1.3);BAM(e.x,H-3.6,'ズバッ','#e8ff9a',1.2);quake(g,.12)},
+ /* creations */
+ dent(g,e){const oc=e.by>=0?g.col[e.by]:g.col[1-e.i];S0.thud(e.x,e.thorn?'blade':'metal',11);Fz.star(e.x,e.y,.7,oc.gl,{life:.12});Fz.bits(e.x,e.y,4,['#e0aa3e','#f1e8dc','#8f9db8'],.4);if(e.thorn){Fz.spark(e.x,e.y,7,['#ff4f9a','#fff',PAP]);if(e.by>=0)word_(g,e.by,'PRICKED','#ff4f9a',2,1)}if(g.S.t-(g.dentW||-99)>40){g.dentW=g.S.t;Fz.kana(e.x,e.y-.7,pickOf(['ガキン','ガンッ']),.6,PAP)}},
+ spray(g,e){S0.flare(e.x);for(let i=0;i<9;i++){const k=Math.random(),a=(Math.random()-.5)*.5;Fz.flame(e.x+(e.dx-e.dy*a)*e.L*k*.86,e.y+(e.dy+e.dx*a)*e.L*k*.86,.3+k*.3)}},
+ caged(g,e){S0.thud(e.x,'metal',16);S0.slam(e.x,.5);BAM(e.x,e.y-1.4,'ガシャアン','#ffe14a',1.2);frz(g,80);quake(g,.25);say(g,[`It came down round ${uname(g,1-e.i)}.`],4)}};

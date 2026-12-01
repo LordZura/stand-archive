@@ -1,0 +1,9 @@
+/* ===== AQUARIUM: the glass is thinner than it looks ===== */
+(D=>{
+D.place('aquarium',{id:'aquarium',name:'Aquarium',jp:'水族館',line:'The glass is thinner than it looks.',chip:'shard',
+ setup(S){const X=S.mx,H=D.H;const b=D.mk(S,'bench',X(5),H-.55);b.keep=true;D.mk(S,'vending',X(16.2),H-1.15).keep=true;D.mk(S,'harpoon',X(8),H-.1);D.mk(S,'statue',X(11.4),H-.9);D.mk(S,'barrel',X(3),H-.56);D.mk(S,'barrel',X(13.4),H-.56);D.mk(S,'suitcase',X(6.8),H-.31);D.mk(S,'umbrella',X(9.4),H-.2);D.mk(S,'pane',X(9),2.2,{rope:{x:X(9),y:0,len:2.2,hp:10}});D.mk(S,'rope',X(10.4),H-.2);D.mk(S,'pipe',X(12.4),H-.12);D.mk(S,'can',X(14.6),H-.2);D.mk(S,'coil',X(4),H-1.5);S.pd={crack:0,broke:false,lvl:D.H+.4,c:300,s:null,hit:[0,0],cracks:[]}},
+ step(S){const p=S.pd,H=D.H;if(!p.broke){for(const e of S.old||[])if((e.e==='slam'&&e.v>9)||e.e==='boom'){p.crack+=e.e==='boom'?2:1;if(p.cracks.length<8)p.cracks.push([e.x,e.y]);D.ev(S,{e:'glass',x:e.x,y:e.y,n:p.crack})}if(p.crack>=3||S.t>1500){p.broke=true;D.ev(S,{e:'flood',x:9,y:4})}}
+  else{p.lvl=Math.max(4.5,p.lvl-.016);S.water=p.lvl+D.sin(S.t*.05)*.06;if(S.t%20===0)for(const b of S.obs)if(b.sleep&&b.y>S.water)D.wake(b);
+   const s=p.s;if(s){s.x+=s.d*(s.t<46?1.6:11.5)*D.DT;s.t++;s.y+=D.clamp(S.F[s.who].y-s.y,-.02,.02);s.y=Math.max(S.water+.7,Math.min(H-.7,s.y));if(s.t>46)for(const f of S.F)if(S.t-p.hit[f.i]>90&&!f.inv&&f.y>S.water-.3&&Math.abs(f.x-s.x)<1.2+f.r*.5&&Math.abs(f.y-s.y)<f.r+.35){p.hit[f.i]=S.t;D.harmed(S,f,32,{obj:'shark',dx:s.d,dy:-.4,launch:9,stun:12,force:.75});D.ev(S,{e:'shark bite',i:f.i,x:f.x,y:f.y})}if(s.x<-3||s.x>D.W+3)p.s=null}
+   else if(p.lvl<5.4&&--p.c<=0){p.c=420+Math.floor(S.rand()*200);const d=S.rand()<.5?1:-1,who=S.F[0].y>S.F[1].y?0:1;p.s={x:d>0?-2:D.W+2,y:D.clamp(S.F[who].y,S.water+.8,H-.8),d,t:0,who};D.warn(S,-1,p.s.y-.8,D.W+1,p.s.y+.8,120);D.ev(S,{e:'fin',x:d>0?.5:D.W-.5,y:S.water})}}}});
+})(DuelSim);

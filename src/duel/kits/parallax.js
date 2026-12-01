@@ -43,7 +43,7 @@ D.kit('parallax',{id:'parallax',temper:.05,
  parry(S,f,o,a){const k=f.k,pr=a._ring,set=pr&&k.rings.includes(pr);if(!set&&(k.rings.length>=2||tired(f)||!ready(f,'fistring')))return false;
   if(a.kind==='orb'){if(S.rand()>odds(S,f,o,.55))return false;f.cd.fistring=70;spend(f,6);bump(f,'refract');ev(S,{e:'mini',i:f.i,x:a.x,y:a.y,dx:a.dx,dy:a.dy,big:true});return true}
   if(S.rand()>odds(S,f,o,(set?1.75:.85)*(a.hard||1)*(a.obj?.6:1)*(a.kind==='hammer'?.8:1))){if(set)pop(S,f,pr,'strain');bump(f,'parryMiss');ev(S,{e:'missring',i:f.i,x:f.x+f.face,y:f.y});return false}
-  f.cd.fistring=34;const extra=o.kit.release?.(S,o,a)||0;
+  f.cd.fistring=34;const extra=o.kit.release?.(S,o,a)||0;if(extra)o.kit.landed?.(S,o,true);
   if(!set)return turned(S,f,o,f.x+f.face*1,f.y-.1,a.dmg+extra,{big:true,stun:a.stun??11,launch:a.launch||0,force:.55,cost:6});pop(S,f,pr,'used');const d=norm(o.x-f.x,o.y-f.y);bump(f,'refract');bump(f,'refract:fist');ev(S,{e:'refract',i:f.i,x:pr.x,y:pr.y,ex:d[0],ey:d[1],nx:pr.nx,ny:pr.ny,what:'fist',v:10});
   o.lastBy=f.i;D.hurt(S,o,a.dmg+extra,{by:f.i,kind:'ownfist',x:o.x-d[0]*.6,y:o.y-d[1]*.6,dx:d[0],dy:d[1],stun:a.stun??11,launch:a.launch||0,force:.5});return true},
  /* in the middle of a rush: a ring no bigger than a hand, one fist at a time */

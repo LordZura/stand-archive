@@ -9,23 +9,22 @@ const flow=(S,f)=>{const k=f.k;if(k.flow>0){const e=k.flow,n=k.ch.length;k.flow=
 const room=k=>k.ch.length+(k.flow>0?1:0)<CAP;
 /* the only way it ever takes less: what is kept here is exactly what is not felt */
 function keep(S,f,d,x,y,small){const k=f.k,q=d*KEEP,run=small||q<LEAST;if(run?!(k.flow>0||room(k)):!room(k))return 0;k.took+=q;bump(f,'soak');if(run){k.flow+=q;k.flowT=36;if(k.flow>=40)flow(S,f)}else store(S,f,q,x,y);return q}
-/* one stored blow, or everything at once: it depends on what is in front of it, and on how well the user reads that */
-function dump(S,f,a){const k=f.k,o=D.foe(S,f),n=k.ch.length;if(n<2)return false;let sum=0,old=1e9;for(const c of k.ch){sum+=c.e;old=Math.min(old,c.t)}
- let w=0;if(o.hp<sum+30*f.pw)w+=3;if(old<140)w+=1.2;if(o.guard>0||o.k.made&&o.k.made.n==='shield')w-=1.6;if(o.stun>0||o.bound>0||o.front<.3)w+=.8;if(f.hp<f.maxhp*.3)w+=.7;if(n>=3)w+=.5;
- if(a.kind==='medium')w-=2;if(a.kind==='hammer'&&n>=3)w+=1.1;if(a.kind==='finish'||a.n==='barrage')w+=.6;if(a.kind==='pound')w+=1.2;if(a.kind==='longarm')w-=.9;if(a.kind==='clash')w+=a.m<-.12?1.6:a.m>.5?-.8:0;
- return w+(S.rand()-.5)*2.4*(1.1-f.smart)>.7}
-function take(S,f,a){const k=f.k,n=k.ch.length;if(!n)return 0;const all=dump(S,f,a);let e=0,out;if(all)out=k.ch;else out=[n>=3?k.ch.reduce((p,q)=>q.e>p.e?q:p):k.ch[0]];for(const c of out)e+=c.e;k.ch=k.ch.filter(c=>!out.includes(c));k.gave+=e;bump(f,'release');bump(f,all?'releaseAll':'release'+n);ev(S,{e:'release',i:f.i,n,all,used:out.length,d:e,kind:a.kind,x:f.sx,y:f.sy});return e}
+/* always one stored blow, whatever the attack: the rest stay for the next ones. Spent only if it really lands */
+function take(S,f,a){const k=f.k,n=k.ch.length;if(!n)return 0;/* a heavy attack spends the biggest, anything else the one that would fade first */const c=n>=3||/^(hammer|finish|pound)$/.test(a.kind)||a.n==='barrage'?k.ch.reduce((p,q)=>q.e>p.e?q:p):k.ch[0];k.ch=k.ch.filter(q=>q!==c);k.out={c,n,kind:a.kind};k.gave+=c.e;return c.e}
+function landed(S,f,ok){const k=f.k,q=k.out;if(!q)return;k.out=null;if(!ok){k.gave-=q.c.e;k.ch.unshift(q.c);if(k.ch.length>CAP){const w=k.ch.reduce((a,b)=>b.e<a.e?b:a);k.lost+=w.e;k.ch=k.ch.filter(c=>c!==w)}return}
+ if(k.ch.length)f.cd.punch=Math.min(f.cd.punch||0,24*f.cad);/* with more waiting, the next one follows sooner */
+ bump(f,'release');bump(f,'release'+q.n);ev(S,{e:'release',i:f.i,n:q.n,left:k.ch.length,used:1,d:q.c.e,kind:q.kind,x:f.sx,y:f.sy})}
 const mold=(S,f,form,t)=>{f.k.form=form;f.k.formT=t;bump(f,'mold');bump(f,'mold:'+form);ev(S,{e:'mold',i:f.i,form})};
 D.kit('claymore',{id:'claymore',temper:.35,ownCover:true,ownGuard:true,
  /* no reason to slip a blow it can keep */
  catches:f=>f.k.crack<=0&&room(f.k),
- init(S,f){f.k={ch:[],flow:0,flowT:0,crack:0,form:'',formT:0,armor:0,took:0,gave:0,lost:0,counter:0}},
+ init(S,f){f.k={ch:[],out:null,flow:0,flowT:0,crack:0,form:'',formT:0,armor:0,took:0,gave:0,lost:0,counter:0}},
  step(S,f){const k=f.k;for(const c of k.ch)c.t--;const n=k.ch.length;for(const c of k.ch)if(c.t<=0)k.lost+=c.e;k.ch=k.ch.filter(c=>c.t>0);if(k.ch.length<n)ev(S,{e:'fade',i:f.i});
   if(k.flow>0&&--k.flowT<=0)flow(S,f);if(k.crack>0&&--k.crack===0)ev(S,{e:'mend',i:f.i});if(k.formT>0&&--k.formT===0)k.form='';if(k.armor>0)k.armor--;if(k.counter>0)k.counter--;
   let held=k.flow;for(const c of k.ch)held+=c.e;
   check(S,k.ch.length<=CAP,'claymore charges');check(S,k.gave+held+k.lost<=k.took+.001,'claymore gave more than it took');for(const c of k.ch)check(S,c.t<=LIFE,'claymore charge age')},
  edge:(S,f)=>(f.k.crack>0?.82:1)*(1+Math.min(3,f.k.ch.length)*.05),
- mood:(S,f)=>f.k.crack>0?-.6:f.k.ch.length*.16,
+ mood:(S,f)=>f.k.crack>0?-.6:f.k.ch.length*.2+(f.k.ch.some(c=>c.t<200)?.3:0),
  /* the clay stands close: it catches much of what comes from the front, and everything while it guards or wraps itself round its user */
  struck(S,f,d,info){const k=f.k;if(info.kind==='pressure'||info.kind==='burn'||info.kind==='slam')return d;
   if(k.crack>0)return d*1.12;
@@ -39,15 +38,16 @@ D.kit('claymore',{id:'claymore',temper:.35,ownCover:true,ownGuard:true,
   info.soak=q/d;return d-q},
  /* thrown at something hard, the clay gets between and takes that too, if it has somewhere to put it */
  cushion(S,f,d){const k=f.k;if(k.crack>0||S.rand()>.3+.4*f.smart)return d;const q=keep(S,f,d,f.x,f.y);if(q){bump(f,'cushion');mold(S,f,'cushion',26)}return d-q},
- release:(S,f,a)=>a.plain?0:take(S,f,a),
+ release:(S,f,a)=>a.plain?0:take(S,f,a),landed,
  /* in a clash the stored blows go in one after another */
- clashTick(S,f,o,c){if(!f.k.ch.length||c.t%34!==8)return 0;const e=take(S,f,{kind:'clash',n:'clash',m:(c.a===f.i?1:-1)*c.m});return Math.min(.8,e/95)},
+ clashTick(S,f,o,c){if(!f.k.ch.length||c.t%34!==8)return 0;const e=take(S,f,{kind:'clash',n:'clash'});landed(S,f,true);return Math.min(.8,e/95)},
  awaken(S,f){f.k.crack=0},
  acts:{
   pound:{start(S,f,a){f.cd.pound=420;spend(f,14);ev(S,{e:'call',i:f.i,ab:1,x:f.x,y:f.y})},
    step(S,f,a){const o=D.foe(S,f);f.hang=2;f.tx=f.x+f.face*.6;f.ty=a.t<18?f.y-1.4:f.y+1;f.sk=a.t<18?240:1800;
-    if(a.t===21){const e=take(S,f,{kind:'pound'}),R=f.reach+.7,g=gapTo(f,o);ev(S,{e:'wave',i:f.i,x:f.x,y:f.y,d:e});
-     if(g<R){const q=D.norm(o.x-f.x,o.y-f.y);o.lastBy=f.i;D.hurt(S,o,18*f.pw+e,{by:f.i,kind:'release',x:o.x-q[0]*.6,y:o.y-q[1]*.6,dx:q[0],dy:q[1]-.25,stun:14,launch:10,force:Math.min(1,.4+e/120)})}
+    if(a.t===21){const R=f.reach+.7,g=gapTo(f,o),near=g<R&&!o.inv,e=near?take(S,f,{kind:'pound'}):0;ev(S,{e:'wave',i:f.i,x:f.x,y:f.y,d:e});
+     if(near){const q=D.norm(o.x-f.x,o.y-f.y);o.lastBy=f.i;landed(S,f,D.hurt(S,o,18*f.pw+e,{extra:e,by:f.i,kind:'release',x:o.x-q[0]*.6,y:o.y-q[1]*.6,dx:q[0],dy:q[1]-.25,stun:14,launch:10+Math.min(6,e/16),force:Math.min(1,.4+e/120)})>0)}
+     D.foe(S,f).kit.dent?.(S,D.foe(S,f),f,f.x,f.y,R,30+e*.6,false);
      for(const b of S.obs){const dx=b.x-f.x,dy=b.y-f.y,l=len(dx,dy);if(b.fix||l>R+.6||!l)continue;D.wake(b);b.stuck=0;b.owner=f.i;b.ownT=S.t-10;const v=Math.min(13,(4+e*.09)/Math.sqrt(.5+b.m*.4));b.vx+=dx/l*v;b.vy+=dy/l*v-2;b.w+=(S.rand()-.5)*10}}
     return a.t>34}},
   harden:{start(S,f){f.cd.harden=520;spend(f,12);f.k.armor=170;mold(S,f,'armor',24)},step(S,f,a){f.tx=f.x+f.face*.7;f.ty=f.y-.2;f.sk=300;return a.t>14}}},
@@ -57,6 +57,8 @@ D.kit('claymore',{id:'claymore',temper:.35,ownCover:true,ownGuard:true,
   /* three stored: everything at once, and they leave the ground */
   {id:'breaker',w(S,f,o){return f.k.ch.length>=3&&ready(f,'punch')&&f.energy>10&&gapTo(f,o)<f.reach+.45?6.2:0},do(S,f){mold(S,f,'hammer',46);begin(S,f,'punch',{kind:'hammer',w:f.wind+8,dmg:54*f.pw,stun:18,launch:12.5,force:.9,cost:12,cdn:64})}},
   {id:'hammer',w(S,f,o){return ready(f,'hammer')&&ready(f,'punch')&&f.energy>14&&gapTo(f,o)<f.reach+.35?2.8:0},do(S,f){f.cd.hammer=240;mold(S,f,'hammer',46);begin(S,f,'punch',{kind:'hammer',w:f.wind+9,dmg:54*f.pw,stun:20,launch:9.5,force:.75,cost:12,cdn:66})}},
+  /* one about to fade is better spent than lost */
+  {id:'spend',w(S,f,o){return f.k.ch.length&&f.k.ch[0].t<170&&ready(f,'punch')&&f.energy>5&&gapTo(f,o)<f.reach+.4?4.4:0},do:(S,f)=>begin(S,f,'punch')},
   {id:'spike',w(S,f,o){return ready(f,'spike')&&ready(f,'punch')&&f.energy>10&&gapTo(f,o)<f.reach+.8?(o.guard>0||(o.k.made&&o.k.made.n==='shield')?6:o.front>.7?3.5:2.4):0},do(S,f){f.cd.spike=230;mold(S,f,'spike',34);begin(S,f,'punch',{kind:'spike',through:true,reach:f.reach+.55,dmg:33*f.pw,stun:12,cost:9,force:.5})}},
   {id:'longarm',w(S,f,o){const g=gapTo(f,o);return ready(f,'longarm')&&ready(f,'punch')&&f.energy>10&&g>f.reach&&g<f.reach+1.6?3.6:0},do(S,f){f.cd.longarm=165;mold(S,f,'long',34);begin(S,f,'punch',{kind:'longarm',reach:f.reach+1.7,dmg:28*f.pw,stun:12,cost:8})}},
   {id:'harden',w(S,f,o){return ready(f,'harden')&&f.energy>20&&f.k.armor<=0&&room(f.k)&&f.k.crack<=0&&gapTo(f,o)<6?(f.want<0?3.4:o.act&&o.act.n==='barrage'?3:gapTo(f,o)<4?1.7:0):0},do:(S,f)=>begin(S,f,'harden')},

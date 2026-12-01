@@ -1,0 +1,7 @@
+/* ===== THEATRE: the light decides who matters ===== */
+(D=>{
+D.place('theatre',{id:'theatre',name:'Theatre',jp:'劇場',line:'The light decides who matters.',chip:'plank',
+ setup(S){const X=S.mx,H=D.H;D.mk(S,'piano',X(9),1.7,{rope:{x:X(9),y:0,len:1.7,hp:46}});for(const x of[4.2,6.4,11.6,13.8]){const l=1.2+S.rand()*.9;D.mk(S,'sack',X(x),l,{rope:{x:X(x),y:0,len:l,hp:15}})}D.mk(S,'candle',X(3),H-.8);D.mk(S,'candle',X(15),H-.8);D.mk(S,'pew',X(7),H-.45);D.mk(S,'plank',X(10.4),H-.12);D.mk(S,'statue',X(12.6),H-.9);D.mk(S,'rope',X(5.2),H-.2);D.mk(S,'scimitar',X(8.4),H-.2);D.mk(S,'vase',X(14),H-.4);D.mk(S,'umbrella',X(11.2),H-.2);S.pd={x:9,tx:9,c:200,on:-1,drop:420}},
+ step(S){const p=S.pd;if(--p.c<=0){p.c=260+Math.floor(S.rand()*200);p.tx=3+S.rand()*12}p.x+=D.clamp(p.tx-p.x,-.05,.05);let on=-1;for(const f of S.F)if(Math.abs(f.x-p.x)<1.5){f.energy=Math.min(100,f.energy+.2);on=on===-1?f.i:2;if(S.t%50===f.i)D.ev(S,{e:'lit',i:f.i,x:f.x,y:f.y})}p.on=on;
+  if(--p.drop<=0){p.drop=380+Math.floor(S.rand()*200);const l=S.obs.filter(b=>b.rope&&b.type==='sack');let best=null;for(const b of l)for(const f of S.F){const d=Math.abs(f.x-b.x);if(f.y>b.y&&d<1.6&&(!best||d<best.d))best={b,d}}if(best){D.warn(S,best.b.x-.5,best.b.y,best.b.x+.5,D.H,40);D.cut(S,best.b,-1);D.ev(S,{e:'stagehand',x:best.b.x,y:best.b.y})}else if(l.length)p.drop=24;else if(!l.length&&S.obs.length<22){const x=4+S.rand()*10;D.mk(S,'sack',x,1.4,{rope:{x,y:0,len:1.4,hp:15}})}}}});
+})(DuelSim);

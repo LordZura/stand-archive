@@ -9,8 +9,10 @@ def duel():
     d, o = R / "src/duel", [read("src/duel/sim.js")]
     for k in ("kits", "users", "places"):
         o += [f.read_text(encoding="utf-8") for f in sorted((d / k).glob("*.js"))]
-    o += [read("src/duel/" + f) for f in ("draw.js", "fx.js", "duel-snd.js")]
-    return "".join(o) + read("src/duel/show.js").replace("/*PICK*/", read("src/duel/pick.js") + read("src/duel/file.js")).replace("/*REEL*/", read("src/duel/reel.js"))
+    o += [read("src/duel/" + f) for f in ("modes.js", "draw.js", "scenes.js")]
+    o += [f.read_text(encoding="utf-8") for f in sorted((d / "stages").glob("*.js"))]
+    o += [read("src/duel/" + f) for f in ("fx.js", "duel-snd.js")]
+    return "".join(o) + read("src/duel/show.js").replace("/*PICK*/", read("src/duel/pick.js") + read("src/duel/file.js")).replace("/*REEL*/", read("src/duel/reel.js")).replace("/*WORLD*/", read("src/duel/world.js")).replace("/*MATCH*/", read("src/duel/match.js"))
 
 data = json.dumps(json.loads(read("site/data/archive.json")), ensure_ascii=False).replace("<", "\\u003c").replace("\u2028", "").replace("\u2029", "")
 FONTS = ("https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700;800&family=Bodoni+Moda:ital,opsz,wght@0,6..96,500..900;1,6..96,500..900"
@@ -20,7 +22,7 @@ body = f"""<title>Stand Archive</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="{FONTS}">
 <style>
-{read('src/style.css')}{read('src/phone.css')}{read('src/duel/duel.css')}</style>
+{read('src/style.css')}{read('src/phone.css')}{read('src/duel/duel.css')}{read('src/duel/modes.css')}</style>
 <div id="bgs" aria-hidden="true"><canvas></canvas><canvas></canvas></div>
 <div id="app"></div><div id="boot" aria-hidden="true"><svg viewBox="0 0 100 94"><path d="M50 0L61 36L98 35L68 57L79 93L50 71L21 93L32 57L2 35L39 36Z" fill="#ff2e88" stroke="#120a18" stroke-width="3"/></svg></div>
 {read('src/parts.html')}<div id="toast" role="status"></div>

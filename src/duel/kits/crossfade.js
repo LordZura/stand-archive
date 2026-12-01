@@ -51,6 +51,8 @@ const JOBS={
  cue(S,f,o,q,j){const b=find(S,j.id);if(!b||b.held>=0||++j.t>120)return true;q.tx=b.x;q.ty=b.y;q.sp=13*f.spd;if(len(b.x-q.x,b.y-q.y)<b.br+.6){if(j.mark)mark(S,f,b,q);j.at=j.at||j.t;q.tx=b.x;q.ty=b.y;if(j.wait&&j.wait()&&j.t-j.at<60)return false;launchAt(S,f,o,b,1);b.cue=f.i;j.fired&&j.fired(b);return true}},
  block(S,f,o,q,j){const b=find(S,j.id);if(!b||++j.t>34)return true;q.tx=b.x+b.vx*.05;q.ty=b.y+b.vy*.05;q.sp=22*f.spd;if(len(b.x-q.x,b.y-q.y)<b.br+.75){const v=len(b.vx,b.vy),e=D.turn(...norm(o.x-b.x,o.y-b.y),(S.rand()+S.rand()-1)*f.err*2.4);const k=Math.max(5,v*.75)*Math.min(1,2.6/Math.sqrt(b.m));b.vx=e[0]*k;b.vy=e[1]*k-1.5;b.owner=f.i;b.ownT=S.t-8;b.fly=0;q.vx=-e[0]*8;q.vy=-e[1]*8;bump(f,'blockOrb');ev(S,{e:'orbBlock',i:f.i,x:b.x,y:b.y,type:b.type});return true}},
  spoil(S,f,o,q,j){const c=o.k.made;if(!c||++j.t>80)return true;q.tx=c.put?c.x:o.sx+o.face*1.1;q.ty=c.put?c.y:o.sy;q.sp=15*f.spd;if(len(q.tx-q.x,q.ty-q.y)<.8){const p=c.parts[0].b;j.touch=true;const Q=find(S,j.other);if(!Q||!f.k.marks.some(m=>m.id===Q.id))return true;f.k.marks=[];const u=c.hard,v=Q.hard,pr='hard',z=Math.max(.15,v/Math.max(.1,u));c.dur*=z;if(c.wall)c.wall.hp*=z;c.hard=v;Q.hard=u;c.dulled=true;Q.alt={p:pr,up:true,t:S.t};bump(f,'exchange');bump(f,'spoil');ev(S,{e:'exchange',i:f.i,p:pr,a:-1,b:Q.id,x:o.sx,y:o.sy,x2:Q.x,y2:Q.y,ta:c.n,tb:Q.type,up:false,spoil:true});return true}},
+ /* not at them: at what they have built */
+ wreck(S,f,o,q,j){const c=o.kit.target?.(S,o,f);if(!c||++j.t>70)return true;q.tx=c.x;q.ty=c.y;q.sp=16*f.spd;if(len(c.x-q.x,c.y-q.y)<c.r+.55){const d=norm(c.x-q.x,c.y-q.y);bump(f,'wreck');o.kit.dent?.(S,o,f,c.x,c.y,.4,52*f.pw*(f.awake>0?f.awakeK:1),true);q.vx=-d[0]*9;q.vy=-d[1]*9-2;return true}},
  /* from both sides at once */
  pincer(S,f,o,q,j){j.t++;const s=j.s,hold=j.t<24;q.tx=o.x+(hold?s*2.5:0);q.ty=o.y+(hold?-.3:0);q.sp=(hold?17:21)*f.spd;if(j.t>64)return true;if(!hold&&len(o.x-q.x,o.y-q.y)<o.r+.55){const d=norm(o.x-q.x,o.y-q.y);q.vx=-d[0]*8;q.vy=-d[1]*8-2;if(o.kit.parry&&o.kit.parry(S,o,f,{kind:'orb',n:'orb',x:q.x,y:q.y,dx:d[0],dy:d[1],dmg:0})){q.dazed=40;return true}
    const both=S.t-(f.k.pinT||-99)<14;f.k.pinT=S.t;o.lastBy=f.i;if(D.hurt(S,o,(both?34:20)*f.pw*(f.awake>0?f.awakeK:1),{by:f.i,kind:'orb',x:q.x+d[0]*.4,y:q.y+d[1]*.4,dx:d[0],dy:d[1],stun:both?20:8,force:both?.65:.35})>0){bump(f,'orbHit');if(both){bump(f,'pincer');ev(S,{e:'pincer',i:f.i,x:o.x,y:o.y})}else{o.vx*=.3;o.vy*=.3}}return true}},
@@ -91,6 +93,7 @@ D.kit('crossfade',{id:'crossfade',fists:false,ownCover:false,temper:-.3,skip:['b
    else if(p.defuse||p.ignite||p.wall){if(k.marks.length===2&&k.marks.every(m=>m.id===p.P||m.id===p.Q)){if(exchange(S,f,p.p)){bump(f,p.defuse?'defuse':p.wall?'wallset':'ignite');if(p.ignite){o.lastBy=f.i;P.hp=0;D.shatter(S,P,f.i,P.x,P.y,0,0)}}k.plan=null}}
    else if(p.fired&&(S.t-p.fired>9+(p.wait||0)||len(P.x-o.x,P.y-o.y)<3.4)){exchange(S,f,p.p);k.plan=null}}},
  edge:()=>.72,
+ leave(S,f){callOff(S,f);f.k.marks=[];f.k.plan=null;f.k.src=null;f.k.surf=[]},
  awaken(S,f){f.cd.plan=0;f.cd.spin=0},
  acts:{
   /* both plates round and round them, closer each time */
@@ -111,6 +114,7 @@ D.kit('crossfade',{id:'crossfade',fists:false,ownCover:false,temper:-.3,skip:['b
     send(f,oP,'cue',{id:p.P.id,mark:true,wait:()=>f.k.plan===pl&&!f.k.marks.some(m=>m.id===p.Q.id),fired:()=>{pl.fired=S.t}});ev(S,{e:'call',i:f.i,ab:0,x:f.sx,y:f.sy})}},
   {id:'spoil',w(S,f,o){const c=o.k.made;if(!c||c.dulled||!ready(f,'plan')||f.energy<20||idle(f).length<2||len(o.sx-f.x,o.sy-f.y)>REACH(f))return 0;let Q=null;for(const b of S.obs)if(loose(S,f,b)&&b.hard<c.hard*.6&&len(b.x-f.x,b.y-f.y)<REACH(f)&&(!Q||b.hard<Q.hard))Q=b;f._sp=Q;return Q?3.6:0},
    do(S,f,o){f.cd.plan=240;spend(f,18);f.k.marks=[];const[a,b]=f.k.orbs;send(f,a,'mark',{id:f._sp.id});send(f,b,'spoil',{other:f._sp.id,p:'hard'});ev(S,{e:'call',i:f.i,ab:0,x:f.sx,y:f.sy})}},
+  {id:'smash',w(S,f,o){const c=o.kit.target?.(S,o,f);return c&&idle(f).length&&ready(f,'orb')&&f.energy>=6&&len(c.x-f.x,c.y-f.y)<REACH(f)-1?2.2+f.smart:0},do(S,f){f.cd.orb=56*f.cad;spend(f,5);send(f,idle(f)[0],'wreck')}},
   {id:'orb',w(S,f,o){const q=idle(f);return q.length&&ready(f,'orb')&&f.energy>=6&&gapTo(f,o)<REACH(f)-1.5?2.3+(gapTo(f,o)<3.5?1:0):0},do(S,f,o){const q=idle(f);f.cd.orb=56*f.cad;spend(f,5.5);send(f,q[0],'strike');if(q[1]&&S.rand()<f.smart*.5){f.cd.orb=92*f.cad;spend(f,5);send(f,q[1],'strike',{t:-9})}}},
   /* something sharp, hot or springy is kept marked, for when it is wanted */
   {id:'prep',reflex:1,p:.5,w(S,f,o){const k=f.k;if(k.plan||k.marks.length||!idle(f).length||f.energy<24||!ready(f,'prep'))return 0;k._s=source(S,f);return k._s?2.2*f.smart+(gapTo(f,o)>3?.8:0):0},do(S,f){f.cd.prep=200;spend(f,4);const s=f.k._s;f.k.src={id:s.b.id,p:s.p};send(f,idle(f)[0],'mark',{id:s.b.id})}},

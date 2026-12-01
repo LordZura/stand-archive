@@ -1,5 +1,5 @@
 {
- "rev": 1796084388729,
+ "rev": 1796087182517,
  "stands": [
   {
    "appearance": "Claymore is a muscular humanoid Stand with an imposing, sculptural appearance. Its body resembles dark terracotta covered with hardened ivory ceramic armor plates, accented by bronze details.\n\nIts design features thick shoulders, powerful forearms, and intricate spiral patterns resembling hand-shaped clay. Its forearms are wrapped in material resembling traditional boxing hand wraps.\n\nDespite its muscular build, parts of its body can soften, deform, and reshape like clay before hardening again.",
@@ -163,7 +163,7 @@
    "name": "CROSSFADE",
    "jp": "",
    "type": "Nonhumanoid / Property Manipulation",
-   "appearance": "CROSSFADE takes the form of a floating mechanical sculpture composed of six independently moving plates arranged around a small, dark central core.\n\nIts plates feature midnight-blue enamel, pale porcelain-like surfaces, vivid vermilion markings, and polished silver details. They rotate, fold, and rearrange themselves in intricate configurations, occasionally separating from the central structure.\n\nTwo of its plates can detach and move independently, allowing CROSSFADE to touch objects without moving its entire body.",
+   "appearance": "## Appearance\n\nCROSSFADE takes the form of two quite large floating spheres. Their surfaces are predominantly purple, with distinctive white shell-like sections and elegant golden details. The two spheres float independently, moving and positioning themselves around one another.",
    "main": {
     "title": "Property Exchange",
     "body": "CROSSFADE can exchange any physical property between two marked nonliving objects.\n\nThe exchange is reciprocal: both objects trade the selected property's values.\n\nFor example, a hot object can exchange its temperature with a cold one, or a sharp blade can exchange its sharpness with a blunt object.\n\nOther possible properties include weight, hardness, flexibility, transparency, texture, and many others.\n\nTo mark an object, CROSSFADE must physically touch it with one of its plates. A small geometric symbol appears at the point of contact, invisible to ordinary people.\n\nOnce two objects are marked, CROSSFADE can remotely activate the exchange.\n\n**Property Exchange Limitations:**\n\n- Maximum of two marked objects simultaneously.\n- Both objects must be physically touched to be marked.\n- Marks last approximately 60 seconds.\n- Both objects must remain within approximately 20 metres of each other.\n- Only one property can be exchanged per activation.\n- Both objects must possess the selected type of property.\n- The ability cannot affect living organisms or abstract concepts.\n- Both marks disappear after an exchange or when their duration expires."
@@ -176,14 +176,14 @@
    ],
    "limitations": "- Only one property can be examined at a time.\n- The object must be within the user's field of vision.\n- It cannot reveal exact numerical measurements.\n- It does not reveal an object's purpose, history, or composition.",
    "params": {
-    "power": "D",
+    "power": "C",
     "speed": "C",
     "range": "A",
     "persist": "C",
     "precision": "A",
     "potential": "A"
    },
-   "overall": "A versatile and tactical Stand specializing in the exchange of physical properties.\n\nRather than relying on direct strength, CROSSFADE uses its surroundings to create unexpected advantages. Its effectiveness depends on preparation, adaptability, and its user's ability to recognize opportunities others might overlook.",
+   "overall": "CROSSFADE possesses the ability to exchange physical properties between two marked nonliving objects. By transferring properties such as temperature, sharpness, weight, hardness, or flexibility, it can fundamentally change how objects behave. Its user can also perceive physical properties with extraordinary clarity, helping identify useful exchanges and exploit the environment in unexpected ways.\n\nCROSSFADE is a highly versatile Stand whose effectiveness comes from manipulating the characteristics of existing objects rather than directly attacking its opponents.",
    "extra": [],
    "look": {
     "cry": "muda",
@@ -207,7 +207,7 @@
     "cut": "yes"
    },
    "no": 4,
-   "updated": 1796084388729,
+   "updated": 1796087182517,
    "art": "art/crossfade-mx3r4rwk.webp"
   }
  ],

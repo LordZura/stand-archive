@@ -1,5 +1,5 @@
 {
- "rev": 1796159892153,
+ "rev": 1796159939958,
  "stands": [
   {
    "id": "claymore",
@@ -234,10 +234,9 @@
     "charm": "D"
    },
    "look": {
-    "cut": "yes"
+    "cut": "yes",
+    "crop": 61
    },
-   "updated": 1796150187489,
-   "art": "art/user-zura-niguriani-mx3xqmu6.webp",
    "lines": {
     "intro": [
      "Let's see what I can make out of this place.",
@@ -259,7 +258,9 @@
      "diavolo": "If you already know how this ends, why are you sweating?"
     }
    },
-   "corner": "maker"
+   "corner": "maker",
+   "updated": 1796159939958,
+   "art": "art/user-zura-niguriani-mx3xqmu6.webp"
   },
   {
    "id": "luka-japaridze",

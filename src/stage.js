@@ -22,7 +22,7 @@ function wipe(to,then){
 
 /* ---- what each screen does when it arrives ---- */
 function arrive(){
-  hush();stir();const n=view.name;if(n==='duel')return;{const z=who(),st=z&&(z.kind==='user'?find(z.stand):z);if(st&&st.theme){Snd.own('own:'+st.theme,artUrl(st.theme));Snd.scene('own:'+st.theme,{top:true,in:.4,out:.4})}else Snd.scene('site')}
+  hush();stir();const n=view.name;if(n==='duel')return;if(n==='page'&&/^story\/(?!write)/.test(view.id)){Snd.scene('site');Snd.mood('full');return}{const z=who(),st=z&&(z.kind==='user'?find(z.stand):z);if(st&&st.theme){Snd.own('own:'+st.theme,artUrl(st.theme));Snd.scene('own:'+st.theme,{top:true,in:.4,out:.4})}else Snd.scene('site')}
   if(n==='archive'){Snd.mood('full');
     for(let i=0;i<5;i++)beat(160+i*85,()=>Snd.syn.tap());
     $$('.mp').forEach((m,i)=>beat(420+i*130,()=>{Snd.syn.thud();shake(5,200,$('.mast'));FX.burst(mid(m),9,420)}));beat(900,()=>Snd.syn.beam());

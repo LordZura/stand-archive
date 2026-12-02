@@ -96,6 +96,9 @@ const T={
  seat:{sh:'b',w:1.2,h:1,m:30,hard:.5,b:.6,hp:170,g:'wood',fix:1,f:[['plank',1],['coil',1]],mat:'wood'},
  bamboo:{sh:'b',w:.24,h:4.4,m:8,hard:.4,b:.95,hp:62,g:'long wood springy',fix:1,f:[['pole',2]],mat:'bamboo'},
  pole:{sh:'b',w:1.9,h:.17,m:1.1,hard:.45,sharp:.6,b:.35,hp:62,g:'long wood sharp',mat:'bamboo'},
+ /* what crosses the observatory */
+ comet:{sh:'c',r:.27,m:1.2,hard:.75,b:.85,hp:170,g:'round',mat:'metal'},
+ gnomon:{sh:'b',w:.42,h:1.4,m:90,hard:1,sharp:1,b:.4,hp:1e9,g:'metal',fix:1,mat:'metal'},
  /* the legends' own */
  dknife:{sh:'b',w:.72,h:.13,m:.4,hard:.8,sharp:1,b:.15,hp:60,g:'metal sharp small',mat:'blade',stick:1,life:420},
  roller:{sh:'b',w:3.5,h:1.9,m:90,hard:1,b:.04,hp:420,g:'heavy metal huge',f:[['tyre',2],['pipe',2],['gear',1]],mat:'metal',life:900},
@@ -493,7 +496,7 @@ const DEFAULT={};
 function start(cfg){
   const rand=mul(cfg.seed),S={t:0,nid:0,rand,seed:cfg.seed,L:0,R:W,gx:0,gy:G,ux:0,uy:UG,slick:1,belt:0,water:H+9,danger:[],clouds:[],obs:[],ev:[],hits:new Map(),over:null,bad:[],heat:1,patch:[],clash:null,bodyT:0,wind:0,sudden:false,place:places[cfg.place],pd:{}};
   S.coin=rand()<.5?1:0;S.flip=rand()<.5;S.mx=x=>S.flip?W-x:x;S.ms=S.flip?-1:1;
-  S.cfg=cfg;S.mode=modes[cfg.mode]||null;S.m={};S.lull=0;S.t0=0;S.fury=1;S.noSud=false;S.stop=null;S.places=0;
+  S.cfg=cfg;S.mode=modes[cfg.mode]||null;S.m={};S.lull=0;S.t0=0;S.fury=1;S.noSud=false;S.stop=null;S.places=0;S.l0=0;
   S.U=[];/* one against one; or as many as the mode puts on the floor at once */
   {const on=S.mode?.on?S.mode.on(cfg):null,L=on?[0,1].flatMap(s=>cfg.teams[s].slice(0,on[s]).map((spec,rank)=>({spec,side:s,rank}))):[0,1].map(s=>({spec:cfg.f[s],side:s,rank:0}));
    S.F=L.map((q,i)=>arm(S,i,q.spec,q.side,q.rank));living(S);for(const f of S.F)f.o=S.F.filter(q=>q.side!==f.side)[f.rank%S.F.filter(q=>q.side!==f.side).length]}
@@ -508,7 +511,7 @@ function enter(S,i,spec,o={}){const old=S.F[i],q=S.F[1-i];settle(S,old);if(q.act
 /* somebody else takes the place of one who fell, beside whoever is still standing */
 function join(S,i,spec,o={}){const was=S.F[i],f=arm(S,i,spec,was.side,was.rank);S.F[i]=f;living(S);const s=f.side?-1:1;f.x=o.x??(s>0?S.L+1.4:S.R-1.4);f.y=o.y??2.4+f.rank*.8;f.sx=f.x;f.sy=f.y;f.vx=o.vx??s*3;f.vy=o.vy??-2;f.face=s;f.inv=o.inv??40;f.energy=o.energy??60;f.think=26;if(o.hp)f.hp=o.hp;face(S,f,true);if(!f.o)f.o=S.F.find(q=>q.side!==f.side);f.think+=f.o?f.o.charm:0;for(const q of S.U)if(q.side!==f.side&&(!q.o||q.o.out))face(S,q,true);return f}
 /* the whole room is another room */
-function move(S,id,side){for(const f of S.U){settle(S,f);f.hang=0;f.launched=0}S.obs=[];S.patch=[];S.clouds=[];S.danger=[];S.hits.clear();S.gx=S.ux=0;S.gy=G;S.uy=UG;S.slick=1;S.belt=0;S.water=H+9;S.flame=null;S.wind=0;S.tilt=0;S.L=0;S.R=W;S.heat=1;S.sudden=false;S.t0=S.t;S.place=places[id];S.pd={};S.flip=S.rand()<.5;S.ms=S.flip?-1:1;S.mx=S.flip?x=>W-x:x=>x;S.place.setup(S);S.places++;ev(S,{e:'room',id,side})}
+function move(S,id,side){for(const f of S.U){settle(S,f);f.hang=0;f.launched=0}S.obs=[];S.patch=[];S.clouds=[];S.danger=[];S.hits.clear();S.gx=S.ux=0;S.gy=G;S.uy=UG;S.slick=1;S.belt=0;S.water=H+9;S.flame=null;S.wind=0;S.tilt=0;S.l0=0;S.L=0;S.R=W;S.heat=1;S.sudden=false;S.t0=S.t;S.place=places[id];S.pd={};S.flip=S.rand()<.5;S.ms=S.flip?-1:1;S.mx=S.flip?x=>W-x:x=>x;S.place.setup(S);S.places++;ev(S,{e:'room',id,side})}
 /* through a broken wall: one room ends where the next begins. The one behind stays as it was left, and can be gone back to */
 const GAP=1.6,ROOM={obs:()=>[],patch:()=>[],clouds:()=>[],danger:()=>[],gx:()=>0,gy:()=>G,ux:()=>0,uy:()=>UG,slick:()=>1,belt:()=>0,water:()=>H+9,flame:()=>null,wind:()=>0,tilt:()=>0,place:()=>null,pd:()=>({}),flip:()=>false,ms:()=>1,mx:()=>x=>x};
 function through(S,k,y,id,mem,first){const s=k?1:-1,dx=-s*(W+GAP),was={};for(const f of S.U)settle(S,f,true);for(const q in ROOM){was[q]=S[q];S[q]=ROOM[q]()}S.hits.clear();
@@ -541,7 +544,7 @@ function step(S){
   /* whoever is first to move takes turns, so no side is favoured */
   if(S.F.length===2){const first=(S.t+S.coin)&1;stepFighter(S,S.F[first]);stepFighter(S,S.F[1-first])}else{const n=S.F.length,k=(S.t+S.coin)%n;for(let q=0;q<n;q++){const f=S.F[(k+q)%n];if(!f.out)stepFighter(S,f)}}stepClash(S);if(S.danger.length){for(const z of S.danger)z.t--;S.danger=S.danger.filter(z=>z.t>0)}if(S.clouds.length)clouds(S);S.place.step?.(S);S.mode?.step?.(S);
   const clk=S.t-S.t0;if(!S.over&&!S.train&&!S.noSud&&!S.lull){if(clk>=SUD&&!S.sudden){S.sudden=true;ev(S,{e:'sudden'})}
-    if(S.sudden){const k=clamp((clk-SUD)/(26*60),0,1);S.L=k*4.6;S.R=W-k*4.6;S.heat=1+k*.9;
+    if(S.sudden){const k=clamp((clk-SUD)/(26*60),0,1);S.L=max(S.l0,k*4.6);S.R=W-S.L;S.heat=1+k*.9;
       for(const b of S.obs){if(b.fix&&!b.dead&&(b.x-b.br<S.L-.4||b.x+b.br>S.R+.4)&&S.t%10===0){b.hp=min(b.hp,1);shatter(S,b,-1,b.x,b.y,0,0)}if(b.rope&&(b.rope.x<S.L+.3||b.rope.x>S.R-.3))cut(S,b);if(b.stuck>0&&(b.x<S.L+.2||b.x>S.R-.2)){b.stuck=0;b.x=clamp(b.x,S.L+.4,S.R-.4)}if(!stat(b)){wake(b);b.x=clamp(b.x,S.L+.1,S.R-.1)}}
       if(clk>SUD+20*60&&S.t%12===0)for(const f of S.U)hurt(S,f,1.2+(clk-SUD-20*60)/60*.35,{by:-1,kind:'pressure',x:f.x,y:f.y,dx:0,dy:0})}
     if(clk>=END&&!S.over&&!(S.mode?.late&&S.mode.late(S))){const sum=s=>{let h=0,m=0;for(const f of S.U)if(f.side===s){h+=max(0,f.hp);m+=f.maxhp}return h/m},a=sum(0),b=sum(1);S.over={t:S.t,win:a===b?-1:a>b?0:1,by:'time',x:W/2,y:H/2,dx:0,dy:0};ev(S,{e:'time'})}}
@@ -565,7 +568,7 @@ function held(S,b){for(const q of S.obs)if(q!==b&&!q.dead&&q.y>b.y&&abs(q.x-b.x)
 function sane(S){for(const f of S.U){check(S,f.x===f.x&&f.y===f.y&&f.vx===f.vx,'NaN fighter');check(S,f.pass||f.x>S.L-.6&&f.x<S.R+.6&&f.y>-.2&&f.y<H+.2,'fighter out '+f.x.toFixed(2)+','+f.y.toFixed(2));check(S,f.stunT<=150,'long stun');check(S,S.train||f.chain.d<=f.maxhp*.351,'chain')}
   for(const b of S.obs){check(S,b.x===b.x&&b.vx===b.vx&&b.a===b.a,'NaN '+b.type);if(stat(b))continue;check(S,b.x>S.L-1.6&&b.x<S.R+1.6&&b.y>-1.8&&b.y<H+1.2,'out '+b.type+' '+b.x.toFixed(1)+','+b.y.toFixed(1))}}
 
-return{/* the places anybody knows about */open:()=>Object.keys(places).filter(k=>!places[k].secret),atan,blast,CORNER,nature,phantom,drift,modes,mode:(id,m)=>{modes[id]=m},arm,settle,enter,join,fall,face,foes,mates,living,HT,move,through,GAP,mul,RULES,DT,W,H,UR,G,UG,T,SUD,END,start,step,kits,places,quirks,DEFAULT,
+return{/* the places anybody knows about */open:()=>Object.keys(places).filter(k=>!places[k].secret&&!places[k].home),homes:()=>Object.keys(places).filter(k=>places[k].home),atan,blast,CORNER,nature,phantom,drift,modes,mode:(id,m)=>{modes[id]=m},arm,settle,enter,join,fall,face,foes,mates,living,HT,move,through,GAP,mul,RULES,DT,W,H,UR,G,UG,T,SUD,END,start,step,kits,places,quirks,DEFAULT,
  kit:(id,k)=>{kits[id]=k},place:(id,p)=>{places[id]=p},quirk:(id,q)=>{quirks[id]=q},
  sin,cos,len,norm,turn,clamp,grade,has,mk,verts,wake,stat,ev,foe,bump,check,hurt,harm,cut,shatter,explode,confine,cancel,begin,ready,spend,learn,aim,launch,throwSpeed,threat,smash,strike,dist,gapTo,busy,melee,rouse,pickThrow,slam,held,verts,ACTS,warn,harmed,layPatch}
 })();

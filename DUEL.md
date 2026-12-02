@@ -36,6 +36,10 @@ The bottom 38% of the visible picture is cut; a kit can set its own `cut`. Pictu
 
 Add `places/<id>.js` (`setup`, `step`, anything it needs in `S.pd`) and `stages/<id>.js`; new things go in `T` (`sim.js`), `PAINT`/`EXT` (`scenes.js`) and `WORDS` (`show.js`). It then appears on the page of places by itself. A place may use gravity (`S.gx/gy` for things, `S.ux/uy` for users), `S.slick`, `S.belt`, `S.water`, `S.clouds`, `D.layPatch`, things with `kick` (bumpers) and fixed things that turn (`w`). `D.warn(S,x0,y0,x1,y1,t)` marks somewhere dangerous: sharp users get out. Read last step's events from `S.old` (this step's are not complete yet).
 
+## Own ground
+
+A place with `home: '<stand id>'` belongs to that Stand: built for the way it fights, with `why` saying so in a line. Home places are never drawn at random (`D.open()` leaves them out, `D.homes()` lists them); they are picked by hand under *Somebody's own ground*, from **Fight here** on the profile, or met on the Road when a rival is at home. Keep the advantage small and give it to the way the Stand works, never to its numbers (CLAYMORE: an empty ring, half the room, `S.l0`; the rest in `places/`). **Every new Stand gets one with its kit.**
+
 ## A new mode
 
 `D.mode(id, {start, step, down, late, hit, mood})`. `down` is asked before a fighter is beaten and returns true if that is not the end (a relay). `D.enter` brings somebody in, `D.move` changes the room at once, `D.through` goes through a wall into the next one (the room behind is kept as it was; `f.pass` while they are on their way; the view follows with `g.pan`), `S.lull` is a pause nobody can be hurt in, `S.stop` is stopped time (`kit.still` while it lasts, `kit.resume` when it ends). Add its card to `MODES` in `match.js` and its events to `MATCH`. Links: `#duel/@<mode>/<a~u,a~u>/<b~u>/<place>/<seed>.<stamp>`.
@@ -82,7 +86,11 @@ EVOLUTION: one entry in `DEF` per creation (`c` near/far/set/wear, `bp` what the
 
 ## Records
 
-`src/post.js` sends what a fair duel was (who, where, seed) to a public line (ntfy.sh); `tools/post.js`, run hourly by `.github/workflows/post.yml`, fights it again with today's grades, counts it, and writes `record.json` to the branch `records`. It also fights every pair once an hour. Letters from the assessment arrive the same way, sealed with the key in `site/data/mailbox.json`, and go to the branch `inbox`.
+`src/post.js` sends what a fair duel was (who, where, seed) to a public line (ntfy.sh); `tools/post.js`, run hourly by `.github/workflows/post.yml`, fights it again with today's grades, counts it, and writes `record.json` to the branch `records`. It also fights every pair once an hour. Each month is a season (`record.json` `seasons`), and the champion of each finished month stays in the hall. Letters from the assessment arrive the same way, sealed with the key in `site/data/mailbox.json`, and go to the branch `inbox`.
+
+## The Road's levels
+
+`RLV` in `road.js`: each finished road opens the next (`ROAD.best().lv`). A level raises `cfg.hard`, sends rivals home (`roadPlace`), and from level 8 brings a second boss.
 
 ## Links
 

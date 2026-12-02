@@ -68,6 +68,10 @@ const PLACES={
  tcard:{n:'Trading card',k:'su',go:'tcard',top:.05,show:.56,cx:.52,over:.06,my:.5,mf:1.02,mh:.84},
  summon:{n:'Coming out of the page',k:'s',go:'summon',phone:1,top:.12,show:.6,cx:.5,over:.2,my:.45,mf:1.1,mh:.7},
  board:{n:'Relationships',k:'u',go:'board',top:.1,show:.36,cx:.5,over:.3,my:.5,mf:1,mh:.9},
+ line:{n:'Timeline',k:'su',go:'timeline',top:.1,show:.34,cx:.5,over:.3,my:.5,mf:1,mh:.95},
+ champ:{n:'Hall of champions',k:'s',go:'champ',top:.07,show:.5,cx:.5,over:.2,my:.5,mf:1.04,mh:.84},
+ say:{n:'Story: when they speak',k:'su',go:'say',face:.66,cy:.52,cx:.5},
+ versus:{n:'Story: when they appear',k:'su',go:'versus',top:.1,show:.56,cx:.5,over:.2,my:.5,mf:1.06,mh:.86},
  /* in the Duel these are drawn, not laid out */
  hud:{n:'Duel: health bar',k:'su',duel:[132,132],face:.62,cy:.5,cx:.5},
  icon:{n:'Duel: choosing',k:'s',duel:[150,150],face:.62,cy:.5,cx:.5},

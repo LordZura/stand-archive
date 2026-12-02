@@ -1,0 +1,9 @@
+/* ===== WEIGHTS AND MEASURES: CROSSFADE's own ground. One of everything there is to be, and somebody who puts back what is broken */
+(D=>{
+const KEEP=['knife','plate','ice','ingot','statue','coil','vase','crate'];
+D.place('measures',{id:'measures',home:'crossfade',name:'Weights and Measures',jp:'度量衡',line:'One of everything there is to be.',why:'The hottest and the coldest, the heaviest and the lightest, the hardest, the softest, the sharpest, the clearest and the springiest: one or two of each and no more, some of it hanging where it only has to be let go. Whatever breaks is put back, and the house pays for every fair trade.',chip:'shard',
+ setup(S){const X=S.mx,H=D.H,hang=(k,x,l,hp)=>D.mk(S,k,X(x),l,{rope:{x:X(x),y:0,len:l,hp}});hang('sack',4,1.6,15);hang('sack',14,1.6,15);hang('anvil',9,1.8,30);D.mk(S,'knife',X(6),H-.1);D.mk(S,'knife',X(12),H-.1);D.mk(S,'plate',X(7),H-.1);D.mk(S,'plate',X(11),H-.1);D.mk(S,'ice',X(10),H-.5);D.mk(S,'ingot',X(8),H-.2).keep=true;D.mk(S,'statue',X(3),H-.9);D.mk(S,'coil',X(13),H-.42);D.mk(S,'vase',X(5),H-.4);D.mk(S,'crate',X(15.4),H-.56);S.pd={c:420,back:null}},
+ /* an even exchange costs nobody anything here */
+ step(S){const p=S.pd,X=S.mx;for(const e of S.old||[])if(e.e==='exchange'){const f=S.F[e.i];f.energy=Math.min(100,f.energy+24);D.ev(S,{e:'paid',i:e.i,x:f.x,y:f.y})}if(p.back&&--p.back.t<=0){const q=p.back;p.back=null;const b=D.mk(S,q.k,q.x,.9,{vy:2});if(q.k==='ingot')b.keep=true;D.ev(S,{e:'restored',x:q.x,y:.9,type:q.k})}
+  if(--p.c<=0){p.c=380+Math.floor(S.rand()*120);if(S.sudden||S.obs.length>16)return;const gone=KEEP.filter(k=>!S.obs.some(b=>!b.dead&&b.type===k));if(gone.length){const k=gone[Math.floor(S.rand()*gone.length)],x=X([3,6,12,15][Math.floor(S.rand()*4)]);p.back={k,x,t:70};D.ev(S,{e:'hatch',x,y:.4})}}}});
+})(DuelSim);

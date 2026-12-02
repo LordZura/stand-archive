@@ -10,7 +10,7 @@ function fallen(S,f,info){if(S.lull)return false;const m=S.m,i=f.i,l=S.cfg.teams
  settle(S,f);f.hp=0;const k=Math.max(13,info.launch||0);f.vx=(info.dx||0)*k;f.vy=(info.dy||0)*k-2;f.launched=90;f.stun=999;f.inv=999;m.next=i;S.lull=118;const o=foe(S,f);if(o.act)cancel(S,o);o.bound=0;o.stun=0;return true}
 const relay=(x={})=>({teams:true,start(S){S.m={n:[0,0],lost:[[],[]],next:-1,in:[S.t,S.t]};x.start?.(S)},down:fallen,
  step(S){const m=S.m;if(m.next>=0&&!S.lull){const i=m.next,o=S.F[1-i],was=S.F[i];m.next=-1;m.n[i]++;let spec=S.cfg.teams[i][m.n[i]];const inh=x.pass?.(S,i,was,spec);if(inh)spec=inh.spec;const f=enter(S,i,spec);x.enter?.(S,f,was);if(inh){m.gift=m.gift||{};S.cfg.teams[i]=S.cfg.teams[i].map((q,n)=>n===m.n[i]?spec:q)}
-   /* a breath for whoever is still standing */o.energy=Math.min(100,o.energy+25);x.rest?.(S,o);S.t0=S.t;S.sudden=false;S.heat=1;S.L=0;S.R=W;m.in[i]=S.t;ev(S,{e:'enter',i,n:m.n[i],x:f.x,y:f.y,gift:inh&&inh.what});if(inh&&inh.awake){rouse(S,f)}}
+   /* a breath for whoever is still standing */o.energy=Math.min(100,o.energy+25);x.rest?.(S,o);S.t0=S.t;S.sudden=false;S.heat=1;S.L=S.l0;S.R=W-S.l0;m.in[i]=S.t;ev(S,{e:'enter',i,n:m.n[i],x:f.x,y:f.y,gift:inh&&inh.what});if(inh&&inh.awake){rouse(S,f)}}
   x.step?.(S)},
  /* out of time: whoever has less left is the one who falls */
  late(S){const a=S.F[0],b=S.F[1],f=frac(a)<=frac(b)?a:b;if(!fallen(S,f,{by:-1,kind:'time',x:f.x,y:f.y,dx:0,dy:0}))return false;return true}});
@@ -43,8 +43,8 @@ const CARDS={
  death:{jp:'死神',name:'Death',line:'The next solid blow counts three times.',on(S){S.m.scythe=true},pre:1,off(S){S.m.scythe=false}},
  star:{jp:'星',name:'The Star',line:'Both get a little back.',on(S){for(const f of S.U)f.hp=Math.min(f.maxhp,f.hp+f.maxhp*.12)}},
  magician:{jp:'魔術師',name:'The Magician',line:'Everything loose gets up and goes.',step(S,t){if(t%150!==30)return;for(const b of S.obs){if(D.stat(b)||b.rope)continue;D.wake(b);const f=S.F[S.rand()<.5?0:1],d=norm(f.x-b.x,f.y-b.y-.5),v=Math.min(14,15/Math.sqrt(.6+b.m*.3));b.vx=d[0]*v;b.vy=d[1]*v-2;b.owner=-1;b.fly=0}}},
- hermit:{jp:'隠者',name:'The Hermit',line:'There is not much room.',step(S,t,left){const k=Math.min(1,t/60,left/40)*4.2;S.L=k;S.R=W-k;for(const b of S.obs)if(!D.stat(b)){D.wake(b);b.x=clamp(b.x,S.L+.1,S.R-.1)}},off(S){S.L=0;S.R=W}}};
-function grav(S){const p=S.place;S.gy=G;S.uy=UG;for(const b of S.obs)if(!D.stat(b))D.wake(b)}
+ hermit:{jp:'隠者',name:'The Hermit',line:'There is not much room.',step(S,t,left){const k=Math.min(1,t/60,left/40)*4.2;S.L=Math.max(S.l0,k);S.R=W-S.L;for(const b of S.obs)if(!D.stat(b)){D.wake(b);b.x=clamp(b.x,S.L+.1,S.R-.1)}},off(S){S.L=S.l0;S.R=W-S.l0}}};
+function grav(S){const p=S.place;S.gy=p.gy||G;S.uy=p.uy||UG;for(const b of S.obs)if(!D.stat(b))D.wake(b)}
 const EVERY=12*60;
 D.mode('fate',{id:'fate',cards:CARDS,start(S){S.m={card:null,t:-240,bag:[],seen:0}},
  turn(S){const m=S.m,old=m.card&&CARDS[m.card];old?.off?.(S);if(!m.bag.length){m.bag=Object.keys(CARDS);for(let i=m.bag.length-1;i>0;i--){const j=Math.floor(S.rand()*(i+1)),t=m.bag[i];m.bag[i]=m.bag[j];m.bag[j]=t}}let id=m.bag.pop();if(S.F.some(f=>frac(f)<.2)&&id==='death'&&m.bag.length)id=m.bag.pop();m.card=id;m.t=0;m.seen++;ev(S,{e:'card',id});CARDS[id].on?.(S)},
@@ -63,7 +63,7 @@ D.mode('bomb',{id:'bomb',start(S){S.m={h:S.rand()<.5?0:1,t:0,fuse:540+Math.floor
 
 /* ---------- through the wall ---------- */
 /* an ordinary duel, except that a wall only takes so much. Whoever is driven through one goes on into the next room, and so does the fight */
-D.mode('walls',{id:'walls',start(S){const r=D.mul(S.cfg.seed^0x5bd1e995),l=D.open().filter(k=>k!==S.cfg.place);for(let i=l.length-1;i>0;i--){const j=Math.floor(r()*(i+1)),t=l[i];l[i]=l[j];l[j]=t}S.m={l,n:0,pos:0,ids:{0:S.cfg.place},mem:{},wall:[100,100],hole:[null,null],go:false}},
+D.mode('walls',{id:'walls',start(S){S.l0=0;S.L=0;S.R=W;const r=D.mul(S.cfg.seed^0x5bd1e995),l=D.open().filter(k=>k!==S.cfg.place);for(let i=l.length-1;i>0;i--){const j=Math.floor(r()*(i+1)),t=l[i];l[i]=l[j];l[j]=t}S.m={l,n:0,pos:0,ids:{0:S.cfg.place},mem:{},wall:[100,100],hole:[null,null],go:false}},
  /* which room is on the other side */
  beyond(m,k){const p=m.pos+(k?1:-1);return m.ids[p]??m.l[m.n%m.l.length]},
  step(S){const m=S.m;if(m.go){if(S.F.some(f=>f.pass))S.lull=Math.max(S.lull,4);else{m.go=false;S.lull=0;ev(S,{e:'through'})}return}
@@ -90,7 +90,7 @@ const squad=(x={})=>({squad:true,
  /* not over while there is somebody to come in */
  more:(S,f)=>left_(S,f.side)>0||S.m.wait.some(w=>S.F[w.i].side===f.side),
  fallen(S,f,info){const m=S.m;m.lost[f.side].push({i:f.i,n:m.at[f.i],t:S.t});if(left_(S,f.side)>0){m.wait.push({i:f.i,n:m.next[f.side]++,t:x.gap||100});if(!S.U.some(q=>q.side===f.side))S.lull=Math.max(S.lull,x.gap||100)}x.fallen?.(S,f,info)},
- step(S){const m=S.m;if(S.over)return;for(const w of m.wait)w.t--;const go=m.wait.filter(w=>w.t<=0);if(go.length){m.wait=m.wait.filter(w=>w.t>0);for(const w of go){const side=S.F[w.i].side,f=D.join(S,w.i,S.cfg.teams[side][w.n]);m.at[w.i]=w.n;x.enter?.(S,f);if(S.t-S.t0>40*60){S.t0=S.t-20*60;S.sudden=false;S.L=0;S.R=W;S.heat=1}ev(S,{e:'join',i:w.i,n:w.n,x:f.x,y:f.y})}}x.step?.(S)}});
+ step(S){const m=S.m;if(S.over)return;for(const w of m.wait)w.t--;const go=m.wait.filter(w=>w.t<=0);if(go.length){m.wait=m.wait.filter(w=>w.t>0);for(const w of go){const side=S.F[w.i].side,f=D.join(S,w.i,S.cfg.teams[side][w.n]);m.at[w.i]=w.n;x.enter?.(S,f);if(S.t-S.t0>40*60){S.t0=S.t-20*60;S.sudden=false;S.L=S.l0;S.R=W-S.l0;S.heat=1}ev(S,{e:'join',i:w.i,n:w.n,x:f.x,y:f.y})}}x.step?.(S)}});
 D.mode('duo',{...squad(),id:'duo'});
 /* the road: carried wounds, whatever was picked up on the way, and somebody giving orders */
 const found=(S,k)=>(S.cfg.finds||[]).includes(k),ours=S=>S.U.filter(f=>!f.side),theirs=S=>S.U.filter(f=>f.side);
@@ -117,7 +117,7 @@ D.mode('road',{...RSQ,id:'road',ORDERS,
   else{if(found(S,'mirror')&&d>2)a.hp=Math.max(1,a.hp-d*.18);if(found(S,'thread')&&f.hp>0){const q=ours(S).filter(z=>z!==f).sort((p,r)=>frac(r)-frac(p))[0];if(q&&frac(q)>frac(f)){const s_=Math.min(d*.3,q.hp-1);if(s_>0){f.hp+=s_;q.hp-=s_}}}}},
  down(S,f){const m=S.m;if(f.side||m.watch||!found(S,'watch'))return false;m.watch=true;f.hp=Math.max(1,f.maxhp*.1);f.inv=100;f.stun=0;f.energy=Math.min(100,f.energy+30);ev(S,{e:'find',k:'watch',i:f.i,x:f.x,y:f.y});return true},
  mood:(S,f)=>(!f.side&&S.m.go>0?.9:0)+(f.side&&S.cfg.twist==='angry'?.3:0)});
-function gifts(S,f){const g=S.cfg.gifts;if(f.side){const l=S.cfg.level||0;f.maxhp=Math.round(f.maxhp*(1+l*.06));f.hp=f.maxhp;f.dealK*=1+l*.035;return}if(!g)return;if(g.power)f.dealK*=1+.12*g.power;if(g.guard)f.takeK*=Math.pow(.88,g.guard);if(g.speed){f.cruise*=1+.08*g.speed;f.pace*=1+.06*g.speed}if(g.energy){f.regen*=1+.2*g.energy;f.energy=Math.min(100,f.energy+15*g.energy)}if(g.eye){f.smart=Math.min(.98,f.smart+.06*g.eye);f.react=Math.max(4,f.react-g.eye)}if(g.awake&&S.t<2){f.kit.awaken?.(S,f);rouse(S,f);f.awake=Math.min(f.awake,420)}}
+function gifts(S,f){const g=S.cfg.gifts;if(f.side){const l=S.cfg.level||0,h=S.cfg.hard||0;f.maxhp=Math.round(f.maxhp*(1+l*.06)*(h>=1?1.12:1)*(h>9?1+.06*(h-9):1));f.hp=f.maxhp;f.dealK*=(1+l*.035)*(h>=9?1.12:1);return}if(!g)return;if(g.power)f.dealK*=1+.12*g.power;if(g.guard)f.takeK*=Math.pow(.88,g.guard);if(g.speed){f.cruise*=1+.08*g.speed;f.pace*=1+.06*g.speed}if(g.energy){f.regen*=1+.2*g.energy;f.energy=Math.min(100,f.energy+15*g.energy)}if(g.eye){f.smart=Math.min(.98,f.smart+.06*g.eye);f.react=Math.max(4,f.react-g.eye)}if(g.awake&&S.t<2){f.kit.awaken?.(S,f);rouse(S,f);f.awake=Math.min(f.awake,420)}}
 
 /* ---------- lights out ---------- */
 /* every so often, and nobody knows when. In the dark everyone guesses a little more, unless they shine */

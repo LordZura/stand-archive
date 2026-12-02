@@ -16,6 +16,9 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
+          # the whole history, but only the files it turns out to need
+          fetch-depth: 0
+          filter: blob:none
       - uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x

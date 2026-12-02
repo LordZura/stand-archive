@@ -85,7 +85,7 @@ function renderUser(id){const u=findUser(id);
    <div class="plist" role="group" aria-label="Parameters">${UPARAMS.map((p,j)=>{const g=gradeOf(u,p[0]),v=GRADE_VAL[g];return`<div class="pi" data-p="${p[0]}" tabindex="0" role="button" style="--j:${j}"><span class="pg">${g}</span><span class="pn">${p[1]}<i aria-hidden="true">${p[2]}</i></span><span class="pb" aria-hidden="true">${[1,2,3,4,5].map(n=>`<i class="${v>=n?'on':''}"></i>`).join('')}${v>5?'<i class="on inf"></i>':''}</span><span class="pw">${GRADE_WORD[g]||''}</span></div>`}).join('')}</div></div></section>
   ${u.appearance||u.personality?`<section class="sec utwo"><div class="wrap">${u.appearance?`<div class="uap">${secTitle('Appearance','',L.face)}<div class="prose drop">${mdHtml(u.appearance)}</div></div>`:''}${u.personality?`<div class="upe">${secTitle('Personality','',L.face)}<div class="prose">${mdHtml(u.personality)}</div></div>`:''}</div></section>`:''}
   ${list.length>1?`<nav class="nextn" aria-label="More Stand Users"><a class="tnext" href="#user-${esc(next.id)}" style="${uvars(next)}"><img class="${cutOf(next)?'':'photo'}" src="${userSrc(next)}" alt=""><span>Next Stand User</span><b class="face-${next.look.face}">${esc(showName(next))}</b></a></nav>`:''}
-  </article>`;
+  ${inStory('u:'+u.id)}</article>`;
   fitAll();heroInk(u);$('#copy').onclick=e=>copyText(userMd(u),e.currentTarget);
   if(store.owner){$('#pimg').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)setImage('user',id,f)};if($('#noimg'))$('#noimg').onclick=e=>ask(e.currentTarget,'Remove it?',()=>setImage('user',id,null));
    $('#del').onclick=e=>ask(e.currentTarget,`Delete ${u.name}?`,async()=>{await dropItem('user',id,u.name);boom();location.hash='users';toast(u.name+' deleted')})}

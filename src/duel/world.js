@@ -1,6 +1,9 @@
 /* ---------- what the places do, and what it looks and sounds like ---------- */
 const BAM=(x,y,t,c,s=1.1)=>Fz.kana(x,y,t,s,c,{life:1});
 const WORLD={
+ restored(g,e){S0.thud(e.x,'metal',7);Fz.ring(e.x,e.y,.9,'#6acdfb',.1,.3);say(g,['Somebody put it back.','One of everything. Always.'],1)},hatch(g,e){S0.click(e.x)},paid(g,e){Fz.ring(e.x,e.y,1.3,'#ffe09a',.1,.35);if(g.S.t-(g.paidT||-999)>300){g.paidT=g.S.t;say(g,['An even trade. The house paid for it.'],2)}},
+ delivered(g,e){S0.thud(e.x,'metal',8);Fz.dust(e.x,e.y,3,0,1,1);if(g.S.F.some(f=>f.kit.id==='evolution'))say(g,['Another part came down the tube.'],1)},tube(g,e){S0.click(e.x)},
+ iris(g,e){S0.click(e.x)},comet(g,e){S0.thud(e.x,'spring',9);S0.ring(e.x);Fz.streak(e.x,e.y,e.dx,e.dy,2.6,'#8fffc8',.14);say(g,['Something left the wall, in a straight line.'],1)},
  drawer(g,e){S0.thud(e.x,'wood',9);Fz.dust(e.x,e.y,4,e.k?-1:1,0,1);say(g,['A drawer came open by itself.','Something wanted to be put back.'],2)},
  filed(g,e){S0.click(e.x);Fz.streak(e.x,e.y,e.x<9?1:-1,0,1.6,'#fdf4e1',.08)},
  bumper(g,e){const b=g.S.obs.find(q=>q.id===e.id);if(b)b._lit=g.S.t;S0.thud(e.x,'spring',8);Fz.ring(e.x,e.y,1,'#ff9ac4',.14,.22);if(e.hard){quake(g,.12);Fz.star(e.x,e.y,1.1,'#ffe14a',{life:.14});BAM(e.x,e.y-.8,'ポォン','#ffe14a',.9);say(g,['The bumper did not care whose side it was on.'],2)}},

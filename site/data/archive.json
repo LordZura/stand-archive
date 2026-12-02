@@ -1,5 +1,5 @@
 {
- "rev": 1796245750218,
+ "rev": 1796247367963,
  "stands": [
   {
    "id": "claymore",
@@ -515,7 +515,7 @@
   ]
  },
  "story": {
-  "title": "",
+  "title": "BroBro's Bizzare Adventure",
   "parts": [
    {
     "id": "part-one-mx6mcb7u",
@@ -548,6 +548,9 @@
      }
     ]
    }
-  ]
+  ],
+  "jp": "",
+  "line": "",
+  "face": "slab"
  }
 }

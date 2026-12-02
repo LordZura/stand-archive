@@ -361,7 +361,7 @@ function route(quiet){const was=view.name;
     else if(m=h.match(/^duel(\/.*)?$/)){view.name='duel';view.id='';Duel.route(m[1])}
     else if((h==='newuser'||(m=h.match(/^edituser-(.+)$/)))&&store.owner){view.name='uform';view.id=m?m[1]:'';renderUserForm(view.id)}
     else if((h==='new'||(m=h.match(/^edit-(.+)$/)))&&store.owner){view.name='form';view.id=m?m[1]:'';renderForm(view.id)}
-    else{const t=h==='users'||h==='newuser'?'users':'stands';if(t!==ui.tab){ui.tab=t;ui.kind='';ui.q=''}view.name='archive';view.id='';document.title='Stand Archive';renderArchive()}
+    else{const t=h==='users'||h==='newuser'?'users':'stands';if(t!==ui.tab){ui.tab=t;ui.kind='';ui.q=''}view.name='archive';view.id='';document.title=ui.tab==='users'?'Stand Users · Stand Archive':'Stand Archive';renderArchive()}
     shown=/form|duel|page/.test(view.name)?'':sig();if(!quiet)scrollTo(0,view.name==='archive'?keepY:0);document.body.dataset.view=view.name;if(view.name!=='stand'){io?.disconnect();weakIO?.disconnect()}
     ground(view.name,!quiet);phRoute();if(!quiet){born=Date.now();arrive()}};
   if(quiet||!was||calm.matches)return go();

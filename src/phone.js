@@ -7,6 +7,7 @@ const PHI={back:'<path d="M14 2L2 14l12 12v-7h12V9H14Z"/>',
  pages:'<path d="M2 4.500C6 2.600 10 3 13 5v19.500C10 22.600 6 22.400 2 24ZM26 4.500C22 2.600 18 3 15 5v19.500c3-1.900 7-2.100 11-.5Z"/>',
  more:'<path d="M5 8l5 6-5 6-5-6ZM14 8l5 6-5 6-5-6ZM23 8l5 6-5 6-5-6Z"/>',
  swap:'<path d="M9 2L1 9l8 7v-4.500h13V6.500H9ZM19 12l8 7-8 7v-4.500H6v-5h13Z"/>',
+ menu:'<path d="M3 5h22v4.400H3ZM3 11.800h22v4.400H3ZM3 18.600h22V23H3Z"/>',
  eye:'<path d="M0 14C5 6 9 4 14 4s9 2 14 10c-5 8-9 10-14 10S5 22 0 14Z"/><circle cx="14" cy="14" r="5.600" fill="var(--ink)"/><circle cx="14" cy="14" r="2.200"/>'};
 const phNav=navigator;let hap=true;try{hap=localStorage.getItem('stand-haptics')!=='off'}catch{}
 const buzz=p=>{if(!hap||!phone()||still()||!phNav.vibrate||!phNav.userActivation?.hasBeenActive)return;try{phNav.vibrate(p)}catch{}};
@@ -38,10 +39,10 @@ function phRoute(){if(!phone()){$('#dock')?.remove();$('#pbar')?.remove();$('#ho
   let d=$('#dock');if(!d){d=document.createElement('nav');d.id='dock';d.setAttribute('aria-label','Main');document.body.append(d);dockEvents(d)}
   const n=view.name,x=who(),seek=document.body.classList.contains('seek');d.className='d-'+n;d.style.cssText=x?(x.kind==='user'?uvars(x)+';--dc:var(--gl)':vars(x)+';--dc:var(--gl)'):'';
   if(n==='archive'){const u=ui.tab==='users',add=store.owner;
-    d.innerHTML=dk('stands','Stands',{href:'archive',on:!u})+dk('users','Users',{href:'users',on:u})+core(seek?'Close':'Search',`<svg class="ca" viewBox="-6 -8 262 206" aria-hidden="true">${arrowHead()}</svg>`,seek?'x':'')+(add?dk('add','Add',{href:u?'newuser':'new'}):dk('draw','Draw'))+'<b class="slot">Sound</b>'}
+    d.innerHTML=dk('stands','Stands',{href:'archive',on:!u})+dk('users','Users',{href:'users',on:u})+core(seek?'Close':'Search',`<svg class="ca" viewBox="-6 -8 262 206" aria-hidden="true">${arrowHead()}</svg>`,seek?'x':'')+dk('menu','Menu')+'<b class="slot">Sound</b>'}
   else if(n==='stand')d.innerHTML=dk('back','Back')+dk('pages','Pages')+core('Hold',burst+em(x,'var(--ink)','var(--dc)',46),'hold')+dk('more','More')+'<b class="slot">Sound</b>';
   else if(n==='user'){const st=find(x?.stand);d.innerHTML=dk('back','Back')+dk('pages','Pages')+core(st?'Summon':'Poke',burst+em(x,'var(--ink)','var(--dc)',46),'')+dk('more','More')+'<b class="slot">Sound</b>'}
-  else if(n==='page'||n==='duel'&&/^#duel\/(road|legends)/.test(location.hash))d.innerHTML=dk('back','Back')+dk('stands','Stands',{href:'archive'})+core('Duel',burst+'<b class="dkj" aria-hidden="true">決</b>','vsc')+dk('users','Users',{href:'users'})+'<b class="slot">Sound</b>';
+  else if(n==='page'||n==='duel'&&/^#duel\/(road|legends)/.test(location.hash))d.innerHTML=dk('back','Back')+dk('stands','Stands',{href:'archive'})+core('Duel',burst+'<b class="dkj" aria-hidden="true">決</b>','vsc')+dk('menu','Menu')+'<b class="slot">Sound</b>';
   else if(n==='duel')d.innerHTML=dk('back','Back')+dk('swap',location.hash==='#duel/cup'?'Skip':'Swap')+core('Fight',burst+'<b class="dkj" aria-hidden="true">決</b>','vsc')+dk('draw','Random')+'<b class="slot">Sound</b>';
   else d.innerHTML=dk('back','Back')+dk('pages','Parts')+core('Save',`<svg class="ca" viewBox="-6 -8 262 206" aria-hidden="true">${arrowHead()}</svg>`,'')+dk('eye','Preview')+'<b class="slot">Sound</b>';
   /* a ribbon straight back to the wall, from anywhere that is not it */
@@ -66,14 +67,15 @@ function dockEvents(d){let t=0,charged=false,down=false,skip=-999;
   addEventListener('pointerup',e=>up(!!e.target.closest?.('#dock .core')));addEventListener('pointercancel',()=>up(false));
   d.addEventListener('contextmenu',e=>e.preventDefault());
   d.addEventListener('click',e=>{const c=e.target.closest('[data-d]');if(!c)return;const k=c.dataset.d;
-    if(layers.length&&k!=='core'&&!document.body.classList.contains('seek')){e.preventDefault();history.back();if(k==='pages'||k==='more'||k==='eye')return;}
+    if(layers.length&&k!=='core'&&!document.body.classList.contains('seek')){e.preventDefault();history.back();if(k==='pages'||k==='more'||k==='eye'||k==='menu')return;}
     if(k==='back')return setTimeout(phBack,layers.length?60:0);
     if(view.name==='page'||$('.vs-road,.vs-gal')||view.name==='duel'&&location.hash==='#duel/road'){if(k==='core')$('#vagain')?$('#vagain').click():location.hash='duel';return}
     if(view.name==='duel'){if($('.vs-cup')){if(k==='draw')$('#cnew')?.click();if(k==='swap')$('#cskip')?.click();if(k==='core')($('#cgo')||$('#cnew2'))?.click();return}if(k==='draw')($('#vrand')||$('.ve-b a:nth-child(3)'))?.click();if(k==='swap')($('#vswap')||$('.ve-b a:nth-child(2)'))?.click();if(k==='core')($('#vgo')||$('#vagain'))?.click();return}
     if(k==='draw')return drawOne();
     if(k==='stands'||k==='users'){if(c.classList.contains('on')&&!document.body.classList.contains('seek')){e.preventDefault();scrollTo({top:0,behavior:'smooth'});Snd.syn.whoosh(-1)}return}
     if(k==='pages')return phPages();
-    if(k==='more')return phActs&&sheet(who()?.name||'',c=>c.append(phActs),'acts');
+    if(k==='more')return sheet(who()?.name||'',c=>{if(phActs)c.append(phActs);const m=document.createElement('div');m.className='mn-in';m.innerHTML='<h3>Everywhere else</h3><div></div>';c.append(m);menuFill(m.lastChild)},'acts');
+    if(k==='menu')return menuOpen();
     if(k==='eye'){const p=$('#prev');return sheet('Preview',c=>{c.append(p);requestAnimationFrame(()=>fitAll(p))},'prevs')}
     if(k==='core'){if(view.name==='archive'){if(performance.now()-skip<700)return;if(document.body.classList.contains('seek'))history.back();else openSeek()}else if(view.name==='user'){const u=who(),st=find(u?.stand);if(st){Snd.play('summon',{late:1500});FX.burst({x:innerWidth/2,y:innerHeight-60},30,760);location.hash='stand-'+st.id}else{ptr=centre();const f=$('.ufig');f&&poke(f)}}
       else if(/form/.test(view.name))$('#save')?.click()}})}

@@ -1,5 +1,5 @@
 /* ===== SECRETS: the arrow listens ===== */
-const HID='stand-found';const found=k=>{try{const l=JSON.parse(localStorage.getItem(HID)||'[]');if(k&&!l.includes(k)){l.push(k);localStorage.setItem(HID,JSON.stringify(l));return true}return k?false:l}catch{return k?false:[]}};
+const HID='stand-found';const found=k=>{try{const l=[].concat(JSON.parse(localStorage.getItem(HID)||'[]')||[]).filter(x=>typeof x==='string');if(k&&!l.includes(k)){l.push(k);localStorage.setItem(HID,JSON.stringify(l));return true}return k?false:l}catch{return k?false:[]}};
 let egg=false;
 const EGG={
  'za warudo'(){egg=true;document.body.classList.add('eggstop');Snd.voice('tstopv',{g:1});Snd.freeze();FX.lines(centre(),900,'#fdf4e1');const c=document.createElement('div');c.className='eggclk';c.innerHTML='<b>5</b>';document.body.append(c);let n=5;const t=setInterval(()=>{n--;$('b',c).textContent=n;Snd.syn.tap();if(n<=0){clearInterval(t);Snd.voice('tresumev',{g:1,gap:0});setTimeout(()=>{c.remove();document.body.classList.remove('eggstop');Snd.thaw();egg=false;shake(10,300)},900)}},1000)},

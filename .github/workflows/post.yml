@@ -3,6 +3,10 @@ name: post
 on:
   schedule:
     - cron: '23 * * * *'
+  # also whenever the archive itself changes, so the timeline never waits for the clock
+  push:
+    branches: [main]
+    paths: ['site/data/**', 'tools/post.js', '.github/workflows/post.yml']
   workflow_dispatch:
 permissions:
   contents: write

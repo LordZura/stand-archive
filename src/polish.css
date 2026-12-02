@@ -1,0 +1,46 @@
+/* ---------- round twelve: fixes and finish, laptop and phone ---------- */
+/* relationships: written out underneath on a phone */
+.bdlist{display:none}
+@media (max-width:700px){
+ .bdw{border-width:8px;outline-width:4px;overflow:hidden}
+ .bdlist{display:grid;gap:10px;margin:18px 0 0}
+ .bdlist:empty{display:none}
+ .bdlist li{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;background:var(--paper);color:var(--ink);padding:10px;border-left:10px solid var(--c);clip-path:polygon(0 3px,100% 0,calc(100% - 4px) 100%,2px calc(100% - 2px))}
+ .bdlist a{display:grid;justify-items:center;gap:4px;text-align:center;min-width:0}
+ .bdlist .bdi{width:64px;height:64px;border-width:3px}
+ .bdlist b{font:400 1.05rem/1 var(--display);letter-spacing:.02em;overflow-wrap:anywhere}
+ .bdlist em{font:800 .92rem/1.1 var(--body);font-style:normal;background:var(--c);color:var(--ink);padding:.3em .55em .25em;max-width:120px;text-align:center;rotate:-3deg;box-shadow:3px 3px 0 var(--ink)}
+}
+/* the story's cover never runs off a small screen */
+.syh{grid-template-columns:minmax(0,1fr)}
+@media (max-width:700px){.syh .slab.big{white-space:normal;max-width:100%;font-size:clamp(1.4rem,6.4vw,2rem)}.syh p{font-size:1.15rem}}
+/* own ground keeps its right margin on a phone */
+@media (max-width:700px){.hmg .wrap{padding-right:20px}}
+/* the drop cap: at display size Bodoni's hairlines vanish (an H read as II); a smaller optical size keeps them */
+.drop p:first-child::first-letter{font-variation-settings:"opsz" 12}
+/* the challenge screen on a short phone: smaller roster and panels, the burst steps aside so names and pictures never collide */
+@media (max-width:700px) and (max-height:800px){
+ .vk-ch{height:66px}.vk-md b{font-size:1.3rem}.vk-pb b{font-size:1.22rem;bottom:9px}.vk-md span,.vk-pb span{top:9px;font-size:.82rem}.vk-md i{font-size:1.45rem}
+ .vk-bot{bottom:12px}.vk-call button{min-height:30px}
+ .vk-r.many .vk-c,.vk-c{width:46px;height:46px}.vk-r,.vk-r.many{padding:4px 6px 8px}.vk-r.r1{bottom:124px;padding:4px 6px 8px}
+ .h0 .vk-tx{top:15%}.h1 .vk-tx{top:46%}.vk-n{--max:60;--hmax:62}.vk-i{min-height:34px}
+ .vk-go{top:37%;width:108px;left:auto;right:8px;translate:none}.vk-go b{font-size:2.4rem}
+}
+/* the Road's footer note never slides under its button */
+.vs-road footer span{margin-left:8px;max-width:30em}
+/* timeline: repeats folded into one line */
+.tln{background:#7ff0e0!important;color:var(--ink);font:700 .82rem/1.5 var(--body)!important;padding:0 .5em!important;margin-left:6px!important;vertical-align:1px}
+/* a phone on its side: the menu sits beside the sound diamond, both a little smaller, so they take one corner and not a column */
+@media (min-width:701px) and (max-height:520px){#snd{flex-direction:row;align-items:flex-end;gap:4px}#menub,#sndb{width:44px;height:44px}#menub svg{width:18px;height:18px}#sndb svg{width:20px;height:20px}#sndp{position:absolute;left:4px;bottom:54px}#snd:has(#menub:hover)::after{display:none}}
+/* a tablet held upright: more room, so more across */
+@media (min-width:560px) and (max-width:900px) and (min-height:521px){.rd-pick button{width:calc(25% - 8px)}.bdlist{grid-template-columns:1fr 1fr}}
+/* links inside the guide are easy to hit with a thumb */
+@media (max-width:700px){.gde dd a{display:inline-block;padding:7px 0;margin:-7px 0}}
+.gde dd a{color:#c2185b;font-weight:800;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.bdz{display:none}
+@media (max-width:700px){.bdz{display:inline-block;margin-top:14px}.bdw.pan{overflow:auto}}
+/* the framing studio's own bar is the way out; the ribbon would cover its last tab */
+body:has(.fst) #home{display:none}
+@media (min-width:701px) and (max-height:520px){body[data-view=duel] #menub{display:none}}
+/* a phone zooms the page into any field smaller than 16px: the desk's settings stay at 16 */
+@media (max-width:700px){.se-f input[type=text],.se-f input[type=number],.se-f select{font-size:16px}}

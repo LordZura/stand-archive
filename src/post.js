@@ -3,7 +3,7 @@ const POST={host:'https://ntfy.sh/',fights:'stand-archive-fights-7q2kz9v4',mail:
 {const t=new URLSearchParams(location.search).get('post');if(t&&/^[\w-]{6,40}$/.test(t)){POST.fights=t+'-f';POST.mail=t+'-m'}}
 const BRANCH=(b,p)=>`https://raw.githubusercontent.com/${REPO.owner}/${REPO.name}/${b}/${p}`;
 async function postLine(topic,text){const r=await fetch(POST.host+topic,{method:'POST',body:text,headers:{Cache:'yes',Firebase:'no'}});if(!r.ok)throw new Error(r.status===429?'Too many at once. Try again in a little while.':'The line answered '+r.status);return r.json()}
-async function readLine(topic,since='12h'){const r=await fetch(`${POST.host}${topic}/json?poll=1&since=${since}`,{cache:'no-store'});if(!r.ok)throw new Error('The line answered '+r.status);return(await r.text()).split('\n').filter(Boolean).map(l=>{try{return JSON.parse(l)}catch{return null}}).filter(m=>m&&m.event==='message')}
+async function readLine(topic,since='12h'){const r=await fetch(`${POST.host}${topic}/json?poll=1&since=${since}`,{cache:'no-store',signal:AbortSignal.timeout?.(7000)});if(!r.ok)throw new Error('The line answered '+r.status);return(await r.text()).split('\n').filter(Boolean).map(l=>{try{return JSON.parse(l)}catch{return null}}).filter(m=>m&&m.event==='message')}
 
 /* ---------- fights that were watched to the end ---------- */
 const FKEY='duel-sent';

@@ -1,5 +1,5 @@
 {
- "rev": 1796172088784,
+ "rev": 1796172281366,
  "stands": [
   {
    "id": "claymore",
@@ -318,17 +318,17 @@
      "Fine. Next time I build it better."
     ],
     "vs": {
-     "luka-japaridze": "You can watch all you like. I haven't decided what I'm building yet.",
-     "nika-mushkudiani": "You like clay, right? Hold still, I want to see how it works.",
-     "nika-udesiani": "You swap things. I finish them.",
+     "luka-japaridze": "Dont punch me too hard, okey?",
+     "nika-mushkudiani": "Ill reshape your face.",
+     "nika-udesiani": "Your stand is just big balls?",
      "jotaro-kujo": "Wait, the real one? Can I ask questions after?",
-     "dio": "Five seconds is a long time to build something in.",
-     "yoshikage-kira": "Nobody touch anything. Seriously.",
+     "dio": "Is that really you, Dio?!",
+     "yoshikage-kira": "Just dont touch my objects please!",
      "diavolo": "If you already know how this ends, why are you sweating?"
     }
    },
-   "corner": "maker",
-   "updated": 1796159961284,
+   "corner": "careful",
+   "updated": 1796172281366,
    "art": "art/user-zura-niguriani-mx3xqmu6.webp"
   },
   {

@@ -1,5 +1,5 @@
 {
- "rev": 1796172281366,
+ "rev": 1796245750218,
  "stands": [
   {
    "id": "claymore",
@@ -511,6 +511,42 @@
     "b": "zura-niguriani",
     "t": "Buddies",
     "c": "#ffc21a"
+   }
+  ]
+ },
+ "story": {
+  "title": "",
+  "parts": [
+   {
+    "id": "part-one-mx6mcb7u",
+    "title": "Part One",
+    "jp": "",
+    "line": "",
+    "c": [
+     "#172139",
+     "#2f5a3c",
+     "#e8b84a"
+    ],
+    "chapters": [
+     {
+      "id": "the-arrow",
+      "title": "The Arrow",
+      "jp": "矢",
+      "by": "Zura",
+      "mode": "scroll",
+      "words": 819,
+      "mins": 4,
+      "cast": [
+       "u:luka-japaridze",
+       "u:nika-mushkudiani",
+       "u:zura-niguriani"
+      ],
+      "file": "story/the-arrow-mx6mcb7u.json",
+      "at": 1796245750218,
+      "changed": 1796245750218,
+      "no": 1
+     }
+    ]
    }
   ]
  }

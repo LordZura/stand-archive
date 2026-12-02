@@ -148,8 +148,8 @@ function wake(e){const v=e.value||'',t=v.slice(Math.max(0,(e.selectionStart??v.l
   WAKE.forEach((w,i)=>{if(!w[0].test(t)||now-(woke.get(i)||0)<20000)return;woke.set(i,now);if(typeof w[1]==='function')w[1]();else{Snd.voice(w[1]);FX.kana(mid(e),w[2]||'ゴ',7,260);shake(5)}})}
 let idleT,idleHit=false;
 function stir(){if(idleHit){idleHit=false;if(once('approach'))Snd.voice('approach')}
-  clearTimeout(idleT);idleT=setTimeout(()=>{if(document.hidden||/form/.test(view.name))return;idleHit=true;Snd.play('menace',{duck:.5});FX.kana({x:innerWidth*.16,y:innerHeight*.8},'ゴ',6,120);FX.kana({x:innerWidth*.86,y:innerHeight*.7},'ゴ',6,110)},45000)}
-addEventListener('keydown',stir,{passive:true});
+  clearTimeout(idleT);idleT=setTimeout(()=>{if(document.hidden||/form/.test(view.name)||document.body.classList.contains('reading'))return;idleHit=true;Snd.play('menace',{duck:.5});FX.kana({x:innerWidth*.16,y:innerHeight*.8},'ゴ',6,120);FX.kana({x:innerWidth*.86,y:innerHeight*.7},'ゴ',6,110)},45000)}
+addEventListener('keydown',stir,{passive:true});addEventListener('wheel',stir,{passive:true});
 
 /* ---- pointing at things ---- */
 document.addEventListener('pointerover',e=>{

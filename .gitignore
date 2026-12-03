@@ -3,3 +3,6 @@
 # story drafts, written by hand, kept private
 stories/
 __pycache__/
+.dev.vars
+.wrangler/
+node_modules/

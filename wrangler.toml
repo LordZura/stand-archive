@@ -1,0 +1,14 @@
+# Cloudflare Pages: the site is the site/ folder; functions/ is its small server
+name = "stand-archive"
+pages_build_output_dir = "site"
+compatibility_date = "2026-11-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "stand-archive"
+database_id = "343ea246-15db-4826-8fe7-b14a5f45ba81"
+
+# secrets, set with `wrangler pages secret put`, never in this file:
+#   TURNSTILE_SECRET  the quiet check's secret half
+#   PASS_KEY          signs passes and fingerprints senders
+#   TAKE_KEY          lets the hourly workflow read the inbox

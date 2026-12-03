@@ -33,6 +33,9 @@ jobs:
           git reset -q --hard
           git clone -q --branch inbox --depth 1 "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ../box || (cd ../box && git init -q -b inbox && git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}")
       - run: deno run --no-lock -A tools/post.js ../rec ../box
+        env:
+          SERVER: ${{ vars.SERVER }}
+          TAKE_KEY: ${{ secrets.TAKE_KEY }}
       - name: Keep it
         run: |
           git config --global user.name github-actions[bot]

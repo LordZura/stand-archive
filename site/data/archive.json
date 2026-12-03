@@ -1,5 +1,5 @@
 {
- "rev": 1796247367963,
+ "rev": 1796257618977,
  "stands": [
   {
    "id": "claymore",
@@ -545,6 +545,25 @@
       "at": 1796245750218,
       "changed": 1796245750218,
       "no": 1
+     },
+     {
+      "id": "the-stand-awakening",
+      "title": "The Stand Awakening",
+      "jp": "覚醒",
+      "by": "Zura",
+      "mode": "scroll",
+      "words": 1005,
+      "mins": 5,
+      "cast": [
+       "s:evolution",
+       "u:luka-japaridze",
+       "u:nika-mushkudiani",
+       "u:zura-niguriani"
+      ],
+      "file": "story/the-stand-awakening-mx6tep7l.json",
+      "at": 1796257618977,
+      "changed": 1796257618977,
+      "no": 2
      }
     ]
    }

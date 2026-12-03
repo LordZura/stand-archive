@@ -2,9 +2,9 @@
 import { KINDS, ALL_PER_HOUR, KEEP_DAYS, json, now, who, okPass, fromHere } from '../_lib.js';
 
 export async function onRequestPost({ request: req, env }) {
-  if (!fromHere(req)) return json({ error: 'Not from this site' }, 403);
   const b = await req.json().catch(() => null);
   const K = b && Object.hasOwn(KINDS, b.t) ? KINDS[b.t] : null;
+  if (!fromHere(req, K ? b.t : 'none')) return json({ error: 'Not from this site' }, 403);
   const m = b && typeof b.m === 'string' ? b.m : '';
   if (!K || !m.startsWith(K.head) || m.length > K.max) return json({ error: 'That is not something the archive takes' }, 400);
   const w = await who(req, env);

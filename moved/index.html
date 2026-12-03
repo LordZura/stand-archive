@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Stand Archive has moved</title><meta name="robots" content="noindex">
+<link rel="canonical" href="https://stand-archive.rocket-dodge-leaderboard.workers.dev/">
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#120a18;color:#fdf4e1;font:600 1.05rem/1.45 system-ui,sans-serif;text-align:center;padding:20px;box-sizing:border-box}
+main{max-width:30rem}h1{font:900 2rem/1 system-ui,sans-serif;color:#ffc21a;margin:0 0 .6rem;letter-spacing:.02em}
+a{color:#ffc21a}button{font:700 1rem/1 system-ui,sans-serif;padding:.8rem 1.2rem;margin:.35rem;border:3px solid #ffc21a;background:#ffc21a;color:#120a18;cursor:pointer}button.plain{background:none;color:#ffc21a}
+#own{display:none;border:3px solid #ff2e88;padding:1rem;margin-top:1rem;text-align:left}#own p{margin:.4rem 0}
+</style></head><body><main>
+<h1>The Stand Archive has moved</h1>
+<p>Its new address is <a id="go" href="https://stand-archive.rocket-dodge-leaderboard.workers.dev/">stand-archive.rocket-dodge-leaderboard.workers.dev</a>. Taking you there…</p>
+<div id="own"><p><b>This device has the archive's owner key saved here, at the old address.</b></p>
+<p>Copy it now, then paste it into the owner panel at the new address. When you go on, it is wiped from this old address.</p>
+<button type="button" id="cp">Copy key</button><button type="button" class="plain" id="on">Wipe it here and go</button><p id="said" aria-live="polite"></p></div>
+</main>
+<script>
+(()=>{const NEW='https://stand-archive.rocket-dodge-leaderboard.workers.dev';
+ /* the old offline copy stops answering for the archive */
+ try{navigator.serviceWorker?.getRegistrations().then(rs=>rs.forEach(r=>{if(/\/stand-archive\//.test(r.scope))r.unregister()})).catch(()=>{})}catch{}
+ /* what this device remembered for the archive comes along; keys and passwords never do */
+ const carry={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^(stand|story|duel)-/.test(k)&&!/key$/.test(k)&&k!=='stand-archive')carry[k]=localStorage.getItem(k)}}catch{}
+ const path=location.pathname.replace(/^\/stand-archive\/?/,'/').replace(/index\.html$/,'');
+ const url=()=>{const n=Object.keys(carry).length;return NEW+path+location.search+(n?'#carry='+encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(carry)))))+(location.hash?'&to='+encodeURIComponent(location.hash):''):location.hash)};
+ const wipe=()=>{try{localStorage.removeItem('stand-archive-key');localStorage.removeItem('stand-mail-key')}catch{}};
+ const go=()=>{wipe();location.replace(url())};
+ document.getElementById('go').href=NEW+path+location.search+location.hash;
+ let key=null;try{key=localStorage.getItem('stand-archive-key')}catch{}
+ if(!key)return go();
+ document.getElementById('own').style.display='block';
+ document.getElementById('cp').onclick=async()=>{try{await navigator.clipboard.writeText(key);document.getElementById('said').textContent='Copied. Paste it at the new address.'}catch{const s=document.getElementById('said');s.textContent='Your browser would not copy it. Select it here and copy it by hand: ';const i=document.createElement('input');i.readOnly=true;i.value=key;i.style.cssText='width:100%;font:1rem monospace;margin-top:.4rem';s.append(i);i.select()}};
+ document.getElementById('on').onclick=go})();
+</script></body></html>

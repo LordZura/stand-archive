@@ -3,7 +3,7 @@
 export const KINDS = {
   f: { head: 'f1 ', max: 600, per: 40, open: true },
   r: { head: 'r1 ', max: 200, per: 30, open: true },
-  m: { head: 'm1 ', max: 4000, per: 60, open: false },
+  m: { head: 'm1 ', max: 4000, per: 240, open: false },
 };
 /* everything together, per hour, so the free allowance can never be used up by one flood */
 export const ALL_PER_HOUR = 4000;
@@ -30,10 +30,20 @@ export async function okPass(env, w, p) {
   const m = /^(\d{9,11})\.([\w-]{20,64})$/.exec(typeof p === 'string' ? p : '');
   return !!m && +m[1] > now() && same(m[2], await hmac(env.PASS_KEY, 'pass|' + w + '|' + m[1]));
 }
-/* only this site's own pages may post */
-export function fromHere(req) {
+/* this site's own pages may post anything; the one other site allowed in is the Stand assessment, and only with letters */
+export const OTHERS = { 'https://lordzura.github.io': ['m'] };
+export function fromHere(req, kind) {
   const o = req.headers.get('origin');
-  return !o || o === new URL(req.url).origin;
+  if (!o || o === new URL(req.url).origin) return true;
+  return Object.hasOwn(OTHERS, o) && (!kind || OTHERS[o].includes(kind));
+}
+/* the other site's browser needs to be told it may read the answer */
+export function cors(req, res) {
+  const o = req.headers.get('origin');
+  if (!o || !Object.hasOwn(OTHERS, o)) return res;
+  const h = new Headers(res.headers);
+  h.set('access-control-allow-origin', o); h.set('access-control-allow-methods', 'POST'); h.set('access-control-allow-headers', 'content-type'); h.set('access-control-max-age', '86400'); h.append('vary', 'origin');
+  return new Response(res.body, { status: res.status, headers: h });
 }
 export function since(s) {
   const m = /^(\d{1,3})(h|m)$/.exec(s || '12h');

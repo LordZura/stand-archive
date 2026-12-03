@@ -14,7 +14,8 @@ async function ntfyLine(topic, since) { try { const r = await fetch(`${HOST}${to
 /* the archive's own server (Cloudflare), read with the workflow's key; while the move lasts, both are read */
 const SERVER = (Deno.env.get('SERVER') || '').replace(/\/$/, ''), TAKE = Deno.env.get('TAKE_KEY') || '';
 async function line(topic, since) {
-  const a = await ntfyLine(topic, since), k = topic === FIGHTS ? 'f' : topic === MAIL ? 'm' : topic === REACT ? 'r' : '';
+  /* the public line was given up when the archive moved (2026-12-03); what was left on it is read until it has surely all come in */
+  const a = Date.now() < Date.UTC(2026, 11, 5) ? await ntfyLine(topic, since) : [], k = topic === FIGHTS ? 'f' : topic === MAIL ? 'm' : topic === REACT ? 'r' : '';
   if (!SERVER || !TAKE || !k) return a;
   try {
     const r = await fetch(`${SERVER}/api/take?t=${k}&since=${since}`, { headers: { authorization: 'Bearer ' + TAKE } });

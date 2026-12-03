@@ -16,6 +16,7 @@ export async function onRequestPost({ request: req, env }) {
   /* the check was made on this site, not copied from another */
   /* (Cloudflare's own test keys, used only when trying it out locally, always say example.com) */
   const testing = /^[12]x0{22,}/.test(env.TURNSTILE_SECRET || '');
-  if (r.hostname !== new URL(req.url).hostname && !(testing && r.hostname === 'example.com')) return json({ error: 'The check was made somewhere else' }, 403);
+  const o = req.headers.get('origin'), at = o && o !== new URL(req.url).origin ? new URL(o).hostname : new URL(req.url).hostname;
+  if (r.hostname !== at && !(testing && r.hostname === 'example.com')) return json({ error: 'The check was made somewhere else' }, 403);
   return json({ pass: await makePass(env, await who(req, env)) });
 }

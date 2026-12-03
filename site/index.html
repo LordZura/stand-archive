@@ -8644,7 +8644,7 @@ const POST={host:'https://ntfy.sh/',fights:'stand-archive-fights-7q2kz9v4',mail:
 {const t=new URLSearchParams(location.search).get('post');if(t&&/^[\w-]{6,40}$/.test(t)){POST.fights=t+'-f';POST.mail=t+'-m'}}
 const BRANCH=(b,p)=>`https://raw.githubusercontent.com/${REPO.owner}/${REPO.name}/${b}/${p}`;
 /* on its own address the archive has its own server: posting there needs a quiet check that a person is sending (Turnstile, invisible), which earns a pass for twenty minutes; the server counts who sent how much. Anywhere else it is still the public line */
-const TS_KEY=/^(localhost|127\.)/.test(location.hostname)?'1x00000000000000000000BB':'',SRV=!!TS_KEY&&(/\.(pages|workers)\.dev$/.test(location.hostname)||/[?&]server\b/.test(location.search));
+const TS_KEY=/^(localhost|127\.)/.test(location.hostname)?'1x00000000000000000000BB':'0x4AAAAAAGdtwslYEzDgfzhA',SRV=!!TS_KEY&&(/\.(pages|workers)\.dev$/.test(location.hostname)||/[?&]server\b/.test(location.search));
 const kindOf=t=>t===POST.fights?'f':t===POST.react?'r':t===POST.mail?'m':'';
 let tsP=null,srvPass=null;
 function tsLoad(){return tsP||(tsP=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';s.async=true;s.onload=()=>window.turnstile?ok(window.turnstile):no(new Error('The check did not load'));s.onerror=()=>{tsP=null;no(new Error('The check did not load'))};document.head.append(s)}))}

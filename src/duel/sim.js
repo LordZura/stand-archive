@@ -215,14 +215,14 @@ function cruise(S,f){if(f.hang>0||f.launched>0)return;const s=len(f.vx,f.vy),v=f
 
 /* ---------- what a blow does ---------- */
 const rouse=(S,f)=>{f.awoke=true;f.awake=f.awakeLen};
-const ev=(S,e)=>{e.t=S.t;S.ev.push(e)};
+const ev=(S,e)=>{e.t=S.t;if(S.cause&&!('cz' in e))e.cz=S.cause.id;S.ev.push(e)};
 /* whoever this one is facing; everybody on the other side; everybody else on this one */
 const foe=(S,f)=>f.o,foes=(S,f)=>S.U.length===2&&f.o?[f.o]:S.U.filter(q=>q.side!==f.side),mates=(S,f)=>S.U.filter(q=>q!==f&&q.side===f.side),living=S=>{S.U=S.F.filter(f=>!f.out)};
 const bump=(f,k,n=1)=>{f.n[k]=(f.n[k]||0)+n};
 function check(S,ok,msg){if(!ok&&S.bad.length<40)S.bad.push(S.t+' '+msg)}
 /* info: by, kind, x, y, dx, dy, force 0..1, stun, launch, obj */
 function hurt(S,f,dmg,info){
-  if(S.over&&S.t>S.over.t)return 0;if(S.lull>0)return 0;if(f.inv>0&&info.kind!=='pressure'||f.void)return 0;
+  if(S.over&&S.t>S.over.t)return 0;if(S.lull>0)return 0;if(f.inv>0&&info.kind!=='pressure'||f.void){const w=shownBy(S,f);if(w&&info.by>=0&&info.by!==f.i)ev(S,{e:'avoid',i:f.i,by:info.by,own:w.id,kind:info.kind});return 0}
   const a=info.by>=0?S.F[info.by]:null;info.raw=dmg;if(f.out||f.phantom||a&&a!==f&&a.side===f.side)return 0;
   /* a quick user is sometimes simply not there any more */
   if(a&&a!==f&&f.stun<=0&&f.bound<=0&&f.hang<=0&&!f.act&&/^(punch|hammer|medium|longarm|spike|orb|weapon|object|ora|finger|touch)$/.test(info.kind)&&!f.kit.catches?.(f)&&S.rand()<f.evade){bump(f,'evade');f.vx-=(info.dy||0)*5*(S.rand()<.5?1:-1);f.vy-=2;ev(S,{e:'dodge',i:f.i,x:f.x,y:f.y});return 0}
@@ -239,7 +239,7 @@ function hurt(S,f,dmg,info){
   if(!S.train)f.hp-=dmg;bump(f,'taken',dmg);if(a&&a!==f)bump(a,'dealt',dmg);else bump(f,'self',a===f?dmg:0);if(info.kind==='place')bump(f,'place',dmg);
   if(info.stun&&f.calm<=0&&!(f.act&&(f.act.solid||(f.act.steady&&info.stun<12)))){f.stun=max(f.stun,floor(info.stun*f.stunK));drop(S,f,info)}
   if(info.launch){const k=info.launch*f.knock;f.vx=info.dx*k;f.vy=info.dy*k;f.launched=info.launch>9?60:0;f.hang=0}
-  ev(S,{e:'hit',i:f.i,by:info.by,kind:info.kind,x:info.x,y:info.y,dx:info.dx||0,dy:info.dy||0,d:dmg,f:info.force||0,blocked:!!info.blocked,soak:info.soak||0,obj:info.obj,crit:!!info.crit,launch:info.launch||0,hp:f.hp/f.maxhp});
+  const cz=causeOf(S,info,f);if(cz&&info.launch)f.flung={cz,t:S.t};ev(S,{e:'hit',cz:cz?cz.id:undefined,own:shownBy(S,f)?.id,i:f.i,by:info.by,kind:info.kind,x:info.x,y:info.y,dx:info.dx||0,dy:info.dy||0,d:dmg,f:info.force||0,blocked:!!info.blocked,soak:info.soak||0,obj:info.obj,crit:!!info.crit,launch:info.launch||0,hp:f.hp/f.maxhp});
   if(!f.awoke&&!S.train&&f.hp>0&&f.hp<f.maxhp*f.awakeAt&&foe(S,f).hp/foe(S,f).maxhp>f.hp/f.maxhp+.07){rouse(S,f);f.inv=max(f.inv,24);f.stun=0;f.energy=min(100,f.energy+45);f.cd.barrage=min(f.cd.barrage||0,30);const o=foe(S,f),d=norm(o.x-f.x,o.y-f.y);if(len(o.x-f.x,o.y-f.y)<4.2){o.vx=d[0]*8;o.vy=d[1]*8-1.5;if(o.act)cancel(S,o)}if(f.act)cancel(S,f);f.kit.awaken?.(S,f);bump(f,'awake');ev(S,{e:'awaken',i:f.i,x:f.x,y:f.y})}
   S.mode?.hit?.(S,f,info,dmg,a);if(!f.last&&!S.train&&!S.over&&!f.kit.beast&&f.hp>0&&f.hp<f.maxhp*.1)corner(S,f);
   if(f.hp<f.maxhp*.1&&!S.over&&f.kit.brink?.(S,f,info))return dmg;
@@ -277,8 +277,8 @@ function harm(S,b,d,by,x,y,dx=0,dy=0){
 function cut(S,b,by=-1){if(!b.rope)return;ev(S,{e:'snap',x:b.x,y:b.y,rx:b.rope.x,ry:b.rope.y,type:b.type,id:b.id,by});b.rope=null;b.owner=by;b.ownT=by>=0?S.t-30:-999;wake(b)}
 function shatter(S,b,by,x,y,dx,dy){
   if(b.dead)return;b.dead=true;ev(S,{e:'break',type:b.type,mat:b.mat,x:b.x,y:b.y,r:b.br,a:b.a,by,bw:b.bw,bh:b.bh});
-  if(T[b.type].boom)explode(S,b.x,b.y,by);if(T[b.type].puff){S.clouds.push({x:b.x,y:b.y,r:.4,R:2.1,t:330});ev(S,{e:'puff',x:b.x,y:b.y})}
-  for(const[t,n]of T[b.type].f||[])for(let k=0;k<n;k++){if(S.obs.length>26)break;const a=S.rand()*6.28,r=b.br*.45,o=mk(S,t,b.x+cos(a)*r,b.y+sin(a)*r,{a:S.rand()*6.28,vx:b.vx*.6+cos(a)*(2+S.rand()*3)+dx*4,vy:b.vy*.6+sin(a)*(2+S.rand()*3)+dy*4-2,w:(S.rand()-.5)*14,gen:b.gen+1});o.owner=by;o.ownT=S.t-18;o.heat=b.heat;confine(S,o)}
+  const bz=b.cause&&b.owner===b.cause.i&&by===b.owner?b.cause:null;if(T[b.type].boom)under(S,bz,()=>explode(S,b.x,b.y,by));if(T[b.type].puff){S.clouds.push({x:b.x,y:b.y,r:.4,R:2.1,t:330});ev(S,{e:'puff',x:b.x,y:b.y})}
+  for(const[t,n]of T[b.type].f||[])for(let k=0;k<n;k++){if(S.obs.length>26)break;const a=S.rand()*6.28,r=b.br*.45,o=mk(S,t,b.x+cos(a)*r,b.y+sin(a)*r,{a:S.rand()*6.28,vx:b.vx*.6+cos(a)*(2+S.rand()*3)+dx*4,vy:b.vy*.6+sin(a)*(2+S.rand()*3)+dy*4-2,w:(S.rand()-.5)*14,gen:b.gen+1});o.owner=by;o.ownT=S.t-18;if(bz){o.cause=bz;o.causeT=o.ownT}o.heat=b.heat;confine(S,o)}
   if(b.holds)for(const q of S.obs)wake(q);
   for(const q of S.obs)if(!q.dead&&abs(q.x-b.x)<b.br+2)wake(q)}
 function confine(S,b){const m=b.br;b.x=clamp(b.x,S.L+m,S.R-m);b.y=clamp(b.y,m,H-m);verts(b)}
@@ -319,7 +319,7 @@ function contact(S,c){
   /* heat moves between things that touch */
   if(abs(a.heat-b.heat)>.3){const k=(b.heat-a.heat)*.06;a.heat+=k;b.heat-=k}
   if(v>3){const oa=a.owner,ob=b.owner;harm(S,a,d(a,b),ob,c.x,c.y,-nx,-ny);harm(S,b,d(b,a),oa,c.x,c.y,nx,ny)}
-  if(v>5){if(a.owner>=0&&!b.fix&&b.owner<0){b.owner=a.owner;b.ownT=S.t-30}else if(b.owner>=0&&!a.fix&&a.owner<0){a.owner=b.owner;a.ownT=S.t-30}}}
+  if(v>5){if(a.owner>=0&&!b.fix&&b.owner<0){b.owner=a.owner;b.ownT=S.t-30;if(a.cause&&a.owner===a.cause.i){b.cause=a.cause;b.causeT=b.ownT}}else if(b.owner>=0&&!a.fix&&a.owner<0){a.owner=b.owner;a.ownT=S.t-30;if(b.cause&&b.owner===b.cause.i){a.cause=b.cause;a.causeT=a.ownT}}}}
 
 /* a burst sack hangs in the air: nobody inside thinks straight */
 function clouds(S){for(const c of S.clouds){c.t--;c.r=min(c.R,c.r+.06);for(const f of S.U)if(len(f.x-c.x,f.y-c.y)<c.r+.2&&(S.t+f.i*9)%26===0&&!S.over){f.think=max(f.think,12);f.energy=max(0,f.energy-2);ev(S,{e:'sneeze',i:f.i,x:f.x,y:f.y})}}S.clouds=S.clouds.filter(c=>c.t>0)}
@@ -467,6 +467,12 @@ function follow(S,f){const K=f.sk,c=2*sqrt(K)*.9;for(let k=0;k<2;k++){f.svx+=((f
 function passing(S,f){const p=f.pass,s=p.s,deep=s>0?f.x:W-f.x;p.t++;f.hang=0;f.tx=f.x+(p.first?s*.6:-s*1.2);f.ty=f.y-.5;f.sk=420;
   const v=p.first?15.5:max(13,min(21,(1.6-deep)*1.5));f.vx=s*v;f.vy=clamp((p.y-f.y)*(deep<-1?7:3),-11,11);
   if(deep>=(p.first?4.4:1.7)){f.pass=null;if(p.first){f.vx=s*9;f.vy=-2;f.launched=34;f.stun=max(f.stun,20)}else{f.vx=s*6.5;f.vy=-2.5}}}
+/* where a blow came from. Only a demonstration sets a cause: the move it shows, and everything that move sets going (its acts, what it throws, what it sends) carries it, so a hit is counted for the move only if the move really made it */
+function under(S,cz,fn){if(!cz)return fn();const was=S.cause,f=S.F[cz.i],own=new Map(S.obs.map(b=>[b,b.ownT])),inv=f.inv,gd=f.guard;S.cause=cz;f.cz=cz;
+  try{return fn()}finally{for(const b of S.obs)if(b.owner===cz.i&&(!own.has(b)||own.get(b)!==b.ownT)){b.cause=cz;b.causeT=b.ownT}
+   if(f.inv>inv)f.invCz={cz,t:S.t,n:f.inv};if(f.guard>gd)f.guardCz={cz,t:S.t,n:f.guard};if(f.act&&f.act.cause===undefined)f.act.cause=cz;S.cause=was;f.cz=was&&was.i===f.i?was:null}}
+const causeOf=(S,info,f)=>{let c=S.cause||info.cz;if(!c&&info.ob&&info.ob.cause&&info.ob.owner===info.ob.cause.i)c=info.ob.cause;if(!c&&f.flung&&S.t-f.flung.t<80&&!info.ob&&/^(slam|place|spikes|hot|cold|bumper)$/.test(info.kind+'')&&f.lastBy===f.flung.cz.i)c=f.flung.cz;return c&&(c.i===info.by||info.by<0&&f.flung?.cz===c)?c:null};
+const shownBy=(S,f)=>f.act?.cause||(f.invCz&&S.t-f.invCz.t<f.invCz.n?f.invCz.cz:null)||(f.guardCz&&S.t-f.guardCz.t<f.guardCz.n?f.guardCz.cz:null);
 function stepFighter(S,f){
   if(f.void){f.void++;f.inv=max(f.inv,2);f.stun=f.bound=f.launched=0;f.kit.voided(S,f);follow(S,f);return}
   if(f.last&&f.last.t>0&&--f.last.t===0){f.last.t=1;uncorner(S,f);f.last.t=0}
@@ -482,11 +488,11 @@ function stepFighter(S,f){
   /* a little outside striking distance the Stand already steps in front: sooner for the sharp, quicker for the fast */
   const near=gapTo(f,o)<f.reach+.7+1.5*f.smart+(f.spd-1)*2&&f.stun<=0&&!S.over;f.front=near?min(1,f.front+.04*f.spd*f.spd):max(0,f.front-.025);
   const fr=f.front*f.front*(3-2*f.front);f.tx=f.x+f.face*(-1.25+2.2*fr);f.ty=f.y-.62+.4*fr;f.sk=110*f.spd;
-  if(f.act){const a=f.act,A=ACTS[a.n]||f.kit.acts[a.n];if(A.step(S,f,a)){if(f.act===a){A.end?.(S,f,a);f.act=null;f.think=max(f.think,6)}}else a.t++}
+  if(f.act){const a=f.act,A=ACTS[a.n]||f.kit.acts[a.n];if(under(S,a.cause,()=>A.step(S,f,a))){if(f.act===a){A.end?.(S,f,a);f.act=null;f.think=max(f.think,6)}}else a.t++}
   else if(!S.over&&!S.lull&&f.stun<=0&&f.bound<=0){
-    if(f.launched<=0&&S.t>50){if((S.t+(S.coin?S.F.length-1-f.i:f.i))%3===0)decide(S,f,true);
-    if(!f.act&&S.force&&S.force.i===f.i){const q=f.rules.find(z=>z.id===S.force.id);f.energy=100;for(const k in f.cd)f.cd[k]=0;f.avoid={};if(!q||--S.force.t<=0)S.force=null;else if(q.w(S,f,o)>0){S.force=null;S.forced=S.t;q.do(S,f,o)}}
-    if(!f.act&&--f.think<=0){f.think=floor(f.react*.6+S.rand()*9)+3;decide(S,f,false)}}}
+    if(f.launched<=0&&S.t>50){if(S.hush!==f.i&&(S.t+(S.coin?S.F.length-1-f.i:f.i))%3===0)decide(S,f,true);
+    if(!f.act&&S.force&&S.force.i===f.i){const q=f.rules.find(z=>z.id===S.force.id);f.energy=100;for(const k in f.cd)f.cd[k]=0;f.avoid={};if(!q||--S.force.t<=0)S.force=null;else if(q.w(S,f,o)>0){S.force=null;S.forced=S.t;const cz=S.cz={id:q.id,i:f.i};under(S,cz,()=>q.do(S,f,o));if(f.act&&!f.act.cause)f.act.cause=cz}}
+    if(S.hush!==f.i&&!f.act&&--f.think<=0){f.think=floor(f.react*.6+S.rand()*9)+3;decide(S,f,false)}}}
   /* the Stand follows on a spring */
   follow(S,f);if(f.pass){passing(S,f);return}cruise(S,f);if(S.danger.length&&f.stun<=0&&f.bound<=0&&!(f.act&&f.act.solid))beware(S,f)}
 
@@ -568,7 +574,30 @@ function held(S,b){for(const q of S.obs)if(q!==b&&!q.dead&&q.y>b.y&&abs(q.x-b.x)
 function sane(S){for(const f of S.U){check(S,f.x===f.x&&f.y===f.y&&f.vx===f.vx,'NaN fighter');check(S,f.pass||f.x>S.L-.6&&f.x<S.R+.6&&f.y>-.2&&f.y<H+.2,'fighter out '+f.x.toFixed(2)+','+f.y.toFixed(2));check(S,f.stunT<=150,'long stun');check(S,S.train||f.chain.d<=f.maxhp*.351,'chain')}
   for(const b of S.obs){check(S,b.x===b.x&&b.vx===b.vx&&b.a===b.a,'NaN '+b.type);if(stat(b))continue;check(S,b.x>S.L-1.6&&b.x<S.R+1.6&&b.y>-1.8&&b.y<H+1.2,'out '+b.type+' '+b.x.toFixed(1)+','+b.y.toFixed(1))}}
 
-return{/* the places anybody knows about */open:()=>Object.keys(places).filter(k=>!places[k].secret&&!places[k].home),homes:()=>Object.keys(places).filter(k=>places[k].home),atan,blast,CORNER,nature,phantom,drift,modes,mode:(id,m)=>{modes[id]=m},arm,settle,enter,join,fall,face,foes,mates,living,HT,move,through,GAP,mul,RULES,DT,W,H,UR,G,UG,T,SUD,END,start,step,kits,places,quirks,DEFAULT,
+/* ---------- training: one real moment of one move against the dummy ----------
+   The move is forced when the fight allows it; from then on the shown fighter does nothing else of its own, so what follows is only the move.
+   A moment counts only if the move proved itself: its own damage landed (traced through `cause`), or it blocked, or something really missed. */
+const FOE=/^(guard|dodge|shield|shell|brace|wall|deflect|fist|divert|intercept|surge|breaker|spend|pound)$/,PROOF={guard:'block',shield:'block',shell:'block',brace:'block',wall:'block',harden:'mold',dodge:'avoid',build:'made',scrap:'apart',unmake:'unmake',prep:'mark',snapwall:'mark',seed:'mark',spin:'spin',intercept:'orbBlock',feint:'feint'};
+function drive(S,c){const F=S.F[c.i];if(c.kind==='do'){if(!S.force&&!S.forced&&S.t>50)S.force={i:c.i,id:c.id,t:420};if(S.forced&&S.t>S.forced)S.hush=c.i}
+ else if(S.t===c.at){S.forced=S.t;const cz=S.cz={id:c.id,i:c.i};under(S,cz,()=>{if(c.kind==='awake'){F.kit.awaken?.(S,F);rouse(S,F);ev(S,{e:'awaken',i:c.i,x:F.x,y:F.y})}else F.kit.train[c.n][1](S,F)})}}
+/* a quiet run of one fight; yields now and then so a page stays smooth */
+function* trial(cfg,c){const S=start(cfg),P=c.kind==='do'?PROOF[c.id]||'hit':'any',dm=S.F[1-c.i];const pl=[],r={mine:0,pre:0,took:0,blocked:0,avoided:0,proof:0,last:0};let swung=-99,dodgeT=-1;
+ while(S.t<1150){drive(S,c);step(S);const F=S.forced;
+  for(const e of S.ev){const mine=e.cz===c.id||e.own===c.id;
+   if(e.e==='hit'&&e.i===dm.i&&e.by===c.i){if(F&&e.cz===c.id){r.mine+=e.d;r.proof+=P==='hit'||P==='any'?1:0}else if(!F)pl.push([S.t,e.d])}
+   if(F&&e.e==='hit'&&e.i===c.i&&e.by===dm.i){r.took+=e.d;if(e.own===c.id&&(e.blocked||e.soak)){r.blocked++;if(P==='block')r.proof++}}
+   if(F&&e.e==='avoid'&&e.own===c.id){r.avoided++;if(P==='avoid')r.proof++}
+   if(F&&e.e==='dodge'&&e.i===c.i&&mine)dodgeT=S.t;if(e.i===dm.i&&/^(wind|swing|throw|barrage|whiff|graze|windfin)$/.test(e.e))swung=S.t;
+   if(F&&e.e!=='hit'&&e.cz===c.id&&(e.e===P||P==='any'))r.proof+=P==='hit'?0:1;
+   if(F&&mine)r.last=S.t}
+  /* a dodge proves itself if they were swinging and nothing reached */
+  if(P==='avoid'&&dodgeT>0&&S.t===dodgeT+45&&swung>dodgeT-40&&r.took===0){r.avoided++;r.proof++}
+  if(F&&S.t>=Math.max(F+(c.kind==='do'?90:240),r.last+50)||F&&S.t>F+(c.kind==='do'?330:300))break;
+  if(S.t%150===0)yield}
+ const F=S.forced;r.pre=pl.filter(q=>q[0]>=F-70).reduce((a,q)=>a+q[1],0);return{...r,ok:!!F&&r.proof>0&&!S.bad.length,good:!!F&&r.proof>0&&r.pre===0,at:F,from:F?Math.max(0,F-70):0,to:S.t,P}}
+const demo={PROOF,FOE,drive,trial};
+
+return{under,demo,/* the places anybody knows about */open:()=>Object.keys(places).filter(k=>!places[k].secret&&!places[k].home),homes:()=>Object.keys(places).filter(k=>places[k].home),atan,blast,CORNER,nature,phantom,drift,modes,mode:(id,m)=>{modes[id]=m},arm,settle,enter,join,fall,face,foes,mates,living,HT,move,through,GAP,mul,RULES,DT,W,H,UR,G,UG,T,SUD,END,start,step,kits,places,quirks,DEFAULT,
  kit:(id,k)=>{kits[id]=k},place:(id,p)=>{places[id]=p},quirk:(id,q)=>{quirks[id]=q},
  sin,cos,len,norm,turn,clamp,grade,has,mk,verts,wake,stat,ev,foe,bump,check,hurt,harm,cut,shatter,explode,confine,cancel,begin,ready,spend,learn,aim,launch,throwSpeed,threat,smash,strike,dist,gapTo,busy,melee,rouse,pickThrow,slam,held,verts,ACTS,warn,harmed,layPatch}
 })();

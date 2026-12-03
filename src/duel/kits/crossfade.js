@@ -68,7 +68,7 @@ const JOBS={
  /* what hangs over them does not have to */
  drop(S,f,o,q,j){const b=find(S,j.id);if(!b||!b.rope||++j.t>80)return true;q.tx=b.x;q.ty=b.y-.4;q.sp=16*f.spd;if(len(q.tx-q.x,q.ty-q.y)<b.br+.7){if(j.mark)mark(S,f,b,{x:b.x,y:b.y});D.cut(S,b,f.i);b.vy=Math.max(b.vy,3.5);bump(f,'sever');ev(S,{e:'sever',i:f.i,x:b.x,y:b.y-.6});j.fired&&j.fired();return true}}};
 function drop(S,f,j){const b=j.got&&find(S,j.id);if(b&&b.held===f.i){b.held=-1;D.confine(S,b)}return true}
-const send=(f,q,n,o={})=>{q.job={n,t:0,...o}};
+const send=(f,q,n,o={})=>{q.job={n,t:0,cz:f.cz||null,...o}};
 const callOff=(S,f)=>{for(const q of f.k.orbs){if(q.job&&q.job.got)drop(S,f,q.job);q.job=null}};
 D.kit('crossfade',{id:'crossfade',fists:false,ownCover:false,temper:-.3,skip:['barrage','punch','throw','guard','sever'],
  init(S,f){f.k={marks:[],surf:[],src:null,orbs:[0,1].map(n=>({n,x:f.x-f.face*(1+n*.6),y:f.y-1+n,vx:0,vy:0,tx:f.x,ty:f.y,sp:9,job:null,dazed:0})),plan:null,lastP:'',lastP2:'',spin:0,rev:0,pinT:-99}},
@@ -80,7 +80,7 @@ D.kit('crossfade',{id:'crossfade',fists:false,ownCover:false,temper:-.3,skip:['b
    if(f.act&&f.act.n==='revolve'){const a=f.act.t*.3+q.n*3.14159265,rr=f.act.ph?2.1:1.3;q.tx=o.x+D.cos(a)*rr;q.ty=o.y+D.sin(a)*rr;q.sp=26;q.job=null}
    else if(f.guard>0&&!q.job){q.tx=f.x+f.face*1.15;q.ty=f.y-.1+side*.62;q.sp=20}
    else if(k.spin>0){const a=S.t*.42+q.n*Math.PI*0+q.n*3.14159265;q.tx=f.x+D.cos(a)*1.75;q.ty=f.y+D.sin(a)*1.75;q.sp=24}
-   else if(q.job){if(q.dazed<=0&&JOBS[q.job.n](S,f,o,q,q.job))q.job=null}
+   else if(q.job){if(q.dazed<=0&&D.under(S,q.job.cz,()=>JOBS[q.job.n](S,f,o,q,q.job)))q.job=null}
    else{q.tx=f.x+f.face*((-1.15-.3*side)*(1-fr)+(1.05+.12*side)*fr);q.ty=f.y-.45+side*(.62+.16*fr)+D.sin(S.t*.05+q.n*2)*.1}
    const d=norm(q.tx-q.x,q.ty-q.y),l=len(q.tx-q.x,q.ty-q.y),v=Math.min(q.sp*(f.awake>0?1.35:1),l*9),s=q.dazed>0?.04:.24;q.vx+=(d[0]*v-q.vx)*s;q.vy+=(d[1]*v-q.vy)*s;q.x+=q.vx*D.DT;q.y+=q.vy*D.DT;
    const r=len(q.x-f.x,q.y-f.y);if(r>REACH(f)+.5){q.x=f.x+(q.x-f.x)*(REACH(f)+.5)/r;q.y=f.y+(q.y-f.y)*(REACH(f)+.5)/r;if(q.job&&!/^(cue|sling)$/.test(q.job.n))q.job=null}

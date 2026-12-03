@@ -9,7 +9,7 @@ function turned(S,f,o,x,y,dmg,info){const d=norm(o.x-f.x,o.y-f.y);spend(f,info.c
 /* a ring on the line the thing is travelling, turned so that what leaves heads the given way */
 function ring(S,f,x,y,ix,iy,ex,ey,why,size){const k=f.k;if(k.rings.length>=3)return null;const d=len(x-f.sx,y-f.sy);if(d>R){x=f.sx+(x-f.sx)*R/d*.999;y=f.sy+(y-f.sy)*R/d*.999}
  const e=turn(ex,ey,(S.rand()+S.rand()-1)*f.err*.8);let nx=ix+e[0],ny=iy+e[1];if(nx*nx+ny*ny<.25){nx=ix;ny=iy}const n=norm(nx,ny);
- /* one of the three that are really there */const r={id:++S.nid,n:[0,1,2].find(q=>!k.rings.some(z=>z.n===q)),x,y,nx:n[0],ny:n[1],ex:e[0],ey:e[1],t:LIFE,r:size||RR,why,born:S.t};k.rings.push(r);spend(f,9);f.cd.ring=f.awake>0?54:108;bump(f,'ring');bump(f,'ring:'+why);
+ /* one of the three that are really there */const r={cz:f.cz||null,id:++S.nid,n:[0,1,2].find(q=>!k.rings.some(z=>z.n===q)),x,y,nx:n[0],ny:n[1],ex:e[0],ey:e[1],t:LIFE,r:size||RR,why,born:S.t};k.rings.push(r);spend(f,9);f.cd.ring=f.awake>0?54:108;bump(f,'ring');bump(f,'ring:'+why);
  check(S,k.rings.length<=3,'four planes');check(S,len(x-f.sx,y-f.sy)<=R+.01,'plane past 5 m');ev(S,{e:'ring',i:f.i,x,y,nx:n[0],ny:n[1],ex:e[0],ey:e[1],why});return r}
 const pop=(S,f,r,why)=>{f.k.rings=f.k.rings.filter(q=>q!==r);ev(S,{e:'ringEnd',i:f.i,x:r.x,y:r.y,why})};
 /* where to send it: at the other one, if it can get there */
@@ -21,7 +21,7 @@ function cross(S,f,r,b,x0,y0,x1,y1,size,mover){
  if(S.rand()<Math.max(0,size/RR-.42)*.85){ev(S,{e:'tooBig',i:f.i,x:px,y:py});bump(f,'tooBig');pop(S,f,r,'strain');return}
  b.vx=r.ex*v0;b.vy=r.ey*v0;b.x=px+r.ex*.05;b.y=py+r.ey*.05;check(S,Math.abs(len(b.vx,b.vy)-v0)<1e-6*Math.max(1,v0),'refraction changed speed');
  if(mover==='thing'){D.verts(b);b.owner=f.i;b.ownT=S.t-6;b.fly=0;b.refr=S.t}
- else{b.hang=0;b.refr=S.t}
+ else{b.hang=0;b.refr=S.t;if(f.cz){b.flung={cz:f.cz,t:S.t};b.lastBy=f.i}}
  bump(f,'refract');bump(f,'refract:'+mover);ev(S,{e:'refract',i:f.i,x:px,y:py,ex:r.ex,ey:r.ey,nx:r.nx,ny:r.ny,what:mover==='thing'?b.type:mover,v:v0});pop(S,f,r,'used')}
 D.kit('parallax',{id:'parallax',temper:.05,
  init(S,f){f.k={rings:[],line:null,px:new Map(),lost:0}},
@@ -36,8 +36,8 @@ D.kit('parallax',{id:'parallax',temper:.05,
   else if(k.line&&k.line.foe){const t=threat(S,f);if(t)k.line={id:t.b.id,foe:false,x:t.b.x,y:t.b.y,dx:t.b.vx/t.v,dy:t.b.vy/t.v,v:t.v,t:120,sure:.4}}},
  /* after everything has moved: what went through a ring? */
  after(S,f,o){const k=f.k;if(k.rings.length){for(const r of[...k.rings]){if(!k.rings.includes(r))continue;
-   for(const b of S.obs){if(b.dead||b.fix||b.held>=0||b.stuck>0||b.sleep||b.rope)continue;const p=k.px.get(b.id);if(p&&k.rings.includes(r))cross(S,f,r,b,p[0],p[1],b.x,b.y,b.br,'thing')}
-   const p=r.r>.95&&k.px.get('foe');if(p&&k.rings.includes(r)&&!(o.act&&o.act.n==='clash'))cross(S,f,r,o,p[0],p[1],o.x,o.y,o.r,'foe')}}
+   for(const b of S.obs){if(b.dead||b.fix||b.held>=0||b.stuck>0||b.sleep||b.rope)continue;const p=k.px.get(b.id);if(p&&k.rings.includes(r))D.under(S,r.cz,()=>cross(S,f,r,b,p[0],p[1],b.x,b.y,b.br,'thing'))}
+   const p=r.r>.95&&k.px.get('foe');if(p&&k.rings.includes(r)&&!(o.act&&o.act.n==='clash'))D.under(S,r.cz,()=>cross(S,f,r,o,p[0],p[1],o.x,o.y,o.r,'foe'))}}
   k.px.clear();if(k.rings.length||k.line){for(const b of S.obs)if(!b.sleep)k.px.set(b.id,[b.x,b.y]);k.px.set('foe',[o.x,o.y])}},
  /* a single punch can be sent back out of the ring */
  parry(S,f,o,a){const k=f.k,pr=a._ring,set=pr&&k.rings.includes(pr);if(!set&&(k.rings.length>=3||tired(f)||!ready(f,'fistring')))return false;
@@ -45,7 +45,7 @@ D.kit('parallax',{id:'parallax',temper:.05,
   if(S.rand()>odds(S,f,o,(set?1.75:.85)*(a.hard||1)*(a.obj?.6:1)*(a.kind==='hammer'?.8:1))){if(set)pop(S,f,pr,'strain');bump(f,'parryMiss');ev(S,{e:'missring',i:f.i,x:f.x+f.face,y:f.y});return false}
   f.cd.fistring=34;const extra=o.kit.release?.(S,o,a)||0;if(extra)o.kit.landed?.(S,o,true);
   if(!set)return turned(S,f,o,f.x+f.face*1,f.y-.1,a.dmg+extra,{big:true,stun:a.stun??11,launch:a.launch||0,force:.55,cost:6});pop(S,f,pr,'used');const d=norm(o.x-f.x,o.y-f.y);bump(f,'refract');bump(f,'refract:fist');ev(S,{e:'refract',i:f.i,x:pr.x,y:pr.y,ex:d[0],ey:d[1],nx:pr.nx,ny:pr.ny,what:'fist',v:10});
-  o.lastBy=f.i;D.hurt(S,o,a.dmg+extra,{by:f.i,kind:'ownfist',x:o.x-d[0]*.6,y:o.y-d[1]*.6,dx:d[0],dy:d[1],stun:a.stun??11,launch:a.launch||0,force:.5});return true},
+  o.lastBy=f.i;D.hurt(S,o,a.dmg+extra,{cz:pr.cz,by:f.i,kind:'ownfist',x:o.x-d[0]*.6,y:o.y-d[1]*.6,dx:d[0],dy:d[1],stun:a.stun??11,launch:a.launch||0,force:.5});return true},
  /* in the middle of a rush: a ring no bigger than a hand, one fist at a time */
  parryFist(S,f,o,x,y,dmg){if(!ready(f,'fistring')||f.k.rings.length>=3||tired(f))return false;if(S.rand()>odds(S,f,o,.5))return false;f.cd.fistring=f.awake>0?3:6;return turned(S,f,o,x,y,dmg,{})},
  clashTick(S,f,o,c){if(c.t%20!==9||tired(f)||S.rand()>odds(S,f,o,.8))return 0;turned(S,f,o,c.x,c.y,7.1*o.pw,{});return .07},

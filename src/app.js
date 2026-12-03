@@ -383,3 +383,5 @@ function opened(){if(isOpen)return;isOpen=true;cache=null;const b=$('#boot');
   setTimeout(()=>wipe(dest(),()=>{b?.remove();route()}),Math.max(0,650-performance.now()+t0))}
 const t0=performance.now();setTimeout(()=>{if(store.ready)opened()},2500);loadStore();
 try{for(const f of['500 1em "Alegreya Sans"','800 1em "Alegreya Sans"','italic 800 1em "Bodoni Moda"','italic 700 1em "Bodoni Moda"','800 1em "Grenze Gotisch"','400 1em "League Gothic"'])document.fonts.load(f);document.fonts.load('400 1em "Dela Gothic One"','ゴ無駄オラ幽波紋大図鑑発現')}catch{}
+/* kept for when there is no connection; the network still always comes first (site/sw.js) */
+if('serviceWorker'in navigator&&location.protocol==='https:'&&!location.search.includes('branch='))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));

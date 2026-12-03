@@ -58,14 +58,14 @@ const Snd=(()=>{
   function roll(){if(!cur||frozen)return;const no=set.mute||!set.m||document.hidden;for(const d of deck){if(no){if(d.name)d.el.pause()}else if(d===cur||d.n>ac.currentTime){const p=d.el.play();p&&p.catch(()=>{})}}}
   /* the record slows under the last blow */
   let dragging=0;function undrag(){if(!dragging)return;cancelAnimationFrame(dragging);dragging=0}
-  function drag(to,ms){const d=cur;if(!d)return;undrag();const t0=performance.now();(function f(){const k=Math.min(1,(performance.now()-t0)/ms);try{d.el.playbackRate=1+(to-1)*k*(2-k)}catch(e){}dragging=k<1?requestAnimationFrame(f):0})()}
+  function drag(to,ms){const d=cur;if(!d)return;undrag();const t0=performance.now(),from=d.el.playbackRate||1;(function f(){const k=Math.min(1,(performance.now()-t0)/ms);try{d.el.playbackRate=from+(to-from)*k*(2-k)}catch(e){}dragging=k<1?requestAnimationFrame(f):0})()}
   function levels(slow){if(!ac)return;const t=ac.currentTime,k=slow?1.1:.08;
     bus.gain.setTargetAtTime(set.mute?0:set.s,t,.03);vbus.gain.setTargetAtTime(set.mute?0:set.s*1.05,t,.03);
     mus.gain.setTargetAtTime(set.mute?0:set.m*set.m*.75,t,k);roll()}
   let moodNow='full';
   /* writing screens muffle the music so it sits behind your thoughts */
   function mood(m,k=1){moodNow=m;if(!ac)return;const t=ac.currentTime,[f,g]={full:[19000,1],read:[9000,.8],write:[1100,.75],weak:[620,.8],tense:[520,.55],ko:[420,.5]}[m];
-    musF.frequency.cancelScheduledValues(t);musF.frequency.setTargetAtTime(f,t,.5*k);duckG.gain.cancelScheduledValues(t);duckG.gain.setTargetAtTime(g,t,.4*k);duckG.base=g;if(cur&&!frozen&&!spinning&&m!=='ko')try{cur.el.playbackRate=m==='weak'?.94:1}catch(e){}}
+    musF.frequency.cancelScheduledValues(t);musF.frequency.setTargetAtTime(f,t,.5*k);duckG.gain.cancelScheduledValues(t);duckG.gain.setTargetAtTime(g,t,.4*k);duckG.base=g;if(cur&&!frozen&&!spinning&&m!=='ko'){const to=m==='weak'?.94:1;if(Math.abs(cur.el.playbackRate-to)>.001)drag(to,k>.5?700:200)}}
   function duck(to,secs){if(!ac)return;const t=ac.currentTime,b=duckG.base||1;duckG.gain.cancelScheduledValues(t);duckG.gain.setTargetAtTime(b*to,t,.06);duckG.gain.setTargetAtTime(b,t+secs,.45)}
   const ok=(n,ms)=>{const t=performance.now();if(t-(last[n]||-1e9)<ms)return false;last[n]=t;return true};
   async function play(n,o={}){

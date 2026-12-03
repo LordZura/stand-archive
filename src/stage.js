@@ -140,7 +140,8 @@ function secIn(e){if(Date.now()-born<500||!Snd.on&&still())return;const c=e.clas
 /* the music sinks while you read what it cannot do */
 let weakIO;
 function moods(){weakIO?.disconnect();const l=$('.lim');if(!('IntersectionObserver'in window))return;
-  if(l){weakIO=new IntersectionObserver(es=>{if(view.name==='stand')Snd.mood(es[0].isIntersecting?'weak':'full')},{rootMargin:'-42% 0px -42% 0px'});weakIO.observe(l)}}
+  /* the music sags while the weakness is in the middle of the screen; only once it has settled there, so a fast scroll past it never makes the music wobble */
+  if(l){let was=null,t=0;weakIO=new IntersectionObserver(es=>{const w=es[0].isIntersecting;clearTimeout(t);t=setTimeout(()=>{if(view.name!=='stand'||w===was||!l.isConnected)return;was=w;Snd.mood(w?'weak':'full')},w?420:160)},{rootMargin:'-42% 0px -42% 0px'});weakIO.observe(l)}}
 
 /* ---- things you can write that wake something up ---- */
 const WAKE=[[/za warudo|the world|ザ・?ワールド|toki wo tomare/i,()=>timeStop(true)],[/muda[ ,]+muda/i,'muda','無駄'],[/ora[ ,]+ora/i,'oras','オラ'],[/dora[ ,]+dora|josuke/i,'dora','ドラ'],[/yare yare/i,'yare'],[/wry{2,}/i,'wry'],[/arrivederci|bucciarati/i,'arri','アリ'],[/kono dio|\bdio\b/i,'dio'],[/speedwagon/i,'speedwagon'],[/dojya+n/i,'dojyan'],[/pizza/i,'pizza'],[/killer queen/i,'kq'],[/oh my god/i,'omg'],[/king crimson|diavolo/i,'erase'],[/sticky fingers/i,'sticky'],[/rero rero/i,'rero','レロ'],[/golden wind|giorno/i,()=>{Snd.voice('piano',{duck:.05});FX.rain(60)}],[/star platinum|jotaro/i,'starp'],[/pillar m[ae]n|ayaya/i,'pillar'],[/za hando/i,'hand'],[/emerald splash/i,'emerald'],[/\bhamon\b/i,'hamon'],[/\brequiem\b/i,'ger'],[/bites? the dust/i,'btd'],[/yoshikage|\bkira\b/i,'kira'],[/chumimi+n|chimimi/i,'chimimi']],woke=new Map();

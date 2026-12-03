@@ -73,5 +73,6 @@ function draw(x,dt,floorY,layer){
 function over(x,w,h,dt){const D=Math.hypot(w,h);lines=lines.filter(l=>(l.t+=dt)<l.life);for(const l of lines){const k=l.t/l.life,e=1-Math.pow(1-k,2);x.globalAlpha=k<.6?1:(1-k)/.4;x.fillStyle=l.col;for(const q of l.l){const r0=D*(q.r+(l.inw?(1-e)*.25:e*.28)),r1=D*1.1;x.beginPath();x.moveTo(l.x+r0*Math.cos(q.a),l.y+r0*Math.sin(q.a));x.lineTo(l.x+r1*Math.cos(q.a-q.w),l.y+r1*Math.sin(q.a-q.w));x.lineTo(l.x+r1*Math.cos(q.a+q.w),l.y+r1*Math.sin(q.a+q.w));x.fill()}}x.globalAlpha=1;
  if(flashN>0){flashN--;x.globalCompositeOperation='difference';x.fillStyle='#fff';x.fillRect(0,0,w,h);x.globalCompositeOperation='source-over'}}
 function warm(cols){for(const c of cols.slice(0,2))for(const t of['バキ','ドッ','ガッ','ゴッ','ドゴォ','バキィ','ズドン','ドグォ','ドドド','ドゴォン','ズガァン'])kana(t,c);for(const t of['ドド','ガガ','バババ','ゴ','ガシャン','パリン','ゴン','ガッ'])kana(t,PAP);for(const c of cols){starS(c,PAP);digits(c);for(const t of['ドド','ガガ','バババ','ゴ'])kana(t,c)}starS(PAP,PAP);starS('#ffe14a',PAP)}
-return{...F,warm,digits,tag,kc2:kana,get n(){return P.length},set cap(v){cap=v},draw,over,kc:kana}
+/* separate layers of effects, so two clips side by side keep their own */const sets={};let cur='main';function use(k){if(k===cur)return;sets[cur]={P,lines,flashN,flashT};cur=k;const q=sets[k]||{P:[],lines:[],flashN:0,flashT:-1e9};P=q.P;lines=q.lines;flashN=q.flashN;flashT=q.flashT}
+return{...F,warm,use,digits,tag,kc2:kana,get n(){return P.length},set cap(v){cap=v},draw,over,kc:kana}
 })();

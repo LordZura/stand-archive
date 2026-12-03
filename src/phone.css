@@ -232,3 +232,16 @@ a,button,.card,.mp,.hart,.ufig,.mring,.dial{-webkit-touch-callout:none;-webkit-u
 .hero .hid{bottom:14px!important;padding:8px 34px 8px 14px!important}.hem{width:62px;height:62px}.hem svg{width:38px;height:38px}.hty{font-size:1.35rem}.hab{font-size:1.15rem}.hero .hst{bottom:14px;padding:6px 12px}.hst .mini-r{width:60px;height:60px}.hst .grades>span{width:38px}.hst .grades b{font-size:1.5rem}.rushb{bottom:100px!important}.lay-split .hero .hid{bottom:100px!important}.hgo{display:none}.hjp{top:84px!important;font-size:1.1rem;padding:12px 7px}.hno{font-size:5rem;top:auto;bottom:100px}
 .uh{min-height:100svh}.ufig{top:4%}.utx{padding-top:76px;padding-bottom:28px;gap:12px}.utx .hn.front{--max:120!important;--hmax:140!important}
 }
+
+/* the search arrow on a phone: a thin shaft between a big head and real feathers, not a plank */
+@media (max-width:700px){
+.seek .arrow{height:calc(124px + var(--safe))}
+.seek .ash{left:34px;right:120px;height:36px;padding:0 12px 0 60px;border-block-width:3px;
+ background:repeating-linear-gradient(89.4deg,transparent 0 9px,rgba(50,22,8,.3) 9px 10px,transparent 10px 19px),linear-gradient(#b87a40 0 22%,#86512a 22% 70%,#5a3416 70%);border-radius:2px}
+.seek .ash input{font-size:1.02rem;text-shadow:1px 1px 0 rgba(30,12,4,.9)}
+.seek .ash output{font-size:.8rem}
+.seek .afl{width:112px;height:100px;left:-26px}
+.seek .abind{left:66px;width:10px;height:44px;border-width:2px}
+.seek .ah{width:150px;height:118px;right:-4px}
+}
+@media (max-width:380px){.seek .ash input{font-size:.92rem}.seek .ash{padding-left:56px}}

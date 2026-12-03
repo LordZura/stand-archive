@@ -2,7 +2,7 @@
 // and only what comes out of that is counted. Also fights a little by itself. Letters are passed on as they are: they are sealed, and cannot be opened here.
 // deno run -A tools/post.js <records dir> <inbox dir>
 const R = new URL('../', import.meta.url).pathname, [REC, BOX] = Deno.args;
-const HOST = 'https://ntfy.sh/', T = Deno.env.get('POST') || '', FIGHTS = T ? T + '-f' : 'stand-archive-fights-7q2kz9v4', MAIL = T ? T + '-m' : 'stand-archive-mail-7q2kz9v4';
+const HOST = 'https://ntfy.sh/', T = Deno.env.get('POST') || '', FIGHTS = T ? T + '-f' : 'stand-archive-fights-7q2kz9v4', MAIL = T ? T + '-m' : 'stand-archive-mail-7q2kz9v4'; const REACT = T ? T + '-r' : 'stand-archive-react-7q2kz9v4';
 const ls = d => [...Deno.readDirSync(R + 'src/duel/' + d)].map(f => d + '/' + f.name).sort();
 let src = '';
 for (const f of ['sim.js', ...ls('kits'), ...ls('users'), ...ls('places'), 'modes.js']) src += Deno.readTextFileSync(R + 'src/duel/' + f).split('/*SHOW*/')[0] + '\n';
@@ -47,6 +47,17 @@ const fights = m => FM[m] = FM[m] || json(`${REC}/fights-${m}.json`, []), note =
   const days = json(REC + '/days.json', {}); for (const m in FM) { FM[m].sort((x, y) => x[0] - y[0]); put(`${REC}/fights-${m}.json`, FM[m]); for (const f of FM[m]) { const d = day(f[0]); days[d] = days[d] && days[d].m ? days[d] : { m } } for (const d in days) if (days[d].m === m) { const l = FM[m].filter(f => day(f[0]) === d); days[d] = { m, s: l.filter(f => f[6] === 's').length, a: l.filter(f => f[6] === 'a').length, h: l.filter(f => /h/i.test(f[6])).length } } } put(REC + '/days.json', days);
   rec.recent = rec.recent.slice(0, 40); rec.at = Date.now(); rec.until = until; put(REC + '/record.json', rec); put(REC + '/seen.json', [...seen].slice(-6000));
   console.log(`fights counted ${n}, not counted ${bad}, fought alone ${alone}`)
+}
+/* how chapters landed: one reaction per device per chapter, the latest wins. Each line must carry its little piece of work, name a real chapter, and a device may not say more than 30 things an hour */
+{
+  const RX = json(REC + '/reactions.json', { v: 1, until: 0, votes: {} }), ids = new Set((data.story?.parts || []).flatMap(p => (p.chapters || []).map(c => c.id))), KEYS = /^(hype|love|laugh|wow|meh|lost|no)$/;
+  const fnv = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) } return h >>> 0 }, worked = q => fnv(`r1 ${q[1]} ${q[2]} ${q[3]} ${q[4]}`) >>> 14 === 0;
+  let until = RX.until || 0, n = 0, bad = 0; const per = {};
+  for (const m of (await line(REACT, '12h')).sort((a, b) => a.time - b.time)) { if (m.time * 1000 <= (RX.until || 0)) continue; const q = String(m.message).match(/^r1 ([a-z0-9-]{1,80}) ([a-z]{2,6}) ([a-z0-9]{10}) (\d{1,9})$/);
+    if (!q || !ids.has(q[1]) || !KEYS.test(q[2]) || !worked(q) || (per[q[3]] = (per[q[3]] || 0) + 1) > 30) { bad++; continue }
+    (RX.votes[q[1]] = RX.votes[q[1]] || {})[q[3]] = q[2]; n++; until = Math.max(until, m.time * 1000) }
+  for (const c in RX.votes) if (!ids.has(c)) delete RX.votes[c];
+  RX.v = 1; RX.until = until; RX.at = Date.now(); put(REC + '/reactions.json', RX); console.log(`reactions counted ${n}, not counted ${bad}`)
 }
 /* letters */
 {

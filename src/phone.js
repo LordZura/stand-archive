@@ -187,4 +187,4 @@ window.visualViewport?.addEventListener('resize',()=>{if(!document.body.classLis
 let fullH=innerHeight;addEventListener('resize',()=>{if(!document.body.classList.contains('typing'))fullH=innerHeight});
 document.addEventListener('focusin',e=>{typedAt=performance.now();if(phone()&&e.target.matches?.('input:not([type=range]):not([type=color]):not([type=radio]):not([type=file]),textarea'))document.body.classList.add('typing')});
 document.addEventListener('focusout',()=>document.body.classList.remove('typing'));
-PHQ.addEventListener?.('change',()=>{if(view.name==='duel'){phRoute();return}if(view.name){layers.length=0;document.body.classList.remove('seek','sheeted');route(true);if(!phone())phRoute()}});
+PHQ.addEventListener?.('change',()=>{/* turning the phone never costs the reader their place, or the writer what they typed */if(view.name==='duel'||document.body.classList.contains('reading')||/form/.test(view.name)||$('#app textarea, #app input[type=text]:not(:placeholder-shown)')){phRoute();return}if(view.name){layers.length=0;document.body.classList.remove('seek','sheeted');route(true);if(!phone())phRoute()}});

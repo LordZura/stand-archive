@@ -19,7 +19,7 @@ const MODE=id=>MODES.find(m=>m[0]===id)||MODES[0],isRelay=id=>!!D.modes[id]?.tea
 const setup=g=>({f:[spec(g.team[0][0]),spec(g.team[1][0])],teams:g.team.map(t=>t.map(spec)),mode:g.cfg.mode,place:g.cfg.place,seed:g.cfg.seed,on:g.cfg.on,...g.cfg.extra});
 const standing=(g,i)=>{if(many(g)){const S=g.S;let a=0;for(const f of S.F)if(f.side===i&&!f.out)a+=Math.max(0,f.hp/f.maxhp);return(a+g.team[i].length-(S.m.next?.[i]??g.on[i]))/g.team[i].length}const S=g.S,f=S.F[i],k=Math.max(0,f.hp/f.maxhp),m=S.m;if(S.mode?.teams){const n=g.team[i].length;return(n-1-m.n[i]+(m.next===i?-k:0)+k)/n}return k};
 /* one step of the fight */
-function advance(g){mark(g);D.step(g.S);sample(g);for(const e of g.S.ev){note(g,e);reseat(g,e);happen(g,e)}
+function advance(g){mark(g);g.pre?.(g.S);D.step(g.S);sample(g);for(const e of g.S.ev){note(g,e);reseat(g,e);happen(g,e)}
  /* a moment that was taken out of time: it happens, and nobody sees it */
  if(g.S.erase&&g.S.erase.short&&!g.S.over){const was=g.S.F[g.S.erase.i],x0=was.x,y0=was.y;let n=0;while(g.S.erase&&n++<90&&!g.S.over){D.step(g.S);sample(g);for(const e of g.S.ev){note(g,e);reseat(g,e);if(/^(hit|erased|out|room|enter|join|lights|card|arrow|requiem|reqend)$/.test(e.e))happen(g,e)}}mark(g);skipped(g,x0,y0,n)}}
 const barNow=(g,i)=>{const b=$$('.vs-side .vs-bar')[i];if(!b)return;const p=Math.max(0,g.S.F[i].hp/g.S.F[i].maxhp),t=`translateX(${(g.S.F[i].side?-1:1)*(1-p)*100}%)`;$('.vhp',b).style.transform=t;$('.vlag',b).style.transform=t};

@@ -485,7 +485,7 @@ function stepFighter(S,f){
   if(f.act){const a=f.act,A=ACTS[a.n]||f.kit.acts[a.n];if(A.step(S,f,a)){if(f.act===a){A.end?.(S,f,a);f.act=null;f.think=max(f.think,6)}}else a.t++}
   else if(!S.over&&!S.lull&&f.stun<=0&&f.bound<=0){
     if(f.launched<=0&&S.t>50){if((S.t+(S.coin?S.F.length-1-f.i:f.i))%3===0)decide(S,f,true);
-    if(!f.act&&S.force&&S.force.i===f.i){const q=f.rules.find(z=>z.id===S.force.id);f.energy=100;for(const k in f.cd)f.cd[k]=0;f.avoid={};if(!q||--S.force.t<=0)S.force=null;else if(q.w(S,f,o)>0){S.force=null;q.do(S,f,o)}}
+    if(!f.act&&S.force&&S.force.i===f.i){const q=f.rules.find(z=>z.id===S.force.id);f.energy=100;for(const k in f.cd)f.cd[k]=0;f.avoid={};if(!q||--S.force.t<=0)S.force=null;else if(q.w(S,f,o)>0){S.force=null;S.forced=S.t;q.do(S,f,o)}}
     if(!f.act&&--f.think<=0){f.think=floor(f.react*.6+S.rand()*9)+3;decide(S,f,false)}}}
   /* the Stand follows on a spring */
   follow(S,f);if(f.pass){passing(S,f);return}cruise(S,f);if(S.danger.length&&f.stun<=0&&f.bound<=0&&!(f.act&&f.act.solid))beware(S,f)}

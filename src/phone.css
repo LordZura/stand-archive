@@ -236,7 +236,7 @@ a,button,.card,.mp,.hart,.ufig,.mring,.dial{-webkit-touch-callout:none;-webkit-u
 /* the search arrow on a phone: a thin shaft between a big head and real feathers, not a plank */
 @media (max-width:700px){
 .seek .arrow{height:calc(124px + var(--safe))}
-.seek .ash{left:34px;right:120px;height:36px;padding:0 12px 0 60px;border-block-width:3px;
+.seek .ash{left:34px;right:120px;height:36px;padding:0 36px 0 60px;border-block-width:3px;
  background:repeating-linear-gradient(89.4deg,transparent 0 9px,rgba(50,22,8,.3) 9px 10px,transparent 10px 19px),linear-gradient(#b87a40 0 22%,#86512a 22% 70%,#5a3416 70%);border-radius:2px}
 .seek .ash input{font-size:1.02rem;text-shadow:1px 1px 0 rgba(30,12,4,.9)}
 .seek .ash output{font-size:.8rem}

@@ -165,4 +165,34 @@ D.mode('requiem',{id:'requiem',start(S){S.m={arrow:null,t:620+Math.floor(S.rand(
    if(l<f.r+.42&&a.t>80){m.arrow=null;ascend(S,f);break}}},
  hit(S,f,info,d,a){if(a&&a!==f&&a.req)a.req.R.hit?.(S,a,f,d,info)},
  mood:(S,f)=>S.m.arrow?-.15:foe(S,f).req?-.5:0});
+/* ---------- battle royale: everybody against everybody, on ground three rooms wide, and the ground closes in ----------
+   Each fighter is their own side here (the screen still shows two columns: f.seat). The place is laid out three times,
+   the middle one mirrored so the edges meet. After a while the walls come in from both ends towards one spot. */
+const RW=W*3;
+D.mode('royale',{id:'royale',ffa:true,wide:3,
+ on:cfg=>[cfg.teams[0].length,cfg.teams[1].length],
+ start(S){const R=D.mul((S.cfg.seed^0x2545f491)>>>0);S.l0=0;S.L=0;S.R=RW;S.noSud=true;
+  /* the place again, twice over: copies of what was set up, mirrored in the middle */
+  const orig=S.obs.slice();for(const k of[1,2]){const tx=k===1?x=>W*2-x:x=>W*2+x,flip=k===1;
+   for(const b of orig){if(b.dead)continue;const c=D.mk(S,b.type,tx(b.x),b.y,{a:flip?-b.a:b.a});for(const p of['keep','fix','alt','spiked','sc','hp','maxhp','tool','heat','bw','bh','r','br'])c[p]=b[p];
+    if(b.lv)c.lv=b.lv.map(([x,y])=>[flip?-x:x,y]);if(b.rope)c.rope={...b.rope,x:tx(b.rope.x)}}}
+  /* everybody for themselves, spread over the ground */
+  const n=S.F.length,spots=Array.from({length:n},(_,i)=>2.2+(RW-4.4)*(i+.5)/n);for(let i=n-1;i>0;i--){const j=Math.floor(R()*(i+1)),t=spots[i];spots[i]=spots[j];spots[j]=t}
+  S.F.forEach((f,i)=>{f.seat=f.side;f.side=i;f.x=f.sx=spots[i];f.y=f.sy=2+R()*1.5;f.vx=0;f.vy=-2;f.face=f.x<RW/2?1:-1});
+  for(const f of S.F){f.o=null;D.face(S,f,true);if(!f.o)f.o=S.F.find(q=>q!==f)}
+  S.m={cx:W*1.1+R()*W*.8,shut:45*60,len:80*60,said:false,two:false}},
+ /* the end of the clock is not the end: the walls are */
+ late:()=>true,
+ down(S,f,info){const left=S.U.filter(q=>q!==f&&q.hp>0&&!q.out);
+  if(left.length>1){D.fall(S,f,info);if(left.length===2&&!S.m.two){S.m.two=true;ev(S,{e:'final'})}return true}
+  if(left.length===1){const w=left[0];S.over={t:S.t,win:w.seat,who:w.i,by:info.kind,obj:info.obj||null,x:info.x??f.x,y:info.y??f.y,dx:info.dx||0,dy:info.dy||0};
+   settle(S,f);f.hp=0;const l=Math.max(13,info.launch||0);f.vx=(info.dx||0)*l;f.vy=(info.dy||0)*l-2;f.launched=90;f.stun=999;f.hang=0;ev(S,{e:'out',i:f.i,by:info.by,kind:info.kind,x:f.x,y:f.y,last:true});return true}
+  return false},
+ step(S){const m=S.m;if(S.over)return;const t=S.t-S.t0;if(t<m.shut)return;if(!m.said){m.said=true;ev(S,{e:'zone',x:m.cx})}
+  const k=clamp((t-m.shut)/m.len,0,1),e=k*k*(3-2*k),half=7.5;S.L=e*(m.cx-half);S.R=RW-e*(RW-(m.cx+half));S.heat=1+e*.9;
+  if(S.t%10===0)for(const b of S.obs){if(b.fix&&!b.dead&&(b.x-b.br<S.L-.4||b.x+b.br>S.R+.4)){b.hp=Math.min(b.hp,1);D.shatter(S,b,-1,b.x,b.y,0,0)}else if(!b.fix&&!b.dead&&b.held<0){if(b.rope&&(b.rope.x<S.L+.3||b.rope.x>S.R-.3))D.cut(S,b);b.x=clamp(b.x,S.L+.2,S.R-.2)}}
+  /* long after the walls have stopped, the room itself wears everybody down */
+  /* (the room is not a beating: it does not count towards the limit on one, nor keep one going) */
+  if(t>m.shut+m.len+20*60&&S.t%12===0)for(const f of S.U){const c=f.chain,d=c.d,ct=c.t;c.d=0;hurt(S,f,1.2+(t-m.shut-m.len-20*60)/60*.35,{by:-1,kind:'pressure',x:f.x,y:f.y,dx:0,dy:0});c.d=d;c.t=ct}}});
+
 })(DuelSim);

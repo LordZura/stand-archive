@@ -502,3 +502,7 @@ body.drag::after{content:"Drop to file";position:fixed;inset:0;z-index:99;displa
 @media (min-width:701px) and (max-width:1080px){.ucard,.ug.n1 .ucard,.ug.n2 .ucard{grid-column:span 6!important}.ucard .cart:not(.photo){height:104%!important}.ucard .cart.kc:not(.photo){height:auto!important;top:5%!important}.ucard .cpl{padding:40px 22px 22px 30px!important}.usec .wrap{grid-template-columns:minmax(0,1fr)}.cut{left:34%}.card{--cp:polygon(0 0,100% 0,100% 100%,0 100%)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .owner .mact .hint{display:none}
+/* a user held on their page: menacing */
+.ufig.menacing{animation:menace .09s steps(2) infinite}.ufig.menacing img{filter:drop-shadow(0 0 18px rgba(138,75,224,.85)) drop-shadow(18px 14px 0 rgba(18,10,24,.82)) brightness(.92) contrast(1.12)}
+@keyframes menace{0%{translate:0 0}50%{translate:1.5px -1px}100%{translate:-1px 1px}}
+@media (prefers-reduced-motion:reduce){.ufig.menacing{animation:none}}

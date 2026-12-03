@@ -497,7 +497,8 @@ function stepFighter(S,f){
   follow(S,f);if(f.pass){passing(S,f);return}cruise(S,f);if(S.danger.length&&f.stun<=0&&f.bound<=0&&!(f.act&&f.act.solid))beware(S,f)}
 
 /* ---------- the fight ---------- */
-const kits={},places={},quirks={},modes={};
+/* no inherited names: a place or Stand called "constructor" is simply not there */
+const kits=Object.create(null),places=Object.create(null),quirks=Object.create(null),modes=Object.create(null);
 const DEFAULT={};
 function start(cfg){
   const rand=mul(cfg.seed),S={t:0,nid:0,rand,seed:cfg.seed,L:0,R:W,gx:0,gy:G,ux:0,uy:UG,slick:1,belt:0,water:H+9,danger:[],clouds:[],obs:[],ev:[],hits:new Map(),over:null,bad:[],heat:1,patch:[],clash:null,bodyT:0,wind:0,sudden:false,place:places[cfg.place],pd:{}};

@@ -95,7 +95,7 @@ const FX=(()=>{
     burst(p,n=26,v=620){const C=cols();add({kind:'ring',x:p.x,y:p.y,r:170,w:16,col:C[0],t:0,life:.45},{kind:'ring',x:p.x,y:p.y,r:250,w:7,col:PAPER,t:-.05,life:.5});
       for(let i=0;i<n;i++){const a=rand(0,6.283),s=rand(.25,1)*v;add({kind:['star','shard','shard','dot'][i%4],x:p.x,y:p.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-120,g:900,drag:.955,rot:a,vr:rand(-9,9),s:rand(7,20),col:C[i%4],t:0,life:rand(.5,1)})}},
     lines(p,ms=520,col=INK,n=70){add({kind:'lines',x:p.x,y:p.y,col,t:0,life:ms/1000,l:Array.from({length:n},()=>({a:rand(0,6.283),w:rand(.003,.014),r:rand(.12,.4)}))})},
-    kana(p,txt='ゴ',n=4,spread=160){const C=[pal[2],pal[3],PAPER];for(let i=0;i<n;i++)add({kind:'kana',txt:txt[i%txt.length],x:p.x+rand(-spread,spread),y:p.y+rand(-20,20),vx:rand(-20,20),vy:rand(-190,-110),g:0,drag:.992,rot:rand(-.3,.3),vr:rand(-.2,.2),sway:5,s:rand(34,74),col:C[i%3],t:-i*.13,life:rand(1.2,1.9)})},
+    kana(p,txt='ゴ',n=4,spread=160,sz=1){const C=[pal[2],pal[3],PAPER];for(let i=0;i<n;i++)add({kind:'kana',txt:txt[i%txt.length],x:p.x+rand(-spread,spread),y:p.y+rand(-20,20),vx:rand(-20,20),vy:rand(-190,-110)*Math.min(1,sz*1.4),g:0,drag:.992,rot:rand(-.3,.3),vr:rand(-.2,.2),sway:5,s:rand(34,74)*sz,col:C[i%3],t:-i*.13,life:rand(1.2,1.9)})},
     fist(p,col,s=70){add({kind:'fist',x:p.x,y:p.y,vx:rand(-160,160),vy:rand(-120,160),rot:rand(-.5,.5),s,col,t:0,life:.24,l:Array.from({length:9},(_,i)=>({a:i*.7+rand(0,.5),w:rand(4,11),r:rand(0,.7)}))})},
     cut(p,col,s=200,rot=rand(-1.2,1.2)){add({kind:'cut',x:p.x,y:p.y,rot,s,w:s*.07,col,t:0,life:.26})},
     range(p,r,col){add({kind:'ring',x:p.x,y:p.y,r,w:20,col,t:0,life:1},{kind:'ring',x:p.x,y:p.y,r:r*.97,w:8,col:PAPER,t:-.06,life:1})},
@@ -135,3 +135,6 @@ async function strike(target){
   FX.burst(p,34,820);FX.lines(p,600,pal[2]);shake(12,340);Snd.play('aura');
   await e.animate([{rotate:'0deg'},{rotate:'2deg'},{rotate:'-1.5deg'},{rotate:'0deg'}],{duration:260}).finished;
   e.getAnimations().forEach(a=>a.cancel());e.style.visibility='hidden'}
+
+/* "To Be Continued": the arrow from the end of an episode */
+const TBC_ARROW=`<svg class="tbc-a" viewBox="0 0 620 150" aria-label="To Be Continued" role="img"><defs><linearGradient id="tbcg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a6a2e"/><stop offset=".55" stop-color="#4c4219"/><stop offset="1" stop-color="#2f2a10"/></linearGradient></defs><path d="M8 75 L96 8 L96 32 L588 32 Q612 32 612 56 L612 94 Q612 118 588 118 L96 118 L96 142 Z" fill="url(#tbcg)" stroke="#f1e3b4" stroke-width="7" stroke-linejoin="round"/><path d="M30 75 L88 32 L88 46 L586 46 Q598 46 598 58 L598 66 L88 66 Z" fill="#fff6d4" opacity=".16"/><text x="352" y="92" text-anchor="middle" font-family="Bodoni Moda,Georgia,serif" font-style="italic" font-weight="800" font-size="50" letter-spacing="2" fill="#f6e8b8" stroke="#1d1a08" stroke-width="2" paint-order="stroke">To Be Continued</text></svg>`;

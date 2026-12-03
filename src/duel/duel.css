@@ -153,3 +153,30 @@ body:has(.vk-file.f0) #snd{translate:-140% 0}.fl-b{overflow-y:auto;scrollbar-wid
 @media (max-width:700px){.vt-sc{padding:2px 4px}.vt-at{min-width:40px}.vt-cmp{font-size:.9rem;padding:.45em .7em}.vv-s figcaption{font-size:.74rem}}
 /* sideways phones: the big name stays between the roster and the middle, never under either */
 @media (min-width:701px) and (max-height:520px){.vs-pick .vk-tx{width:calc(50% - 230px);min-width:0;bottom:150px}.vs-pick .h0 .vk-tx{left:116px}.vs-pick .h1 .vk-tx{right:116px}.vs-pick .vk-n{--max:84;--hmax:88}}
+
+/* the announcer's words, across the top */
+.vs-ann{position:absolute;z-index:30;left:0;right:0;top:calc(14% + env(safe-area-inset-top,0px));display:grid;place-items:center;pointer-events:none}
+.vs-ann b{font:400 clamp(1.6rem,4.4vw,3.4rem)/1 var(--display);letter-spacing:.04em;color:#fff3d6;padding:.18em .7em .12em;background:#120a18;border:3px solid #ffc21a;transform:skew(-10deg) rotate(-2deg);box-shadow:6px 6px 0 rgba(0,0,0,.45);text-shadow:3px 3px 0 #b3123f;animation:annIn .32s cubic-bezier(.2,1.5,.35,1) backwards}
+.vs-ann b.p1{font-size:clamp(1.2rem,3vw,2.3rem);border-color:#fdf4e1}.vs-ann b.p4{font-size:clamp(2rem,6vw,4.6rem);background:#b3123f;border-color:#ffe14a}
+.vs-ann b.off{transition:opacity .35s,transform .35s;opacity:0;transform:skew(-10deg) rotate(-2deg) translateY(-14px)}
+@keyframes annIn{from{opacity:0;transform:skew(-10deg) rotate(-2deg) scale(1.6)}}
+/* To Be Continued */
+.tbc canvas{filter:sepia(1) saturate(1.5) hue-rotate(-6deg) contrast(1.08) brightness(.9);transition:filter .12s}
+.vs-tbc{position:absolute;z-index:31;right:3%;bottom:calc(9% + env(safe-area-inset-bottom,0px));width:min(46vw,520px);pointer-events:none;animation:tbcIn .55s cubic-bezier(.15,1.2,.3,1) backwards}
+.vs-tbc svg{width:100%;height:auto;display:block;filter:drop-shadow(5px 6px 0 rgba(0,0,0,.5))}.vs-tbc.off{transition:opacity .35s;opacity:0}
+@keyframes tbcIn{from{transform:translateX(120%)}}
+.vs-set .chk{display:flex;gap:10px;align-items:center;font:700 .95rem/1.2 var(--body)}.vs-set .chk input{width:22px;height:22px;accent-color:#ffc21a}
+@media (max-width:700px){.vs-tbc{width:72vw;right:4%}}
+
+/* battle royale: the camera, who is out, and the fallen in the bars */
+.vs-roam{position:absolute;z-index:6;left:62px;bottom:12px;display:grid;gap:2px;justify-items:start;padding:5px 16px 6px 12px;background:rgba(18,10,24,.74);color:#fdf4e1;border:2px solid rgba(253,244,225,.35);clip-path:polygon(0 0,100% 0,94% 100%,0 100%);font:400 1rem/1 var(--display);letter-spacing:.04em;text-transform:uppercase;opacity:.5;transition:opacity .2s,border-color .2s;cursor:pointer}
+.vs-roam span{font:600 .66rem/1.1 var(--body);text-transform:none;letter-spacing:0;opacity:.8}
+.vs-roam.free{opacity:.95;border-color:#ffc21a}.vs-roam:hover,.vs-roam:focus-visible{opacity:1}
+.vs-feed{position:absolute;z-index:6;left:12px;bottom:66px;display:grid;gap:4px;justify-items:start;pointer-events:none;max-width:min(380px,70vw)}
+.vs-feed p{margin:0;padding:4px 10px 5px;background:rgba(18,10,24,.82);border-left:5px solid var(--gl);color:#fdf4e1;font:600 .8rem/1.2 var(--body);animation:feedIn .3s ease-out}
+.vs-feed p b{font:400 1.1rem/1 var(--display);letter-spacing:.03em}.vs-feed p i{font-style:normal;opacity:.65;margin-left:4px}
+.vs-feed p.off{opacity:0;transition:opacity .5s}
+@keyframes feedIn{from{translate:-24px 0;opacity:0}}
+.vs-side.gone{filter:grayscale(1) brightness(.62);opacity:.5;transition:filter .5s,opacity .5s}
+@media (max-width:700px){.vs-roam{left:56px;bottom:10px;padding:4px 12px 5px 10px}.vs-feed{bottom:58px}}
+@media (prefers-reduced-motion:reduce){.vs-feed p{animation:none}}

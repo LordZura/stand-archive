@@ -40,8 +40,8 @@ function phRoute(){if(!phone()){$('#dock')?.remove();$('#pbar')?.remove();$('#ho
   const n=view.name,x=who(),seek=document.body.classList.contains('seek');d.className='d-'+n;d.style.cssText=x?(x.kind==='user'?uvars(x)+';--dc:var(--gl)':vars(x)+';--dc:var(--gl)'):'';
   if(n==='archive'){const u=ui.tab==='users',add=store.owner;
     d.innerHTML=dk('stands','Stands',{href:'archive',on:!u})+dk('users','Users',{href:'users',on:u})+core(seek?'Close':'Search',`<svg class="ca" viewBox="-6 -8 262 206" aria-hidden="true">${arrowHead()}</svg>`,seek?'x':'')+dk('menu','Menu')+'<b class="slot">Sound</b>'}
-  else if(n==='stand')d.innerHTML=dk('back','Back')+dk('pages','Pages')+core('Hold',burst+em(x,'var(--ink)','var(--dc)',46),'hold')+dk('more','More')+'<b class="slot">Sound</b>';
-  else if(n==='user'){const st=find(x?.stand);d.innerHTML=dk('back','Back')+dk('pages','Pages')+core(st?'Summon':'Poke',burst+em(x,'var(--ink)','var(--dc)',46),'')+dk('more','More')+'<b class="slot">Sound</b>'}
+  else if(n==='stand'&&x)d.innerHTML=dk('back','Back')+dk('pages','Pages')+core('Hold',burst+em(x,'var(--ink)','var(--dc)',46),'hold')+dk('more','More')+'<b class="slot">Sound</b>';
+  else if(n==='user'&&x){const st=find(x?.stand);d.innerHTML=dk('back','Back')+dk('pages','Pages')+core(st?'Summon':'Poke',burst+em(x,'var(--ink)','var(--dc)',46),'')+dk('more','More')+'<b class="slot">Sound</b>'}
   else if(n==='page'||n==='duel'&&/^#duel\/(road|legends)/.test(location.hash))d.innerHTML=dk('back','Back')+dk('stands','Stands',{href:'archive'})+core('Duel',burst+'<b class="dkj" aria-hidden="true">決</b>','vsc')+dk('menu','Menu')+'<b class="slot">Sound</b>';
   else if(n==='duel')d.innerHTML=dk('back','Back')+dk('swap',location.hash==='#duel/cup'?'Skip':'Swap')+core('Fight',burst+'<b class="dkj" aria-hidden="true">決</b>','vsc')+dk('draw','Random')+'<b class="slot">Sound</b>';
   else d.innerHTML=dk('back','Back')+dk('pages','Parts')+core('Save',`<svg class="ca" viewBox="-6 -8 262 206" aria-hidden="true">${arrowHead()}</svg>`,'')+dk('eye','Preview')+'<b class="slot">Sound</b>';
@@ -92,7 +92,7 @@ function phGrid(list,make){let o='',i=0,r=0;while(i<list.length){const two=r%2==
 let litIO,bandT;
 function phArchive(){
   const t=document.createElement('div');t.className='tape pht';t.setAttribute('aria-hidden','true');const u=ui.tab==='users';
-  const line=['Hold the arrow and it chooses','★','Best with sound on','✦',u?'Tap a face':'Tap a panel','★','Turn pages with a swipe','✦'].map(x=>x.length<2?`<i>${x}</i>`:`<span>${x}</span>`).join('').repeat(3);t.innerHTML=`<div>${line}${line}</div>`;$('.mast').after(t);
+  const line=['Hold the arrow and it chooses','★','Best with sound on','✦',u?'Tap a face':'Tap a panel','★','Turn pages with a swipe','✦','Shake to sense a Stand','★'].map(x=>x.length<2?`<i>${x}</i>`:`<span>${x}</span>`).join('').repeat(3);t.innerHTML=`<div>${line}${line}</div>`;$('.mast').after(t);
   const q=$('#q');q.placeholder=u?'Name or Stand':'Name or ability';q.enterKeyHint='search';
   const f=$('.foot p');if(f&&store.owner)f.textContent='Open a Stand and press More to change its picture, edit it or delete it. Everything is saved to GitHub.';
   for(const n of $$('.mpn b')){let z=parseFloat(getComputedStyle(n).fontSize);while(n.scrollWidth>n.clientWidth+1&&z>15)n.style.fontSize=(z-=1.5)+'px'}

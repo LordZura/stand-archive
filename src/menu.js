@@ -15,7 +15,7 @@ function menuFill(c,{laptop}={}){const R=MENU_ROOMS();
   c.innerHTML=`<form class="mn-f" role="search"><label class="vh" for="mnq">Find a Stand or a user</label><svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="11.5" cy="11.5" r="8" fill="none" stroke="currentColor" stroke-width="3.4"/><path d="M17.4 17.4L26 26" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg><input id="mnq" type="search" autocomplete="off" spellcheck="false" placeholder="Find a Stand or a user…"><ol class="mn-r" aria-live="polite"></ol></form>
   <nav class="mn-big" aria-label="Rooms">${R.big.map(x=>`<a class="mn-b mb-${x.k} ${x.on?'on':''}" href="#${x.h}" ${x.on?'aria-current="page"':''}><b aria-hidden="true">${x.j}</b><span>${x.t}</span><em>${esc(x.d)}</em></a>`).join('')}</nav>
   <nav class="mn-sm" aria-label="More">${R.small.map(x=>`<a class="mn-s ${x.on?'on':''}" href="#${x.h}" ${x.on?'aria-current="page"':''}><b aria-hidden="true">${x.j}</b>${x.t}</a>`).join('')}</nav>
-  <div class="mn-t">${all().length>1?'<button type="button" class="mn-s" data-mn="draw"><b aria-hidden="true">籤</b>Draw at random</button>':''}<button type="button" class="mn-s" data-mn="sound"><b aria-hidden="true">響</b><span>${Snd.set.mute?'Sound is off':'Sound is on'}</span></button><button type="button" class="mn-s" data-mn="owner"><b aria-hidden="true">鍵</b>${store.owner?'Owner: '+esc(store.who):'Owner'}</button></div>
+  <div class="mn-t">${all().length>1?'<button type="button" class="mn-s" data-mn="draw"><b aria-hidden="true">籤</b>Draw at random</button>':''}<button type="button" class="mn-s" data-mn="sound"><b aria-hidden="true">響</b><span>${Snd.set.mute?'Sound is off':'Sound is on'}</span></button>${phone()&&'DeviceMotionEvent'in window?'<button type="button" class="mn-s" data-mn="sense"><b aria-hidden="true">感</b><span>Sense a Stand (shake)</span></button>':''}<button type="button" class="mn-s" data-mn="owner"><b aria-hidden="true">鍵</b>${store.owner?'Owner: '+esc(store.who):'Owner'}</button></div>
   ${laptop?'<p class="mn-k"><kbd>/</kbd> or <kbd>Ctrl</kbd> <kbd>K</kbd> opens this, <kbd>Esc</kbd> closes it. On a profile, <kbd>←</kbd> <kbd>→</kbd> turn the pages.</p>':''}`;
   const q=$('#mnq',c),r=$('.mn-r',c);let hits=[];
   const norm=s=>String(s||'').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g,'');
@@ -29,7 +29,8 @@ function menuFill(c,{laptop}={}){const R=MENU_ROOMS();
   c.onclick=e=>{const b=e.target.closest('[data-mn]');if(!b)return;const k=b.dataset.mn;
     if(k==='sound'){Snd.change('mute',!Snd.set.mute);sndUI();$('span',b).textContent=Snd.set.mute?'Sound is off':'Sound is on';if(!Snd.set.mute)Snd.syn.btn()}
     else if(k==='draw'){if(phone()&&view.name==='archive')return menuShut(()=>drawOne());const l=[...all().map(x=>'stand-'+x.id),...users().map(x=>'user-'+x.id)];menuShut(()=>location.hash=l[Math.floor(Math.random()*l.length)])}
-    else if(k==='owner')menuShut(()=>keyPanel())}}
+    else if(k==='owner')menuShut(()=>keyPanel())
+    else if(k==='sense')senseAsk().then(ok=>{if(ok)menuShut(()=>{SENSE.last=0;sense()});else $('span',b).textContent='Your phone said no'})}}
 /* laptop */
 let menuFrom=null;
 function menuOpen(find){if(phone()){if(!$('#sheet.on'))sheet('Menu',c=>{menuFill(c);c.closest('#sheet').classList.add('mn-sheet')},'mn-sheet');if(find)setTimeout(()=>$('#mnq')?.focus(),60);return}

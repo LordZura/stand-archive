@@ -2,3 +2,4 @@
 
 # story drafts, written by hand, kept private
 stories/
+__pycache__/

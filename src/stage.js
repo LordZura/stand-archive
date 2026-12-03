@@ -232,3 +232,14 @@ let born=0;
 $('#strike').innerHTML=`<svg viewBox="0 0 300 110"><path d="M4 48H160V62H4L14 55Z" fill="#7a4a24" stroke="var(--ink)" stroke-width="5"/><g transform="translate(154 0) scale(.58)">${arrowHead()}</g></svg>`;
 let gr,gw=innerWidth,gHt=innerHeight;addEventListener('resize',()=>{clearTimeout(gr);gr=setTimeout(()=>{if(innerWidth===gw&&matchMedia('(pointer:coarse)').matches&&innerHeight<=gHt)return;gw=innerWidth;gHt=innerHeight;Ground.again();const s=who();s&&heroInk(s)},140)});
 setTimeout(()=>{Snd.init();FX.warm()},2400);
+
+/* hold a user's picture: ゴゴゴ rises round them, more the longer it is held. A quick tap still pokes */
+{let t=0,loop=0,on=false,at=null,box=null,t0=0;
+ const stop=()=>{clearTimeout(t);clearInterval(loop);if(on){box?.classList.remove('menacing');setTimeout(()=>{on=false},0)}box=null};
+ document.addEventListener('pointerdown',e=>{if(e.button||view.name!=='user'||still())return;/* on a phone the name lies over the picture: a press anywhere over it counts, unless it is on something to press */const f=e.target.closest?.('.ufig')||(!e.target.closest?.('a,button,input,textarea,select,label,[role=button]')&&[...document.querySelectorAll('.ufig')].find(q=>{const r=q.getBoundingClientRect();return r.width&&e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top&&e.clientY<r.bottom}));if(!f)return;stop();box=f;at={x:e.clientX,y:e.clientY};
+  t=setTimeout(()=>{if(!box)return;on=true;t0=performance.now();box.classList.add('menacing');Snd.play('menace',{g:.8});buzz([10,60,10,60,10]);
+   const r=box.getBoundingClientRect();loop=setInterval(()=>{if(!box||!box.isConnected)return stop();const k=Math.min(1,(performance.now()-t0)/2600);FX.kana({x:r.left+r.width*(.2+Math.random()*.6),y:r.top+r.height*(.35+Math.random()*.4)},'ゴゴ',1+Math.round(k*2),r.width*.32,.7+k*.5);if(Math.random()<.25+k*.3)buzz(6)},190)},380)});
+ addEventListener('pointermove',e=>{if(box&&!on&&at&&Math.hypot(e.clientX-at.x,e.clientY-at.y)>12)stop()},{passive:true});
+ for(const k of['pointerup','pointercancel','blur'])addEventListener(k,stop);
+ /* the tap that ends a hold is not also a poke */
+ document.addEventListener('click',e=>{if(on){e.stopImmediatePropagation();e.preventDefault()}},true)}

@@ -19,6 +19,7 @@ const SC={
  quake:{g:'Impact',j:'揺',d:'It goes on shaking, quietly, until you say stop.',p:{power:['num',2,0,10,1]}},
  flash:{g:'Impact',j:'閃',d:'A flash.',p:{color:['col','#ffffff'],times:['num',1,1,8,1]}},
  lines:{g:'Impact',j:'線',d:'Speed lines.',p:{way:['sel','in','in|left|right|up|down'],color:['col','#120a18'],time:['num',1.2,.2,8,.1]}},
+ continued:{g:'Impact',j:'続',d:'“To Be Continued”: the page freezes, goes old and brown, and the arrow slides in.',p:{time:['num',3.5,1,15,.5]}},
  kana:{g:'Impact',j:'字',d:'A sound effect, drawn where you want it.',tx:'the letters',p:{text:['txt','ゴゴゴゴ'],x:['num',70,0,100,1],y:['num',35,0,100,1],size:['num',6,1,16,1],turn:['num',-8,-180,180,1],color:['col','#ff2e88'],font:['font','japanese'],how:['sel','slam','slam|rise|shake|drift|grow|fall|spin'],stay:['num',2,.3,60,.1]}},
  menace:{g:'Impact',j:'ゴ',d:'ゴゴゴゴ all round the page.',p:{text:['txt','ゴ'],count:['num',14,2,60,1],color:['col','#8a4be0'],time:['num',4,1,60,.5]}},
  rush:{g:'Impact',j:'連',d:'A rush. Fists and the shout, over and over, and then the last one.',tx:'the shout',p:{text:['txt','ORA'],who:['who',''],color:['col',''],side:['sel','left','left|right|both'],time:['num',2.6,.6,12,.1],speed:['num',6,1,10,1],last:['txt',''],sound:['sound','ora']}},

@@ -12,7 +12,7 @@ def duel():
     o += [read("src/duel/" + f) for f in ("modes.js", "draw.js", "scenes.js")]
     o += [f.read_text(encoding="utf-8") for f in sorted((d / "stages").glob("*.js"))]
     o += [read("src/duel/" + f) for f in ("fx.js", "duel-snd.js")]
-    return "".join(o) + read("src/duel/show.js").replace("/*LEGENDS*/", read("src/duel/legends.js")).replace("/*PICK*/", read("src/duel/pick.js") + read("src/duel/road.js") + read("src/duel/tools.js") + read("src/duel/file.js")).replace("/*REEL*/", read("src/duel/reel.js")).replace("/*WORLD*/", read("src/duel/world.js")).replace("/*MATCH*/", read("src/duel/match.js")).replace("/*EXTRA*/", read("src/duel/extra.js"))
+    return "".join(o) + read("src/duel/show.js").replace("/*LEGENDS*/", read("src/duel/legends.js")).replace("/*PICK*/", read("src/duel/pick.js") + read("src/duel/road.js") + read("src/duel/tools.js") + read("src/duel/file.js")).replace("/*REEL*/", read("src/duel/reel.js")).replace("/*WORLD*/", read("src/duel/world.js")).replace("/*MATCH*/", read("src/duel/match.js")).replace("/*EXTRA*/", read("src/duel/extra.js") + read("src/duel/announce.js") + read("src/duel/royale.js"))
 
 import re
 PH_WIDE = "(min-width:701px) and (max-width:900px) and (min-height:521px)"
@@ -42,7 +42,7 @@ body = f"""<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 {read('src/parts.html')}<div id="toast" role="status"></div>
 <script>window.SHIPPED={data};</script>
 <script>
-{read('src/art.js')}{read('src/model.js')}{read('src/frame.js').replace('/*RUN*/','')}{read('src/fx.js')}{read('src/snd.js')}{read('src/app.js').replace('//STORE//', read('src/store.js')).replace('//USERS//', read('src/users.js')).replace('//STAGE//', read('src/stage.js')).replace('//PHONE//', read('src/phone.js')).replace('//DUEL//', duel()).replace('//MORE//', ''.join(read('src/'+f) for f in ('live.js', 'demos.js', 'cards.js', 'pages.js', 'timeline.js', 'studio.js', 'story.js', 'story-fx.js', 'story-edit.js', 'menu.js', 'post.js', 'secrets.js')))}</script>
+{read('src/art.js')}{read('src/model.js')}{read('src/frame.js').replace('/*RUN*/','')}{read('src/fx.js')}{read('src/snd.js')}{read('src/app.js').replace('//STORE//', read('src/store.js')).replace('//USERS//', read('src/users.js')).replace('//STAGE//', read('src/stage.js')).replace('//PHONE//', read('src/phone.js')).replace('//DUEL//', duel()).replace('//MORE//', ''.join(read('src/'+f) for f in ('live.js', 'demos.js', 'cards.js', 'pages.js', 'timeline.js', 'studio.js', 'story.js', 'story-fx.js', 'story-edit.js', 'menu.js', 'post.js', 'secrets.js', 'sense.js')))}</script>
 """
 head = ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
         '<title>Stand Archive</title><meta name="description" content="An illustrated record of original Stands and the people behind them."><meta name="theme-color" content="#120a18">'

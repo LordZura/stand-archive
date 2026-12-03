@@ -11,7 +11,7 @@ const stand = id => data.stands.find(s => s.id === id && D.kits[id]), user = id 
 const spec = (s, u) => ({ stand: { id: s.id, ...s.params }, user: { id: u.id, ...u.params, ...(u.corner ? { corner: u.corner } : {}) } });
 const json = (p, d) => { try { return JSON.parse(Deno.readTextFileSync(p)) } catch { return d } }, put = (p, v) => Deno.writeTextFileSync(p, JSON.stringify(v));
 async function line(topic, since) { try { const r = await fetch(`${HOST}${topic}/json?poll=1&since=${since}`); if (!r.ok) throw new Error(r.status); return (await r.text()).split('\n').filter(Boolean).map(l => { try { return JSON.parse(l) } catch { return null } }).filter(m => m && m.event === 'message') } catch (e) { console.log('could not read', topic, String(e)); return [] } }
-const fight = (a, au, b, bu, place, seed) => { const S = D.start({ f: [spec(a, au), spec(b, bu)], place, seed }); let k = 0; while (!S.over && k++ < 12000) D.step(S); return S.over ? { w: S.over.win, t: S.over.t } : null };
+const fight = (a, au, b, bu, place, seed) => { try { const S = D.start({ f: [spec(a, au), spec(b, bu)], place, seed }); let k = 0; while (!S.over && k++ < 12000) D.step(S); return S.over ? { w: S.over.win, t: S.over.t } : null } catch (e) { console.log('could not fight', a?.id, b?.id, place, String(e).slice(0, 80)); return null } };
 const count = (P, a, b, w) => { const f = a < b, k = f ? a + '|' + b : b + '|' + a, q = P[k] = P[k] || { n: 0, w: [0, 0], d: 0 }; q.n++; if (w < 0) q.d++; else q.w[f ? w : 1 - w]++ };
 const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619) } return h >>> 0 };
 

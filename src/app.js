@@ -123,7 +123,7 @@ function renderArchive(){
   <main class="grid" id="grid"></main>
   <footer class="foot"><p>${store.owner?'Drop profile files (.md or .txt) anywhere on this page to file them, or drop an image on a panel to give it that picture. Everything is saved to GitHub.':'An illustrated record of original Stands and the people behind them.'}</p><div class="fbtn"><button class="slab plain" id="ownb">${store.owner?'Owner: '+esc(store.who):'Owner'}</button></div></footer></div>`;
   paintGrid(true);
-  const q=$('#q');q.oninput=()=>{ui.q=q.value.trim();paintGrid()};$('.arrow').onsubmit=e=>{e.preventDefault();loose();const l=matches();if(l.length===1)location.hash=(isU?'user-':'stand-')+l[0].id;else q.blur()};
+  const q=$('#q');let qn=q.value.length,qt=0;q.oninput=()=>{ui.q=q.value.trim();paintGrid();const n=q.value.length,grew=n>qn;qn=n;if(grew&&!still()&&performance.now()-qt>60){qt=performance.now();dodo(q)}};$('.arrow').onsubmit=e=>{e.preventDefault();loose();const l=matches();if(l.length===1)location.hash=(isU?'user-':'stand-')+l[0].id;else q.blur()};
   $$('.chip').forEach(b=>b.onclick=()=>{ui.kind=b.dataset.k;$$('.chip').forEach(x=>x.classList.toggle('on',x===b));paintGrid()});
   $('#sort').onchange=e=>{ui.sort=e.target.value;paintGrid()};
   if($('#draw'))$('#draw').onclick=()=>{const l=matches();if(l.length)location.hash=(isU?'user-':'stand-')+l[Math.floor(Math.random()*l.length)].id};
@@ -385,3 +385,7 @@ const t0=performance.now();setTimeout(()=>{if(store.ready)opened()},2500);loadSt
 try{for(const f of['500 1em "Alegreya Sans"','800 1em "Alegreya Sans"','italic 800 1em "Bodoni Moda"','italic 700 1em "Bodoni Moda"','800 1em "Grenze Gotisch"','400 1em "League Gothic"'])document.fonts.load(f);document.fonts.load('400 1em "Dela Gothic One"','ゴ無駄オラ幽波紋大図鑑発現')}catch{}
 /* kept for when there is no connection; the network still always comes first (site/sw.js) */
 if('serviceWorker'in navigator&&location.protocol==='https:'&&!location.search.includes('branch='))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+
+/* ドドド: every letter typed into the search pushes one up from where the words end */
+const dodoC=document.createElement('canvas').getContext('2d');
+function dodo(q){const r=q.getBoundingClientRect(),cs=getComputedStyle(q);dodoC.font=`${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;const w=Math.min(r.width-8,dodoC.measureText(q.value).width-q.scrollLeft);FX.kana({x:r.left+parseFloat(cs.paddingLeft||0)+w+6,y:r.top+r.height*.3},'ドド',1,6,.42)}

@@ -20,7 +20,8 @@ a{color:#ffc21a}button{font:700 1rem/1 system-ui,sans-serif;padding:.8rem 1.2rem
  try{navigator.serviceWorker?.getRegistrations().then(rs=>rs.forEach(r=>{if(/\/stand-archive\//.test(r.scope))r.unregister()})).catch(()=>{})}catch{}
  /* what this device remembered for the archive comes along; keys and passwords never do */
  const carry={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^(stand|story|duel)-/.test(k)&&!/key$/.test(k)&&k!=='stand-archive')carry[k]=localStorage.getItem(k)}}catch{}
- const path=location.pathname.replace(/^\/stand-archive\/?/,'/').replace(/index\.html$/,'');
+ /* the archive's pages all live after the #, so any old path lands on the front page */
+ const path='/';
  const url=()=>{const n=Object.keys(carry).length;return NEW+path+location.search+(n?'#carry='+encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(carry)))))+(location.hash?'&to='+encodeURIComponent(location.hash):''):location.hash)};
  const wipe=()=>{try{localStorage.removeItem('stand-archive-key');localStorage.removeItem('stand-mail-key')}catch{}};
  const go=()=>{wipe();location.replace(url())};

@@ -1,5 +1,5 @@
 {
- "rev": 1796257618977,
+ "rev": 1796259132894,
  "stands": [
   {
    "id": "claymore",
@@ -552,17 +552,16 @@
       "jp": "覚醒",
       "by": "Zura",
       "mode": "scroll",
-      "words": 1005,
+      "words": 1063,
       "mins": 5,
       "cast": [
-       "s:evolution",
        "u:luka-japaridze",
        "u:nika-mushkudiani",
        "u:zura-niguriani"
       ],
-      "file": "story/the-stand-awakening-mx6tep7l.json",
+      "file": "story/the-stand-awakening-mx6ub5cu.json",
       "at": 1796257618977,
-      "changed": 1796257618977,
+      "changed": 1796259132894,
       "no": 2
      }
     ]

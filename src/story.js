@@ -43,7 +43,7 @@ const SC={
  erase:{g:'Stands',j:'消',b:1,d:'What is written inside is read, and then never happened. Close it with @end.',p:{text:['txt','……'],keep:['num',0,0,6,1]}},
  rewind:{g:'Stands',j:'戻',d:'The last few things are taken back.',p:{count:['num',3,1,20,1],sound:['sound','btd']}},
  bomb:{g:'Stands',j:'弾',d:'The last thing that was said is a bomb. It has this long.',p:{time:['num',3,.5,12,.5],sound:['sound','kqclick']}},
- stand:{g:'Stands',j:'幽',d:'A Stand appears: its name, its picture, what it can do, its chart.',p:{id:['stand',''],show:['sel','all','all|name|chart'],side:['sel','right','left|right|center'],time:['num',3.4,1,12,.2]}},
+ stand:{g:'Stands',j:'幽',d:'A Stand appears: its name, its picture, what it can do, its chart.',p:{id:['stand',''],show:['sel','all','all|name|chart|unknown'],side:['sel','right','left|right|center'],time:['num',3.4,1,12,.2]}},
  user:{g:'Stands',j:'人',d:'Somebody appears: who they are, and whose.',p:{id:['user',''],side:['sel','left','left|right'],time:['num',3,1,12,.2]}},
  chart:{g:'Stands',j:'測',d:'A chart, in the page.',p:{id:['who',''],text:['txt','']}},
  cutin:{g:'Stands',j:'眼',d:'A strip across the page, with their eyes.',tx:'what it says',p:{who:['who',''],text:['txt',''],side:['sel','left','left|right'],y:['num',40,5,90,1],time:['num',1.9,.6,10,.1]}},

@@ -15,7 +15,7 @@ const pop=(S,f,r,why)=>{f.k.rings=f.k.rings.filter(q=>q!==r);ev(S,{e:'ringEnd',i
 /* where to send it: at the other one, if it can get there */
 function toward(S,f,x,y,o,sp){const t=len(o.x-x,o.y-y)/Math.max(5,sp);const d=norm(o.x+o.vx*t*.7-x,o.y+o.vy*t*.7-y-.5*D.G*t*t);return d}
 /* two sides. In through the front: it leaves the way the ring was set, just as fast. In through the back: it carries on the way it was going, twice as fast */
-const BOOST=2;
+const BOOST=2,STRAIN=[50,180]; // what four and eight times as fast does to the arm and the body behind it
 function cross(S,f,r,b,x0,y0,x1,y1,size,mover){
  const s0=(x0-r.x)*r.nx+(y0-r.y)*r.ny,s1=(x1-r.x)*r.nx+(y1-r.y)*r.ny;if(s0*s1>0||s0===s1)return;const t=s0/(s0-s1),px=x0+(x1-x0)*t,py=y0+(y1-y0)*t,off=Math.abs((px-r.x)*-r.ny+(py-r.y)*r.nx);
  if(off>r.r)return;const v0=len(b.vx,b.vy);if(v0<1.2)return; // it has to be moving
@@ -28,7 +28,7 @@ function cross(S,f,r,b,x0,y0,x1,y1,size,mover){
  bump(f,'refract');bump(f,'refract:'+mover);if(back)bump(f,'boost');const go=back?norm(b.vx,b.vy):[r.ex,r.ey];ev(S,{e:'refract',i:f.i,x:px,y:py,ex:go[0],ey:go[1],nx:r.nx,ny:r.ny,what:mover==='thing'?b.type:mover,v:v0,back});pop(S,f,r,'used')}
 D.kit('parallax',{id:'parallax',temper:.05,
  init(S,f){f.k={rings:[],line:null,px:new Map(),lost:0}},
- step(S,f,o){const k=f.k;for(const r of[...k.rings]){r.t--;check(S,r.t>=0,'plane age');if(r.t<=0)pop(S,f,r,'time');/* a hand ring stays at the hand */else if(r.why==='fist'){if(r.ox==null){r.ox=r.x-f.x;r.oy=r.y-f.y}r.x=f.x+r.ox;r.y=f.y+r.oy}}
+ step(S,f,o){const k=f.k;if(k.strain&&S.t>=k.strain.t){const q=k.strain;k.strain=null;D.hurt(S,f,q.d,{by:-1,kind:'strain',x:f.x,y:f.y,dx:-q.dx,dy:-q.dy,force:.3,through:true});bump(f,'strain')}for(const r of[...k.rings]){r.t--;check(S,r.t>=0,'plane age');if(r.t<=0)pop(S,f,r,'time');/* a hand ring stays at the hand */else if(r.why==='fist'){if(r.ox==null){r.ox=r.x-f.x;r.oy=r.y-f.y}r.x=f.x+r.ox;r.y=f.y+r.oy}}
   /* Afterline: one moving subject at a time, and only while it really moves */
   const L=k.line;if(L){const b=L.foe?o:S.obs.find(q=>q.id===L.id),v=b?len(b.vx,b.vy):0;if(!b||b.dead||b.held>=0||v<1.5||--L.t<=0){k.line=null;k.lost=20;ev(S,{e:'lineEnd',i:f.i})}
    else{const n=norm(b.vx,b.vy),c=n[0]*L.dx+n[1]*L.dy;if(c<.62){L.sure=0;k.lost=12;ev(S,{e:'lineLost',i:f.i,x:b.x,y:b.y});bump(f,'lineLost')}else L.sure=Math.min(1,L.sure+.06);L.dx=n[0];L.dy=n[1];L.x=b.x;L.y=b.y;L.v=v}}
@@ -50,9 +50,12 @@ D.kit('parallax',{id:'parallax',temper:.05,
   if(!set)return turned(S,f,o,f.x+f.face*1,f.y-.1,a.dmg+extra,{big:true,stun:a.stun??11,launch:a.launch||0,force:.55,cost:6});pop(S,f,pr,'used');const d=norm(o.x-f.x,o.y-f.y);bump(f,'refract');bump(f,'refract:fist');ev(S,{e:'refract',i:f.i,x:pr.x,y:pr.y,ex:d[0],ey:d[1],nx:pr.nx,ny:pr.ny,what:'fist',v:10});
   o.lastBy=f.i;D.hurt(S,o,a.dmg*(o.awake>0?o.awakeK:1)+extra,{dk:o.dealK,cz:pr.cz,by:f.i,kind:'ownfist',x:o.x-d[0]*.6,y:o.y-d[1]*.6,dx:d[0],dy:d[1],stun:a.stun??11,launch:a.launch||0,force:.5});return true},
  /* its own fist out through the back of a hand ring: twice as fast at the end, so twice as hard, and the body goes with it */
- swing(S,f,a,o,d){const k=f.k,r=k.rings.find(r=>r.why==='fist'&&len(r.x-f.x,r.y-f.y)<2.6&&((r.x-f.x)*d[0]+(r.y-f.y)*d[1])>0);if(!r||a.ringed)return;
-  a.ringed=true;a.dmg*=BOOST;a.reach+=1.4;pop(S,f,r,'used');f.hang=0;f.vx=d[0]*15;f.vy=d[1]*15-1;f.launched=Math.max(f.launched,22);f.stun=Math.max(f.stun,14);
-  bump(f,'refract');bump(f,'boost');bump(f,'ringPunch');ev(S,{e:'refract',i:f.i,x:r.x,y:r.y,ex:d[0],ey:d[1],nx:r.nx,ny:r.ny,what:'fist',v:15,back:true})},
+ /* several hand rings in a row: twice, four, eight times as fast at the end. The arm is a step ahead of the shoulder each time, so the body pays for it */
+ swing(S,f,a,o,d){const k=f.k,L=k.rings.filter(r=>r.why==='fist'&&len(r.x-f.x,r.y-f.y)<3.4&&((r.x-f.x)*d[0]+(r.y-f.y)*d[1])>0);if(!L.length||a.ringed)return;
+  const n=Math.min(L.some(r=>r.ult)?3:2,L.length),m=Math.pow(BOOST,n),[v,fly,hurt]=[[15,22,0],[21,34,STRAIN[0]],[30,60,STRAIN[1]]][n-1];
+  a.ringed=true;a.dmg*=m;a.reach+=1.4+(n-1)*.6;for(const r of L.slice(0,n))pop(S,f,r,'used');f.hang=0;f.vx=d[0]*v;f.vy=d[1]*v-1;f.launched=Math.max(f.launched,fly);if(n>1)f.thru=S.t+fly;f.stun=Math.max(f.stun,14+(n-1)*10);
+  if(hurt)k.strain={d:hurt,t:S.t+1,dx:d[0],dy:d[1]};
+  bump(f,'refract');bump(f,'boost');bump(f,'ringPunch');if(n>1)bump(f,'ringPunch'+n);for(const r of L.slice(0,n))ev(S,{e:'refract',i:f.i,x:r.x,y:r.y,ex:d[0],ey:d[1],nx:r.nx,ny:r.ny,what:'fist',v,back:true})},
  /* in the middle of a rush: a ring no bigger than a hand, one fist at a time */
  parryFist(S,f,o,x,y,dmg){if(!ready(f,'fistring')||f.k.rings.length>=3||tired(f))return false;if(S.rand()>odds(S,f,o,.5))return false;f.cd.fistring=f.awake>0?3:6;return turned(S,f,o,x,y,dmg,{})},
  clashTick(S,f,o,c){if(c.t%20!==9||tired(f)||S.rand()>odds(S,f,o,.8))return 0;turned(S,f,o,c.x,c.y,7.1*o.pw,{});return .07},

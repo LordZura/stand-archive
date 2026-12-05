@@ -1,5 +1,5 @@
 /* ---------- your own hands, on screen: the mouse aims, the keys move and act. What they mean to the fight is pilot.js; this only reads them and draws the guides ---------- */
-const PADK={KeyW:'u',ArrowUp:'u',KeyS:'d',ArrowDown:'d',KeyA:'l',ArrowLeft:'l',KeyD:'r',ArrowRight:'r',Space:'dodge',ShiftLeft:'guard',ShiftRight:'guard',KeyQ:'grab',KeyE:'use',Digit1:'a1',Digit2:'a2',Digit3:'a3',Digit4:'a4',Digit5:'a5'};
+const PADK={KeyW:'u',ArrowUp:'u',KeyS:'d',ArrowDown:'d',KeyA:'l',ArrowLeft:'l',KeyD:'r',ArrowRight:'r',Space:'dodge',ShiftLeft:'guard',ShiftRight:'guard',KeyQ:'grab',KeyE:'use',Digit1:'a1',Digit2:'a2',Digit3:'a3',Digit4:'a4',Digit5:'a5',KeyR:'ult'};
 const PAD_TIER=['LIGHT','MEDIUM','HEAVY'];
 /* a page point, as a point in the room, and back */
 function toRoom(g,cx,cy){const r=g.c.getBoundingClientRect();return{x:(cx-r.left-g.cx)/g.cam.s+g.cam.x+(g.panX||0),y:(cy-r.top-g.cy)/g.cam.s+g.cam.y}}
@@ -32,18 +32,20 @@ function padRead(g){const P=DuelPilot,B=P.B,h=g.pad,k=h.keys,f=padMe(g),o=f.o;if
  /* choosing on a wheel: the aim is held, and the choice is what is under the cursor */
  if(h.wheel){const q=padWheelPick(g);w={x:h.wheel.ax,y:h.wheel.ay};h.sel=q&&q.at>=0?q.w.opts[q.at].code:0;if(h.wheel.closing)h.wheel=null}
  if(g.phase!=='fight'||g.paused)return{mx:0,my:0,ax:w.x,ay:w.y,b:0,sel:h.sel};
- let b=0;if(h.mb&1)b|=B.hit;if(h.mb&4||k.has('guard'))b|=B.guard;if(h.mb&2||k.has('grab'))b|=B.grab;if(k.has('dodge'))b|=B.dodge;if(k.has('use'))b|=B.use;for(let n=1;n<=5;n++)if(k.has('a'+n))b|=B['a'+n];
+ let b=0;if(h.mb&1)b|=B.hit;if(h.mb&4||k.has('guard'))b|=B.guard;if(h.mb&2||k.has('grab'))b|=B.grab;if(k.has('dodge'))b|=B.dodge;if(k.has('use'))b|=B.use;if(k.has('ult'))b|=B.ult;for(let n=1;n<=5;n++)if(k.has('a'+n))b|=B['a'+n];
  return{mx:(k.has('r')?1:0)-(k.has('l')?1:0),my:(k.has('d')?1:0)-(k.has('u')?1:0),ax:w.x,ay:w.y,b,sel:h.sel}}
 /* the controls, in a corner, until they are known */
 function padHelp(g){const e=$('.vs-keys',g.root);if(!e)return;const K=padKit(g),own=K?.keys||[],fist=padFist(g);
- const rows=[['WASD','Move · up at the floor jumps, down stays low'],['Mouse','Aim'+(fist?' · how far picks light, medium or heavy':'')],...(fist?[['Left click','Strike'],['Hold left','Rush (barrage)'],['Right click · Shift','Guard'],['Q · middle click','Lift, aim, let go to throw']]:[]),...own.map(q=>[q[0],q[1]]),['Space','Dodge'],['P · Esc','Pause'],['H','Hide this']];
+ const rows=[['WASD','Move · up at the floor jumps, down stays low'],['Mouse','Aim'+(fist?' · how far picks light, medium or heavy':'')],...(fist?[['Left click','Strike'],['Hold left','Rush (barrage)'],['Right click · Shift','Guard'],['Q · middle click','Lift, aim, let go to throw']]:[]),...own.map(q=>[q[0],q[1]]),...(K?.ult?[['R','Ultimate: '+K.ult.name+'. Once a fight, '+(K.ult.cost??DuelPilot.ULT)+' energy']]:[]),['Space','Dodge'],['P · Esc','Pause'],['H','Hide this']];
  e.innerHTML=`<button type="button" aria-expanded="${g.pad.help}">${g.pad.help?'Hide':'Controls'} <kbd>H</kbd></button>${g.pad.help?`<dl>${rows.map(([a,b])=>`<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>`:''}`;
  $('button',e).onclick=()=>{g.pad.help=!g.pad.help;try{localStorage.setItem('play-seen','1')}catch{}padHelp(g)}}
 /* the Stand's own moves along the bottom, each with what is left of its wait */
-function padSlots(g){const e=$('.vs-slots',g.root),K=padKit(g),f=padMe(g),h=g.pad;if(!e||!K?.slots)return;const L=K.slots(f),key=L.map(q=>q[0]+q[1]).join();
+/* the ultimate, after the Stand's own moves, while it has not been used */
+const padUlt=(K,f)=>K?.ult?[['R','ULTIMATE','',()=>!f.ultUsed&&f.energy>=(K.ult.cost??DuelPilot.ULT),'ult']]:[];
+function padSlots(g){const e=$('.vs-slots',g.root),K=padKit(g),f=padMe(g),h=g.pad;if(!e||!K?.slots)return;const L=[...K.slots(f),...padUlt(K,f)],key=L.map(q=>q[0]+q[1]).join();
  if(e.dataset.k!==key){e.dataset.k=key;e.innerHTML=L.map(q=>`<div class="vs-slot"><kbd>${esc(q[0])}</kbd><b>${esc(q[1])}</b><i></i></div>`).join('')}
- const B=DuelPilot.B;$$('.vs-slot',e).forEach((el,n)=>{const q=L[n],cd=q[2]?Math.max(0,f.cd[q[2]]||0):0,m=h.cdMax[q[2]]=Math.max(h.cdMax[q[2]]||1,cd),ok=(!q[3]||q[3]())&&cd<=0,held=f.hd?.[B['a'+q[0]]]>0||q[0]==='E'&&f.hd?.[B.use]>0;
-  el.classList.toggle('no',!ok);el.classList.toggle('on',!!held);$('i',el).style.transform=`scaleY(${cd>0?cd/m:0})`})}
+ const B=DuelPilot.B;$$('.vs-slot',e).forEach((el,n)=>{const q=L[n],cd=q[2]?Math.max(0,f.cd[q[2]]||0):0,m=h.cdMax[q[2]]=Math.max(h.cdMax[q[2]]||1,cd),ok=(!q[3]||q[3]())&&cd<=0,held=f.hd?.[B['a'+q[0]]]>0||q[0]==='E'&&f.hd?.[B.use]>0||q[4]==='ult'&&f.hd?.[B.ult]>0;
+  el.classList.toggle('ult',q[4]==='ult');el.classList.toggle('used',q[4]==='ult'&&!!f.ultUsed);el.classList.toggle('no',!ok);el.classList.toggle('on',!!held);$('i',el).style.transform=`scaleY(${cd>0?cd/m:0})`})}
 /* the guides, drawn in the room */
 function padDraw(g,x,t,al){const P=DuelPilot,S=g.S,f=padMe(g),h=g.pad;if(!f||f.out||g.phase!=='fight'||!h)return;padSlots(g);const o=f.o,c=g.col[g.play.i].gl,X=lerp(f.rx??f.x,f.x,al),Y=lerp(f.ry??f.y,f.y,al);
  /* on a phone the guides show only while a thumb is aiming */if(h.T&&!h.T.aiming)return;
@@ -112,7 +114,7 @@ function padReadTouch(g){const P=DuelPilot,B=P.B,h=g.pad,T=h.T,f=padMe(g),o=f.o;
  h.aimW=w;if(g.phase!=='fight'||g.paused)return{mx:0,my:0,ax:w.x,ay:w.y,b:0,sel:h.sel};
  return{mx,my,ax:w.x,ay:w.y,b,sel:h.sel}}
 /* the buttons: the Stand's own moves round the corner, the plain ones nearest the thumb */
-function padButtons(g){const e=$('.vs-tb',g.root),K=padKit(g),f=padMe(g),h=g.pad;if(!e)return;const fist=padFist(g),own=(K?.slots?K.slots(f):[]).map(q=>({k:q[0]==='E'?'use':'a'+q[0],n:q[1],cd:q[2],ok:q[3]})),base=[{k:'dodge',n:'DODGE',cd:'dodge',big:1},{k:'guard',n:'GUARD',cd:'guard'},...(fist?[{k:'grab',n:'THROW',cd:'throw'}]:[])],L=[...base,...own],key=L.map(q=>q.k+q.n).join()+'|'+innerWidth+'x'+innerHeight;/* turning the phone lays them out again */
+function padButtons(g){const e=$('.vs-tb',g.root),K=padKit(g),f=padMe(g),h=g.pad;if(!e)return;const fist=padFist(g),own=[...(K?.slots?K.slots(f):[]),...padUlt(K,f)].map(q=>({k:q[4]==='ult'?'ult':q[0]==='E'?'use':'a'+q[0],n:q[1],cd:q[2],ok:q[3]})),base=[{k:'dodge',n:'DODGE',cd:'dodge',big:1},{k:'guard',n:'GUARD',cd:'guard'},...(fist?[{k:'grab',n:'THROW',cd:'throw'}]:[])],L=[...base,...own],key=L.map(q=>q.k+q.n).join()+'|'+innerWidth+'x'+innerHeight;/* turning the phone lays them out again */
  if(e.dataset.k!==key){e.dataset.k=key;const W=innerWidth,H_=innerHeight,s=Math.max(.72,Math.min(1,H_/420)),cx=W-62*s,cy=H_-58*s;
   e.innerHTML=L.map((q,n)=>{let x=cx,y=cy;if(n){const ring=n<=3?0:1,m=ring?n-4:n-1,c=ring?Math.max(1,L.length-4):Math.min(3,L.length-1),R=(ring?172:98)*s,a=Math.PI*(1+.5*(c>1?m/(c-1):.5));x=cx+Math.cos(a)*R;y=cy+Math.sin(a)*R}
    return`<button type="button" data-k="${q.k}" class="${q.big?'big':''}" style="left:${Math.round(x)}px;top:${Math.round(y)}px;--s:${s}"><b>${esc(q.n)}</b><i></i></button>`}).join('')}

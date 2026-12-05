@@ -4,7 +4,9 @@
 const DuelPilot=(D=>{
 const{len,norm,clamp,ev,bump,spend,ready,begin,cancel,strike,smash,learn,foe,gapTo,throwSpeed,launch,wake,cut,confine,verts}=D;
 /* the buttons, one bit each */
-const B={hit:1,guard:2,dodge:4,grab:8,a1:16,a2:32,a3:64,a4:128,a5:256,use:512,rush:1024}; // rush: a phone's held stick, a barrage straight away
+const B={hit:1,guard:2,dodge:4,grab:8,a1:16,a2:32,a3:64,a4:128,a5:256,use:512,rush:1024,ult:2048}; // rush: a phone's held stick, a barrage straight away. ult: the ultimate
+/* the ultimate: once a fight, whenever you like, for most of the energy there is. Each Stand's own is its controls' `ult` ({cost, name, go}) */
+const ULT=75;
 const BITS=Object.values(B);
 /* how it feels. Every number of the hands is here */
 const FEEL={
@@ -65,6 +67,7 @@ function dodge(S,f,o){let dx=f.in.mx,dy=f.in.my;if(len(dx,dy)<.3){dx=-f.face;dy=
 /* free to act: what was pressed, in order */
 function think(S,f,o){if(f.act)return;const K=own(f),fist=D.humanoid(f);
  if(fresh(S,f,B.dodge)&&ready(f,'dodge'))return dodge(S,f,o);
+ if(fresh(S,f,B.ult)){use(f,B.ult);const u=K?.ult;if(u&&!f.ultUsed&&f.stun<=0&&f.energy>=(u.cost??ULT)){f.ultUsed=true;spend(f,u.cost??ULT);bump(f,'ult');ev(S,{e:'ult',i:f.i,name:u.name,x:f.sx,y:f.sy});u.go(S,f,o);return}}
  if(K?.think?.(S,f,o))return;
  if(down(f,B.guard)&&(fist||K?.guard)&&f.energy>=6&&ready(f,'guard'))return begin(S,f,'guard',K?.guarding?.(S,f,o)||{});
  if(fresh(S,f,B.grab)&&fist&&ready(f,'throw')&&f.energy>=9){const b=grabbable(S,f);use(f,B.grab);if(b)return begin(S,f,K?.lift?.(S,f,b)||'throw',{b})}
@@ -142,5 +145,5 @@ function lob(S,b,x,y,sp){let t=len(x-b.x,y-b.y)/sp;t=Math.min(t,1.2);return norm
 const act=(f,n)=>own(f)?.acts?.[n]||ACT[n];
 /* the aim, as a somebody: for what was written to go after a foe */
 const spot=(f,o)=>({x:f.in.ax,y:f.in.ay,vx:0,vy:0,r:.92,i:o?o.i:-1,side:o?o.side:1-f.side,kit:{},k:{},act:null,inv:0,hp:1,maxhp:1,spot:true});
-const P={B,FEEL,TIER,RING,tierAt,blank,put,arm,feed,read,face,think,steer,wall,act,aimAt,grabbable,lob,down,fresh,use,up,done,along,spot,kit:(id,k)=>{KITS[id]=k},kits:KITS,ACT};
+const P={B,ULT,FEEL,TIER,RING,tierAt,blank,put,arm,feed,read,face,think,steer,wall,act,aimAt,grabbable,lob,down,fresh,use,up,done,along,spot,kit:(id,k)=>{KITS[id]=k},kits:KITS,ACT};
 D.pilot(P);return P})(DuelSim);

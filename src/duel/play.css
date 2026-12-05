@@ -42,3 +42,6 @@
 /* while playing, the page takes no browser gestures (no double-tap zoom, no pinch, no scrolling) */
 html.playing,html.playing body{touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 html.playing .vs-end,html.playing .ol-over{touch-action:manipulation;-webkit-user-select:auto;user-select:auto}
+/* the ultimate: gold while it waits, grey once spent */
+.vs-slot.ult{border-color:#ffc21a;box-shadow:0 0 0 2px rgba(255,194,26,.35)}.vs-slot.ult b{color:#ffc21a}.vs-slot.ult.used{opacity:.35;box-shadow:none}
+.vs-tb button[data-k=ult]{border-color:#ffc21a;color:#ffc21a}

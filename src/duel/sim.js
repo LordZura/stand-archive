@@ -168,7 +168,7 @@ function slice(S,h){
   cs.length=0;
   for(let i=0;i<obs.length;i++){const a=obs[i],qa=a.sleep||stat(a);for(let j=i+1;j<obs.length;j++){const b=obs[j];if(qa&&(b.sleep||stat(b)))continue;touch(a,b)}if(!qa)room(S,a)}
   for(const f of U)if(!f.pass&&!f.void)for(const b of obs){if(b.owner===f.i&&S.t-b.ownT<26)continue;if(b.owner>=0&&b.owner!==f.i&&S.t-b.ownT<60&&S.F[b.owner]?.side===f.side)continue;if(b.ghost===f.i)continue;touch(f,b)}
-  for(let i=0;i<U.length;i++)for(let j=i+1;j<U.length;j++)if(!U[i].pass&&!U[j].pass&&!U[i].void&&!U[j].void)touch(U[i],U[j]);
+  for(let i=0;i<U.length;i++)for(let j=i+1;j<U.length;j++)if(!U[i].pass&&!U[j].pass&&!U[i].void&&!U[j].void&&!((U[i].thru||0)>S.t)&&!((U[j].thru||0)>S.t))touch(U[i],U[j]);
   for(const c of cs){const{a,b}=c;c.ax=c.x-a.x;c.ay=c.y-a.y;c.bx=b?c.x-b.x:0;c.by=b?c.y-b.y:0;
     const vax=a.vx-(a.w||0)*c.ay,vay=a.vy+(a.w||0)*c.ax,vbx=b?b.vx-(b.w||0)*c.by:0,vby=b?b.vy+(b.w||0)*c.bx:0,vn=(vbx-vax)*c.nx+(vby-vay)*c.ny;c.vn=-vn;
     if(c.vn>.7){if(a.sleep)wake(a);if(b&&b.sleep)wake(b)}
@@ -238,9 +238,9 @@ function hurt(S,f,dmg,info){
   /* a Stand already standing in front catches part of what comes by hand, if its grades are up to it */
   else if(a&&a!==f&&info.front&&f.front>.7&&!f.kit.ownCover&&!info.through&&/^(punch|barrage|hammer|medium|longarm|weapon|orb|ora|touch)$/.test(info.kind)&&S.rand()<clamp((.1+.2*f.acc+.16*f.smart)*clamp(melee(S,f)/melee(S,a),.55,1.5),.04,.6)){dmg=(dmg-ex)*.6+ex;info.stun=floor(info.stun*.7);info.soak=.4;bump(f,'cover')}
   {const was=dmg;if(f.req?.struck)dmg=f.req.struck(S,f,dmg,info,a);if(f.kit.struck&&dmg>0)dmg=f.kit.struck(S,f,dmg,info);ex=was>0?ex*dmg/was:0}
-  /* long beatings weaken, so nobody is ever beaten from full to nothing in one go */
   const c=f.chain;if(S.t-c.t>34)c.d=0;c.t=S.t;
-  let own=dmg-ex;/* force given back is not part of a beating: all of it arrives */if(!S.train){if(c.d>f.maxhp*.22)own*=.4;own=min(own,max(0,f.maxhp*.33-c.d))}c.d+=own;dmg=own+ex;
+  /* every blow lands whole, however long the beating (the user's rule: a big enough move is allowed to end it) */
+  c.d+=dmg-ex;
   if(!S.train)f.hp-=dmg;bump(f,'taken',dmg);if(a&&a!==f)bump(a,'dealt',dmg);else bump(f,'self',a===f?dmg:0);if(info.kind==='place')bump(f,'place',dmg);
   if(info.stun&&f.calm<=0&&!(f.act&&(f.act.solid||(f.act.steady&&info.stun<12)))){f.stun=max(f.stun,floor(info.stun*f.stunK));drop(S,f,info)}
   if(info.launch){const k=info.launch*f.knock;f.vx=info.dx*k;f.vy=info.dy*k;f.launched=info.launch>9?60:0;f.hang=0}
@@ -298,6 +298,8 @@ function blast(S,x,y,R,d,by,o={}){ev(S,{e:'blast',x,y,by,R});const a=S.F[by];for
 function contact(S,c){
   let{a,b}=c,nx=c.nx,ny=c.ny;const v=c.vn;
   if(b&&b.user&&!a.user){[a,b]=[b,a];nx=-nx;ny=-ny}
+  /* someone flung past through rings goes by, not into, the other */
+  if(a.user&&b&&b.user&&((a.thru||0)>S.t||(b.thru||0)>S.t))return;
   if(a.user&&b&&b.user){if(v>4){ev(S,{e:'knock',x:c.x,y:c.y,v});
    /* the users themselves run into each other: this, and not being thrown about, is what their strength is for */
    if(a.side!==b.side&&!S.clash&&S.t>S.bodyT&&a.hang<=0&&b.hang<=0&&!S.over){S.bodyT=S.t+45;for(const f of[a,b]){const o=f===a?b:a,k=f===a?-1:1,q=o.str/f.str;f.vx+=nx*k*3.2*q;f.vy+=ny*k*3.2*q;f.lastBy=o.i;hurt(S,f,7*o.str*o.str,{by:o.i,kind:'body',x:c.x,y:c.y,dx:nx*k,dy:ny*k,force:.15});bump(o,'body')}}

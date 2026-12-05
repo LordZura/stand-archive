@@ -8,7 +8,7 @@ const MENU_ROOMS=()=>{const n=all().length,m=users().length,ch=chaptersOf().leng
     {h:'duel',k:'duel',t:'Duel',j:'決闘',d:'Pick two, pick a room',on:view.name==='duel'&&!/^#duel\/(road|legends|cup)/.test(location.hash)},
     {h:'story',k:'story',t:'Story',j:'物語',d:ch?ch+(ch===1?' chapter':' chapters'):'Write the first chapter',on:/^story/.test(view.id)}],
   small:[
-    ['duel/road','The Road','旅路'],['duel/legends','Legends','伝説'],['duel/cup','Tournament','大会'],['records','Records','戦績'],
+    ['duel/road','The Road','旅路'],['duel/legends','Legends','伝説'],['duel/cup','Tournament','大会'],['records','Records','戦績'],['duel/online','Fight online','対戦'],
     ['timeline','Timeline','年表'],n>1&&['compare','Compare','比較'],m>1&&['board','Relationships','相関図'],['guide','Guide','手引'],
     store.owner&&['inbox','Requests','依頼'],store.owner&&['new','Manifest a Stand','現'],store.owner&&['newuser','Add a Stand User','人']].filter(Boolean).map(([h,t,j])=>({h,t,j,on:location.hash.slice(1).split('/').slice(0,h.split('/').length).join('/')===h}))}};
 function menuFill(c,{laptop}={}){const R=MENU_ROOMS();

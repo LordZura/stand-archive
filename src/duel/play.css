@@ -36,3 +36,6 @@
 .vs-tip{position:absolute;left:50%;top:112px;transform:translateX(-50%);z-index:8;display:grid;gap:4px;padding:10px 14px;background:rgba(18,10,24,.85);border-left:4px solid var(--gold,#ffc21a);color:var(--paper);font:600 13px/1.3 system-ui,sans-serif;pointer-events:none;transition:opacity .6s;max-width:min(560px,80vw)}
 .vs-tip b{color:var(--gold,#ffc21a)}
 .vs-tip.off{opacity:0}
+/* on a phone the challenge screen's top bar is hidden: the two ways to play yourself sit beside the menu button */
+.vk-mine{display:none}
+@media (max-width:700px){.vk-mine{display:flex;position:absolute;z-index:8;top:88px;left:66px;gap:6px}.vk-mine .slab{font-size:.95rem;padding:.4em .75em;min-height:38px}}

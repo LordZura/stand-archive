@@ -23,7 +23,7 @@
 .vs.play.touch .vs-slots,.vs.play.touch .vs-keys{display:none}
 .vs-tb button{position:absolute;z-index:7;width:calc(60px*var(--s));height:calc(60px*var(--s));margin:calc(-30px*var(--s)) 0 0 calc(-30px*var(--s));border-radius:50%;border:3px solid var(--paper);background:rgba(18,10,24,.72);color:var(--paper);overflow:hidden;padding:0;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 .vs-tb button.big{width:calc(78px*var(--s));height:calc(78px*var(--s));margin:calc(-39px*var(--s)) 0 0 calc(-39px*var(--s))}
-.vs-tb button b{position:relative;z-index:1;font:400 calc(12px*var(--s))/1 "League Gothic",sans-serif;letter-spacing:.03em;display:block;padding:0 3px;overflow-wrap:anywhere}
+.vs-tb button b{position:relative;z-index:1;font:400 calc(12px*var(--s))/1 "League Gothic",sans-serif;letter-spacing:.03em;display:block;padding:0 2px;letter-spacing:.01em}
 .vs-tb button i{position:absolute;inset:0;background:rgba(255,255,255,.3);transform-origin:bottom;transform:scaleY(0)}
 .vs-tb button.no{opacity:.45}
 .vs-tb button.on{border-color:var(--gold,#ffc21a);background:rgba(255,194,26,.35)}
@@ -39,3 +39,6 @@
 /* on a phone the challenge screen's top bar is hidden: the two ways to play yourself sit beside the menu button */
 .vk-mine{display:none}
 @media (max-width:700px){.vk-mine{display:flex;position:absolute;z-index:8;top:88px;left:66px;gap:6px}.vk-mine .slab{font-size:.95rem;padding:.4em .75em;min-height:38px}}
+/* while playing, the page takes no browser gestures (no double-tap zoom, no pinch, no scrolling) */
+html.playing,html.playing body{touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html.playing .vs-end,html.playing .ol-over{touch-action:manipulation;-webkit-user-select:auto;user-select:auto}

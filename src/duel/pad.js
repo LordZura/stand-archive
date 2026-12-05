@@ -13,7 +13,12 @@ function padOn(g){const P=DuelPilot,h=g.pad={keys:new Set(),mb:0,cx:0,cy:0,seen:
   md=e=>{if(e.pointerType==='touch'||e.target.closest?.('.vs-ctl,.vs-end,.vs-keys button,.vs-set'))return;h.cx=e.clientX;h.cy=e.clientY;h.seen=true;h.mb|=1<<e.button;if(e.button)e.preventDefault()},
   mu=e=>{if(e.pointerType!=='touch')h.mb&=~(1<<e.button)},cm=e=>e.preventDefault(),blur=()=>{h.keys.clear();h.mb=0;h.wheel=null};
  addEventListener('keydown',kd,true);addEventListener('keyup',ku);addEventListener('pointermove',mm);addEventListener('pointerdown',md);addEventListener('pointerup',mu);g.root.addEventListener('contextmenu',cm);addEventListener('blur',blur);
- g.padOff=()=>{h.T?.off();removeEventListener('keydown',kd,true);removeEventListener('keyup',ku);removeEventListener('pointermove',mm);removeEventListener('pointerdown',md);removeEventListener('pointerup',mu);removeEventListener('blur',blur)};
+ /* no zooming while playing (iPhone zooms on a quick second tap, and on pinches): undone on leaving */
+ const vp=document.querySelector('meta[name=viewport]'),vp0=vp?.content;if(vp&&!/user-scalable/.test(vp0))vp.content=vp0+',maximum-scale=1,user-scalable=no';document.documentElement.classList.add('playing');
+ let tapT=-1e9;const te=e=>{if(e.timeStamp-tapT<380&&!e.target.closest?.('.vs-end,.ol-over'))e.preventDefault();tapT=e.timeStamp},gs=e=>e.preventDefault();
+ addEventListener('touchend',te,{passive:false});addEventListener('gesturestart',gs,{passive:false});addEventListener('dblclick',gs,{passive:false});
+ const unzoom=()=>{if(vp)vp.content=vp0;document.documentElement.classList.remove('playing');removeEventListener('touchend',te);removeEventListener('gesturestart',gs);removeEventListener('dblclick',gs)};
+ g.unzoom=unzoom;g.padOff=()=>{unzoom();h.T?.off();removeEventListener('keydown',kd,true);removeEventListener('keyup',ku);removeEventListener('pointermove',mm);removeEventListener('pointerdown',md);removeEventListener('pointerup',mu);removeEventListener('blur',blur)};
  g.root.classList.add('play');
  /* every step, what the hands are doing goes on the tape before the fight reads it */
  g.pre=S=>P.put(g.play.tape,g.play.i,S.t+1,padRead(g));
@@ -107,7 +112,7 @@ function padReadTouch(g){const P=DuelPilot,B=P.B,h=g.pad,T=h.T,f=padMe(g),o=f.o;
  h.aimW=w;if(g.phase!=='fight'||g.paused)return{mx:0,my:0,ax:w.x,ay:w.y,b:0,sel:h.sel};
  return{mx,my,ax:w.x,ay:w.y,b,sel:h.sel}}
 /* the buttons: the Stand's own moves round the corner, the plain ones nearest the thumb */
-function padButtons(g){const e=$('.vs-tb',g.root),K=padKit(g),f=padMe(g),h=g.pad;if(!e)return;const fist=padFist(g),own=(K?.slots?K.slots(f):[]).map(q=>({k:q[0]==='E'?'use':'a'+q[0],n:q[1],cd:q[2],ok:q[3]})),base=[{k:'dodge',n:'DODGE',cd:'dodge',big:1},{k:'guard',n:'GUARD',cd:'guard'},...(fist?[{k:'grab',n:'THROW',cd:'throw'}]:[])],L=[...base,...own],key=L.map(q=>q.k+q.n).join();
+function padButtons(g){const e=$('.vs-tb',g.root),K=padKit(g),f=padMe(g),h=g.pad;if(!e)return;const fist=padFist(g),own=(K?.slots?K.slots(f):[]).map(q=>({k:q[0]==='E'?'use':'a'+q[0],n:q[1],cd:q[2],ok:q[3]})),base=[{k:'dodge',n:'DODGE',cd:'dodge',big:1},{k:'guard',n:'GUARD',cd:'guard'},...(fist?[{k:'grab',n:'THROW',cd:'throw'}]:[])],L=[...base,...own],key=L.map(q=>q.k+q.n).join()+'|'+innerWidth+'x'+innerHeight;/* turning the phone lays them out again */
  if(e.dataset.k!==key){e.dataset.k=key;const W=innerWidth,H_=innerHeight,s=Math.max(.72,Math.min(1,H_/420)),cx=W-62*s,cy=H_-58*s;
   e.innerHTML=L.map((q,n)=>{let x=cx,y=cy;if(n){const ring=n<=3?0:1,m=ring?n-4:n-1,c=ring?Math.max(1,L.length-4):Math.min(3,L.length-1),R=(ring?172:98)*s,a=Math.PI*(1+.5*(c>1?m/(c-1):.5));x=cx+Math.cos(a)*R;y=cy+Math.sin(a)*R}
    return`<button type="button" data-k="${q.k}" class="${q.big?'big':''}" style="left:${Math.round(x)}px;top:${Math.round(y)}px;--s:${s}"><b>${esc(q.n)}</b><i></i></button>`}).join('')}
@@ -123,4 +128,4 @@ const canPlay=p=>!!p&&!isLegend(p)&&!isDummy(p)&&!p.s.beast&&!p.s.modes&&ready(p
 const playLink=(me,it,pl,seed=Math.floor(Math.random()*4294967295))=>`duel/play/${pid(me)}/${pid(it)}/${pl}/${(seed>>>0).toString(36)}`;
 function playRoute(m){const P=q=>{const[s,u]=q.split('~');return pair(s,u)},a=P(m[1]),b=P(m[2]);if(!canPlay(a)||!b||isLegend(b)||!D.places[m[3]])return old(null,null,null,null,'This practice room cannot be found');
  document.title=`${a.s.name} (you) vs ${b.s.name} · Stand Archive`;const tape={};return fight({a,b,place:m[3],seed:m[4]?parseInt(m[4],36)>>>0:Math.floor(Math.random()*4294967295),play:true,extra:{ctl:[0],tape}})}
-function padEnd(g){if(g.net)return olEnd(g);const[a,b]=g.pl,pl=g.cfg.place,other=pickOf(D.open().filter(k=>k!==pl));return`<a class="slab big" id="vagain" href="#${playLink(a,b,pl)}">Again</a><a class="slab plain" href="#${playLink(a,b,other)}">Another place</a>${canPlay(b)&&a.s.id!==b.s.id?`<a class="slab plain" href="#${playLink(b,a,pl)}">Play as ${esc(b.s.name)}</a>`:''}`}
+function padEnd(g){g.unzoom?.();/* the end screen scrolls and zooms like any page */if(g.net)return olEnd(g);const[a,b]=g.pl,pl=g.cfg.place,other=pickOf(D.open().filter(k=>k!==pl));return`<a class="slab big" id="vagain" href="#${playLink(a,b,pl)}">Again</a><a class="slab plain" href="#${playLink(a,b,other)}">Another place</a>${canPlay(b)&&a.s.id!==b.s.id?`<a class="slab plain" href="#${playLink(b,a,pl)}">Play as ${esc(b.s.name)}</a>`:''}`}

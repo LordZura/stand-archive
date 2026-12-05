@@ -1,31 +1,34 @@
 /* ===== PARALLAX: nothing has to arrive where it was going ===== */
 (D=>{
 const{begin,ready,spend,bump,check,ev,gapTo,threat,len,norm,turn}=D;
-const R=5,RR=1.12,LIFE=300,HAND=.36,FIT=b=>Math.max(.5,Math.min(1.22,b*1.3+.3));
+const R=5,RR=1.12,DIV=1.75,LIFE=300,HAND=.36,FIT=b=>Math.max(.5,Math.min(1.22,b*1.3+.3));
 /* can it read this fist in time? precision and wits against the other's speed and power */
 function odds(S,f,o,hard=1){const k=.34+.95*(f.acc-.76)+.5*(f.smart-.64)+.55*(f.spd-o.spd)+.22*(D.melee(S,f)/D.melee(S,o)-1)+.1*f.front+(f.awake>0?.1:0);return D.clamp(k*hard,.04,.8)}
 const tired=f=>f.energy<3||f.bound>0;
-function turned(S,f,o,x,y,dmg,info){const d=norm(o.x-f.x,o.y-f.y);spend(f,info.cost||2.4);bump(f,'refract');bump(f,'refract:fist');bump(f,'ring');ev(S,{e:'mini',i:f.i,x,y,dx:d[0],dy:d[1],big:!!info.big});o.lastBy=f.i;const was=o.calm;if(!info.big)o.calm=Math.max(o.calm,1);D.hurt(S,o,dmg,{by:f.i,kind:'ownfist',x:o.x-d[0]*.6,y:o.y-d[1]*.6,dx:d[0],dy:d[1],stun:info.stun||0,launch:info.launch||0,force:info.force||.2});if(!info.big)o.calm=was;return true}
+function turned(S,f,o,x,y,dmg,info){const d=norm(o.x-f.x,o.y-f.y);spend(f,info.cost||2.4);bump(f,'refract');bump(f,'refract:fist');bump(f,'ring');ev(S,{e:'mini',i:f.i,x,y,dx:d[0],dy:d[1],big:!!info.big});o.lastBy=f.i;const was=o.calm;if(!info.big)o.calm=Math.max(o.calm,1);D.hurt(S,o,dmg*(o.awake>0?o.awakeK:1),{dk:o.dealK,by:f.i,kind:'ownfist',x:o.x-d[0]*.6,y:o.y-d[1]*.6,dx:d[0],dy:d[1],stun:info.stun||0,launch:info.launch||0,force:info.force||.2});if(!info.big)o.calm=was;return true}
 /* a ring on the line the thing is travelling, turned so that what leaves heads the given way */
 function ring(S,f,x,y,ix,iy,ex,ey,why,size){const k=f.k;if(k.rings.length>=3)return null;const d=len(x-f.sx,y-f.sy);if(d>R){x=f.sx+(x-f.sx)*R/d*.999;y=f.sy+(y-f.sy)*R/d*.999}
  const e=turn(ex,ey,(S.rand()+S.rand()-1)*f.err*.8);let nx=ix+e[0],ny=iy+e[1];if(nx*nx+ny*ny<.25){nx=ix;ny=iy}const n=norm(nx,ny);
- /* one of the three that are really there */const r={cz:f.cz||null,id:++S.nid,n:[0,1,2].find(q=>!k.rings.some(z=>z.n===q)),x,y,nx:n[0],ny:n[1],ex:e[0],ey:e[1],t:LIFE,r:size||RR,why,born:S.t};k.rings.push(r);spend(f,9);f.cd.ring=f.awake>0?54:108;bump(f,'ring');bump(f,'ring:'+why);
+ /* one of the three that are really there */const r={cz:f.cz||null,id:++S.nid,n:[0,1,2].find(q=>!k.rings.some(z=>z.n===q)),x,y,nx:n[0],ny:n[1],ex:e[0],ey:e[1],t:LIFE,r:size||RR,why,born:S.t};k.rings.push(r);spend(f,9);bump(f,'ring');bump(f,'ring:'+why);
  check(S,k.rings.length<=3,'four planes');check(S,len(x-f.sx,y-f.sy)<=R+.01,'plane past 5 m');ev(S,{e:'ring',i:f.i,x,y,nx:n[0],ny:n[1],ex:e[0],ey:e[1],why});return r}
 const pop=(S,f,r,why)=>{f.k.rings=f.k.rings.filter(q=>q!==r);ev(S,{e:'ringEnd',i:f.i,x:r.x,y:r.y,why})};
 /* where to send it: at the other one, if it can get there */
 function toward(S,f,x,y,o,sp){const t=len(o.x-x,o.y-y)/Math.max(5,sp);const d=norm(o.x+o.vx*t*.7-x,o.y+o.vy*t*.7-y-.5*D.G*t*t);return d}
+/* two sides. In through the front: it leaves the way the ring was set, just as fast. In through the back: it carries on the way it was going, twice as fast */
+const BOOST=2;
 function cross(S,f,r,b,x0,y0,x1,y1,size,mover){
  const s0=(x0-r.x)*r.nx+(y0-r.y)*r.ny,s1=(x1-r.x)*r.nx+(y1-r.y)*r.ny;if(s0*s1>0||s0===s1)return;const t=s0/(s0-s1),px=x0+(x1-x0)*t,py=y0+(y1-y0)*t,off=Math.abs((px-r.x)*-r.ny+(py-r.y)*r.nx);
  if(off>r.r)return;const v0=len(b.vx,b.vy);if(v0<1.2)return; // it has to be moving
  if(off+size*.55>Math.max(r.r,size*.8)*1.12){ev(S,{e:'rim',i:f.i,x:px,y:py});bump(f,'rim');return}
- if(S.rand()<Math.max(0,size/RR-.42)*.85){ev(S,{e:'tooBig',i:f.i,x:px,y:py});bump(f,'tooBig');pop(S,f,r,'strain');return}
- b.vx=r.ex*v0;b.vy=r.ey*v0;b.x=px+r.ex*.05;b.y=py+r.ey*.05;check(S,Math.abs(len(b.vx,b.vy)-v0)<1e-6*Math.max(1,v0),'refraction changed speed');
+ if(S.rand()<Math.max(0,size/Math.max(RR,r.r)-.42)*.85){ev(S,{e:'tooBig',i:f.i,x:px,y:py});bump(f,'tooBig');pop(S,f,r,'strain');return}
+ const back=s0>0;if(back){const d=norm(b.vx,b.vy);b.vx*=BOOST;b.vy*=BOOST;b.x=px+d[0]*.05;b.y=py+d[1]*.05}
+ else{b.vx=r.ex*v0;b.vy=r.ey*v0;b.x=px+r.ex*.05;b.y=py+r.ey*.05;check(S,Math.abs(len(b.vx,b.vy)-v0)<1e-6*Math.max(1,v0),'refraction changed speed')}
  if(mover==='thing'){D.verts(b);b.owner=f.i;b.ownT=S.t-6;b.fly=0;b.refr=S.t}
- else{b.hang=0;b.refr=S.t;if(f.cz){b.flung={cz:f.cz,t:S.t};b.lastBy=f.i}}
- bump(f,'refract');bump(f,'refract:'+mover);ev(S,{e:'refract',i:f.i,x:px,y:py,ex:r.ex,ey:r.ey,nx:r.nx,ny:r.ny,what:mover==='thing'?b.type:mover,v:v0});pop(S,f,r,'used')}
+ else{b.hang=0;b.refr=S.t;if(f.cz&&b!==f){b.flung={cz:f.cz,t:S.t};b.lastBy=f.i}}
+ bump(f,'refract');bump(f,'refract:'+mover);if(back)bump(f,'boost');const go=back?norm(b.vx,b.vy):[r.ex,r.ey];ev(S,{e:'refract',i:f.i,x:px,y:py,ex:go[0],ey:go[1],nx:r.nx,ny:r.ny,what:mover==='thing'?b.type:mover,v:v0,back});pop(S,f,r,'used')}
 D.kit('parallax',{id:'parallax',temper:.05,
  init(S,f){f.k={rings:[],line:null,px:new Map(),lost:0}},
- step(S,f,o){const k=f.k;for(const r of[...k.rings]){r.t--;check(S,r.t>=0,'plane age');if(r.t<=0)pop(S,f,r,'time')}
+ step(S,f,o){const k=f.k;for(const r of[...k.rings]){r.t--;check(S,r.t>=0,'plane age');if(r.t<=0)pop(S,f,r,'time');/* a hand ring stays at the hand */else if(r.why==='fist'){if(r.ox==null){r.ox=r.x-f.x;r.oy=r.y-f.y}r.x=f.x+r.ox;r.y=f.y+r.oy}}
   /* Afterline: one moving subject at a time, and only while it really moves */
   const L=k.line;if(L){const b=L.foe?o:S.obs.find(q=>q.id===L.id),v=b?len(b.vx,b.vy):0;if(!b||b.dead||b.held>=0||v<1.5||--L.t<=0){k.line=null;k.lost=20;ev(S,{e:'lineEnd',i:f.i})}
    else{const n=norm(b.vx,b.vy),c=n[0]*L.dx+n[1]*L.dy;if(c<.62){L.sure=0;k.lost=12;ev(S,{e:'lineLost',i:f.i,x:b.x,y:b.y});bump(f,'lineLost')}else L.sure=Math.min(1,L.sure+.06);L.dx=n[0];L.dy=n[1];L.x=b.x;L.y=b.y;L.v=v}}
@@ -37,19 +40,23 @@ D.kit('parallax',{id:'parallax',temper:.05,
  /* after everything has moved: what went through a ring? */
  after(S,f,o){const k=f.k;if(k.rings.length){for(const r of[...k.rings]){if(!k.rings.includes(r))continue;
    for(const b of S.obs){if(b.dead||b.fix||b.held>=0||b.stuck>0||b.sleep||b.rope)continue;const p=k.px.get(b.id);if(p&&k.rings.includes(r))D.under(S,r.cz,()=>cross(S,f,r,b,p[0],p[1],b.x,b.y,b.br,'thing'))}
-   const p=r.r>.95&&k.px.get('foe');if(p&&k.rings.includes(r)&&!(o.act&&o.act.n==='clash'))D.under(S,r.cz,()=>cross(S,f,r,o,p[0],p[1],o.x,o.y,o.r,'foe'))}}
-  k.px.clear();if(k.rings.length||k.line){for(const b of S.obs)if(!b.sleep)k.px.set(b.id,[b.x,b.y]);k.px.set('foe',[o.x,o.y])}},
+   if(r.r>.95)for(const q of S.U){if(q.out||!k.rings.includes(r)||(q.act&&q.act.n==='clash'))continue;const p=k.px.get('u'+q.i);if(p)D.under(S,r.cz,()=>cross(S,f,r,q,p[0],p[1],q.x,q.y,q.r,q===f?'self':q.side===f.side?'friend':'foe'))}}}
+  k.px.clear();if(k.rings.length||k.line){for(const b of S.obs)if(!b.sleep)k.px.set(b.id,[b.x,b.y]);for(const q of S.U)k.px.set('u'+q.i,[q.x,q.y])}},
  /* a single punch can be sent back out of the ring */
  parry(S,f,o,a){const k=f.k,pr=a._ring,set=pr&&k.rings.includes(pr);if(!set&&(k.rings.length>=3||tired(f)||!ready(f,'fistring')))return false;
   if(a.kind==='orb'){if(S.rand()>odds(S,f,o,.55))return false;f.cd.fistring=70;spend(f,6);bump(f,'refract');ev(S,{e:'mini',i:f.i,x:a.x,y:a.y,dx:a.dx,dy:a.dy,big:true});return true}
-  if(S.rand()>odds(S,f,o,(set?1.75:.85)*(a.hard||1)*(a.obj?.6:1)*(a.kind==='hammer'?.8:1))){if(set)pop(S,f,pr,'strain');bump(f,'parryMiss');ev(S,{e:'missring',i:f.i,x:f.x+f.face,y:f.y});return false}
+  if(!(set&&pr.why==='fist')&&S.rand()>odds(S,f,o,(set?1.75:.85)*(a.hard||1)*(a.obj?.6:1)*(a.kind==='hammer'?.8:1))){if(set)pop(S,f,pr,'strain');bump(f,'parryMiss');ev(S,{e:'missring',i:f.i,x:f.x+f.face,y:f.y});return false}
   f.cd.fistring=34;const extra=o.kit.release?.(S,o,a)||0;if(extra)o.kit.landed?.(S,o,true);
   if(!set)return turned(S,f,o,f.x+f.face*1,f.y-.1,a.dmg+extra,{big:true,stun:a.stun??11,launch:a.launch||0,force:.55,cost:6});pop(S,f,pr,'used');const d=norm(o.x-f.x,o.y-f.y);bump(f,'refract');bump(f,'refract:fist');ev(S,{e:'refract',i:f.i,x:pr.x,y:pr.y,ex:d[0],ey:d[1],nx:pr.nx,ny:pr.ny,what:'fist',v:10});
-  o.lastBy=f.i;D.hurt(S,o,a.dmg+extra,{cz:pr.cz,by:f.i,kind:'ownfist',x:o.x-d[0]*.6,y:o.y-d[1]*.6,dx:d[0],dy:d[1],stun:a.stun??11,launch:a.launch||0,force:.5});return true},
+  o.lastBy=f.i;D.hurt(S,o,a.dmg*(o.awake>0?o.awakeK:1)+extra,{dk:o.dealK,cz:pr.cz,by:f.i,kind:'ownfist',x:o.x-d[0]*.6,y:o.y-d[1]*.6,dx:d[0],dy:d[1],stun:a.stun??11,launch:a.launch||0,force:.5});return true},
+ /* its own fist out through the back of a hand ring: twice as fast at the end, so twice as hard, and the body goes with it */
+ swing(S,f,a,o,d){const k=f.k,r=k.rings.find(r=>r.why==='fist'&&len(r.x-f.x,r.y-f.y)<2.6&&((r.x-f.x)*d[0]+(r.y-f.y)*d[1])>0);if(!r||a.ringed)return;
+  a.ringed=true;a.dmg*=BOOST;a.reach+=1.4;pop(S,f,r,'used');f.hang=0;f.vx=d[0]*15;f.vy=d[1]*15-1;f.launched=Math.max(f.launched,22);f.stun=Math.max(f.stun,14);
+  bump(f,'refract');bump(f,'boost');bump(f,'ringPunch');ev(S,{e:'refract',i:f.i,x:r.x,y:r.y,ex:d[0],ey:d[1],nx:r.nx,ny:r.ny,what:'fist',v:15,back:true})},
  /* in the middle of a rush: a ring no bigger than a hand, one fist at a time */
  parryFist(S,f,o,x,y,dmg){if(!ready(f,'fistring')||f.k.rings.length>=3||tired(f))return false;if(S.rand()>odds(S,f,o,.5))return false;f.cd.fistring=f.awake>0?3:6;return turned(S,f,o,x,y,dmg,{})},
  clashTick(S,f,o,c){if(c.t%20!==9||tired(f)||S.rand()>odds(S,f,o,.8))return 0;turned(S,f,o,c.x,c.y,7.1*o.pw,{});return .07},
- /* somebody else to watch */turned(S,f){f.k.px.delete('foe');if(f.k.line&&f.k.line.foe)f.k.line=null},
+ /* somebody else to watch */turned(S,f){if(f.k.line&&f.k.line.foe)f.k.line=null},
  leave(S,f,soft){if(soft){f.k.rings=[];f.k.line=null;f.k.px.clear()}},
  mood:(S,f)=>(ready(f,'ring')?.12:-.12)+(f.energy<14?-.35:0),
  awaken(S,f){f.cd.ring=0},
@@ -71,9 +78,9 @@ D.kit('parallax',{id:'parallax',temper:.05,
    do(S,f,o){f.cd.divert=200;const n=norm(o.vx,o.vy),q=.2,x=o.x+o.vx*q,y=o.y+o.vy*q;
     /* at the nastiest thing near, else straight into the floor */
     let ex=n[0]*.25,ey=1;let best=0;for(const b of S.obs){if(b.dead||b.held>=0)continue;const s=(b.sharp*2+Math.abs(b.heat)*1.5+(b.fix?1:0)+(b.m>8?1:0))/(1+len(b.x-x,b.y-y)*.3);if(s>best&&len(b.x-x,b.y-y)<6){best=s;ex=b.x-x;ey=b.y-y}}
-    const e=norm(ex,ey);ring(S,f,x,y,n[0],n[1],e[0],e[1],'divert')}}]});
+    const e=norm(ex,ey);ring(S,f,x,y,n[0],n[1],e[0],e[1],'divert',DIV)}}]});
 /* for a person at the controls (pilots/parallax.js) */
-D.plx={ring,pop,toward,R,RR,HAND,FIT};
+D.plx={ring,pop,toward,R,RR,DIV,HAND,FIT};
 })(DuelSim);
 /*SHOW*/
 (globalThis.DuelLook=globalThis.DuelLook||{}).parallax={text:'yy1whh',orbit:true,faces:1,face:[.557,.095,.19],calls:['Refraction','Afterline'],kj:['屈折','残線'],frames:['lens','split','strip'],fist:['#fbf1d8','#e9d9ad'],hint:{x:0,y:0,w:311,h:596},
@@ -94,7 +101,7 @@ D.plx={ring,pop,toward,R,RR,HAND,FIT};
    x.rotate(Math.atan2(L.dy,L.dx));A.poly2(x,[[z*.9,-.17],[n,-.015],[n,.015],[z*.9,.17]]);x.globalAlpha=al*.45;x.fillStyle=col;x.fill();x.fillStyle='#fff';for(let q=z+(t*5%.9);q<n;q+=.9){const k=1-q/n;x.globalAlpha=al*Math.min(1,k*1.6);A.poly2(x,[[q-.14,-.22*k-.05],[q+.2,0],[q-.14,.22*k+.05],[q-.02,0]]);x.fill()}x.restore()}
   f.k.rings.forEach((r,i)=>{const age=(S.t-r.born)/60,k=Math.min(1,age*7),e=1-Math.pow(1-k,3),sq=.36,ang=Math.atan2(r.ny,r.nx);x.save();x.translate(r.x,r.y);
    x.globalAlpha=r.t<40?r.t/40:1;x.save();x.rotate(ang);x.scale(sq,1);
-   x.fillStyle='rgba(110,255,190,.26)';x.beginPath();x.arc(0,0,r.r*e,0,A.TAU);x.fill();x.strokeStyle='rgba(230,255,240,.75)';x.lineWidth=.04;x.beginPath();for(let q=-2;q<3;q++){x.moveTo(-r.r*.7*e,q*.28+Math.sin(t*5+q)*.07);x.quadraticCurveTo(0,q*.28-.14,r.r*.7*e,q*.28+Math.cos(t*4+q)*.07)}x.stroke();
+   x.fillStyle='rgba(110,255,190,.26)';x.beginPath();x.arc(0,0,r.r*e,0,A.TAU);x.fill();x.strokeStyle='#ff9a3a';x.lineWidth=.07;x.beginPath();x.arc(0,0,r.r*e,-Math.PI/2,Math.PI/2);x.stroke();x.strokeStyle='rgba(230,255,240,.75)';x.lineWidth=.04;x.beginPath();for(let q=-2;q<3;q++){x.moveTo(-r.r*.7*e,q*.28+Math.sin(t*5+q)*.07);x.quadraticCurveTo(0,q*.28-.14,r.r*.7*e,q*.28+Math.cos(t*4+q)*.07)}x.stroke();
    x.restore();
    /* which way it will leave */
    const a2=Math.atan2(r.ey,r.ex);x.rotate(a2);x.globalAlpha*=.5+.4*Math.sin(t*10);x.fillStyle='#ffe14a';for(let q=0;q<3;q++){const X=.5+q*.36+(t*1.2%.36);A.poly2(x,[[X,-.14],[X+.2,0],[X,.14],[X+.07,0]]);x.fill()}x.restore()})}};

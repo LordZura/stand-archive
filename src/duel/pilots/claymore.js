@@ -3,7 +3,7 @@
 (D=>{const P=DuelPilot,B=P.B,{ready,begin}=D,C=D.clay;
 const mold=(S,f,form,t)=>C.mold(S,f,form,t);
 P.kit('claymore',{
- keys:[['1','Spike: goes through a guard'],['2','Long arm: reaches further'],['3','Harden: wrapped in clay, keeps more'],['4','Pound: a wave all round you, spends a stored blow']],
+ keys:[['1','Spike: goes through a guard'],['2','Long arm: reaches further'],['3','Harden: wrapped in clay, nothing gets through'],['4','Pound: a wave all round you, spends a stored blow']],
  slots:f=>[['1','SPIKE','spike'],['2','LONG ARM','longarm'],['3','HARDEN','harden'],['4','POUND','pound',()=>f.k.ch.length>0]],
  strike(S,f,o,t){const n=f.k.ch.length;
   if(t===0)return{plain:true};

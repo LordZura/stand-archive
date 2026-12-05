@@ -1,6 +1,7 @@
 /* ===== CLAYMORE: takes the blow, keeps it, gives exactly that back on top of its own ===== */
 (D=>{
 const{begin,ready,spend,bump,check,ev,gapTo,threat,len,melee}=D;
+const WRAP=.8; // wrapped in clay, a blow it cannot keep still lands a fifth softer
 const CAP=3,LIFE=600,OVER=115,KEEP=.9,LEAST=7; // what it stores it does not feel, and it never weakens a blow it does not store. A tenth always gets through
 const store=(S,f,e,x,y)=>{const k=f.k;if(k.ch.length>=CAP){/* full: only a harder blow can take the weakest one's place */const w=k.ch.reduce((a,b)=>b.e<a.e?b:a);if(w.e>=e)return;k.lost+=w.e;k.ch=k.ch.filter(c=>c!==w)}
  k.ch.push({e,t:LIFE});bump(f,'charge');ev(S,{e:'charge',i:f.i,n:k.ch.length,d:e,x,y})};
@@ -8,7 +9,8 @@ const store=(S,f,e,x,y)=>{const k=f.k;if(k.ch.length>=CAP){/* full: only a harde
 const flow=(S,f)=>{const k=f.k;if(k.flow>0){const e=k.flow,n=k.ch.length;k.flow=0;if(e<LEAST&&n)k.ch[n-1].e+=e;else store(S,f,e,f.sx,f.sy)}};
 const room=k=>k.ch.length+(k.flow>0?1:0)<CAP;
 /* the only way it ever takes less: what is kept here is exactly what is not felt */
-function keep(S,f,d,x,y,small){const k=f.k,q=d*KEEP,run=small||q<LEAST;if(run?!(k.flow>0||room(k)):!room(k))return 0;k.took+=q;bump(f,'soak');if(run){k.flow+=q;k.flowT=36;if(k.flow>=40)flow(S,f)}else store(S,f,q,x,y);return q}
+/* wrapped in clay (Clay wrap) it keeps all of it: nothing gets through */
+function keep(S,f,d,x,y,small){const k=f.k,q=d*(k.armor>0?1:KEEP),run=small||q<LEAST;if(run?!(k.flow>0||room(k)):!room(k))return 0;k.took+=q;bump(f,'soak');if(run){k.flow+=q;k.flowT=36;if(k.flow>=40)flow(S,f)}else store(S,f,q,x,y);return q}
 /* always one stored blow, whatever the attack: the rest stay for the next ones. Spent only if it really lands */
 function take(S,f,a){const k=f.k,n=k.ch.length;if(!n)return 0;/* a heavy attack spends the biggest, anything else the one that would fade first */const c=n>=3||/^(hammer|finish|pound)$/.test(a.kind)||a.n==='barrage'?k.ch.reduce((p,q)=>q.e>p.e?q:p):k.ch[0];k.ch=k.ch.filter(q=>q!==c);k.out={c,n,kind:a.kind};k.gave+=c.e;return c.e}
 function landed(S,f,ok){const k=f.k,q=k.out;if(!q)return;k.out=null;if(!ok){k.gave-=q.c.e;k.ch.unshift(q.c);if(k.ch.length>CAP){const w=k.ch.reduce((a,b)=>b.e<a.e?b:a);k.lost+=w.e;k.ch=k.ch.filter(c=>c!==w)}return}
@@ -25,19 +27,17 @@ D.kit('claymore',{id:'claymore',temper:.35,ownCover:true,ownGuard:true,
   check(S,k.ch.length<=CAP,'claymore charges');check(S,k.gave+held+k.lost<=k.took+.001,'claymore gave more than it took');for(const c of k.ch)check(S,c.t<=LIFE,'claymore charge age')},
  edge:(S,f)=>(f.k.crack>0?.82:1)*(1+Math.min(3,f.k.ch.length)*.05),
  mood:(S,f)=>f.k.crack>0?-.6:f.k.ch.length*.2+(f.k.ch.some(c=>c.t<200)?.3:0),
- /* the clay stands close: it catches much of what comes from the front, and everything while it guards or wraps itself round its user */
- struck(S,f,d,info){const k=f.k;if(info.kind==='pressure'||info.kind==='burn'||info.kind==='slam')return d;
-  if(k.crack>0)return d*1.12;
-  /* its own fist, turned round, is not somebody else's force */
-  if(info.kind==='ownfist')return d;
+ /* the clay catches whatever hits it, from any side, while it has room; only the floor's heat and pressure, and a cracked body, get past */
+ struck(S,f,d,info){const k=f.k,w=k.armor>0?WRAP:1;if(info.kind==='pressure'||info.kind==='burn'||info.kind==='slam')return d*w;
+  if(k.crack>0)return d*1.12*w;
+  /* every blow, from any side, of any kind, is caught while there is room: the archive says so, and the user wants it exactly so */
   const barr=info.kind==='barrage';
-  if(!(info.blocked||(k.armor>0&&!info.through)||(f.act&&f.act.n==='barrage')||(info.front&&S.rand()<(barr?.5:.38)+.24*f.front+.1*f.smart+.25*(f.acc-.76))))return d;
   if(k.form==='shell'&&info.blocked){k.counter=40;f.think=1;f.cd.punch=0;bump(f,'counter')}
-  if(info.raw>OVER||(k.ch.length>=CAP&&info.raw>95&&S.rand()<.25)){for(const c of k.ch)k.lost+=c.e;k.ch=[];k.lost+=k.flow;k.flow=0;k.crack=info.raw>OVER?300:260;bump(f,'overload');ev(S,{e:'overload',i:f.i,x:info.x,y:info.y});return d*1.1}
-  const q=keep(S,f,d,info.x,info.y,barr);if(!q){/* nowhere left to put it: the whole blow lands */info.full=true;if(!barr)ev(S,{e:'full',i:f.i});return d}
+  if(info.raw>OVER){for(const c of k.ch)k.lost+=c.e;k.ch=[];k.lost+=k.flow;k.flow=0;k.crack=info.raw>OVER?300:260;bump(f,'overload');ev(S,{e:'overload',i:f.i,x:info.x,y:info.y});return d*1.1*w}
+  const q=keep(S,f,d,info.x,info.y,barr);if(!q){/* nowhere left to put it: the whole blow lands */info.full=true;if(!barr)ev(S,{e:'full',i:f.i});return d*w}
   info.soak=q/d;return d-q},
  /* thrown at something hard, the clay gets between and takes that too, if it has somewhere to put it */
- cushion(S,f,d){const k=f.k;if(k.crack>0||S.rand()>.3+.4*f.smart)return d;const q=keep(S,f,d,f.x,f.y);if(q){bump(f,'cushion');mold(S,f,'cushion',26)}return d-q},
+ cushion(S,f,d){const k=f.k,w=k.armor>0?WRAP:1;if(k.crack>0)return d*w;const q=keep(S,f,d,f.x,f.y);if(q){bump(f,'cushion');mold(S,f,'cushion',26);return d-q}return d*w},
  release:(S,f,a)=>a.plain?0:take(S,f,a),landed,
  /* in a clash the stored blows go in one after another */
  clashTick(S,f,o,c){if(!f.k.ch.length||c.t%34!==8)return 0;const e=take(S,f,{kind:'clash',n:'clash'});landed(S,f,true);return Math.min(.8,e/95)},
@@ -46,7 +46,7 @@ D.kit('claymore',{id:'claymore',temper:.35,ownCover:true,ownGuard:true,
   pound:{start(S,f,a){f.cd.pound=420;spend(f,14);ev(S,{e:'call',i:f.i,ab:1,x:f.x,y:f.y})},
    step(S,f,a){const o=D.foe(S,f);f.hang=2;f.tx=f.x+f.face*.6;f.ty=a.t<18?f.y-1.4:f.y+1;f.sk=a.t<18?240:1800;
     if(a.t===21){const R=f.reach+.7,g=gapTo(f,o),near=g<R&&!o.inv,e=near?take(S,f,{kind:'pound'}):0;ev(S,{e:'wave',i:f.i,x:f.x,y:f.y,d:e});
-     if(near){const q=D.norm(o.x-f.x,o.y-f.y);o.lastBy=f.i;landed(S,f,D.hurt(S,o,18*f.pw+e,{extra:e,by:f.i,kind:'release',x:o.x-q[0]*.6,y:o.y-q[1]*.6,dx:q[0],dy:q[1]-.25,stun:14,launch:10+Math.min(6,e/16),force:Math.min(1,.4+e/120)})>0)}
+     if(near){const q=D.norm(o.x-f.x,o.y-f.y);o.lastBy=f.i;landed(S,f,D.hurt(S,o,18*f.pw+e,{by:f.i,kind:'release',x:o.x-q[0]*.6,y:o.y-q[1]*.6,dx:q[0],dy:q[1]-.25,stun:14,launch:10+Math.min(6,e/16),force:Math.min(1,.4+e/120)})>0)}
      D.foe(S,f).kit.dent?.(S,D.foe(S,f),f,f.x,f.y,R,30+e*.6,false);
      for(const b of S.obs){const dx=b.x-f.x,dy=b.y-f.y,l=len(dx,dy);if(b.fix||l>R+.6||!l)continue;D.wake(b);b.stuck=0;b.owner=f.i;b.ownT=S.t-10;const v=Math.min(13,(4+e*.09)/Math.sqrt(.5+b.m*.4));b.vx+=dx/l*v;b.vy+=dy/l*v-2;b.w+=(S.rand()-.5)*10}}
     return a.t>34}},

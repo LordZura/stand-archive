@@ -1,6 +1,7 @@
 /* ===== PARALLAX at the controls. Three rings at most, each within five metres of the Stand; whatever goes through one comes out the way it was set.
    1 Ring: press where it goes, drag the way things should come out, let go (a quick press sends them at the foe). 2 Ring shot: lift something, let go to throw it where you aim; a ring on the way turns it at the foe.
-   3 Divert: a ring in the foe's path that sends them where you aim. 4 Hand ring: just in front of you, toward the aim: a fist that goes in comes back out. Reading fists and rushes stays the Stand's own. ===== */
+   3 Divert: a wide ring just ahead of the foe that sends them where you aim. 4 Hand ring: just in front of you, toward the aim: a fist that goes in always comes back out; your own punch out through its back hits twice as hard and flings you after it.
+   No waiting between rings: three at most, and each lasts until it is used or five seconds pass. Front side turns, back side (orange) doubles the speed. Reading fists and rushes stays the Stand's own. ===== */
 (D=>{const P=DuelPilot,B=P.B,{ready,begin,spend,len,norm,ev,bump}=D,X=D.plx;
 const can=f=>ready(f,'ring')&&f.k.rings.length<3&&f.energy>=9;
 /* where a ring may stand: within reach of the Stand */
@@ -8,7 +9,7 @@ const inReach=(f,x,y)=>{const d=len(x-f.sx,y-f.sy);return d>X.R?[f.sx+(x-f.sx)*X
 /* which way out, from a press and a let-go: a short drag means "at them" */
 function outOf(S,f,o,x,y,ax,ay){const l=len(ax-x,ay-y);return l<.7?X.toward(S,f,x,y,o,12):norm(ax-x,ay-y)}
 P.kit('parallax',{
- keys:[['1 (hold, drag)','Ring: where you press; drag the way things come out'],['2 (hold)','Ring shot: lift, aim, let go'],['3','Divert: send the foe where you aim'],['4','Hand ring: a fist that goes in comes back']],
+ keys:[['1 (hold, drag)','Ring: where you press; drag the way things come out'],['2 (hold)','Ring shot: lift, aim, let go'],['3','Divert: send the foe where you aim'],['4','Hand ring: their fist always comes back; punch through it yourself for double, and you fly with it']],
  slots:f=>[['1','RING','ring',()=>f.k.rings.length<3],['2','RING SHOT','ringshot'],['3','DIVERT','divert'],['4','HAND RING','ring',()=>f.k.rings.length<3]],
  read(S,f,o){const k=f.pk=f.pk||{};if(S.t===f.prs[B.a1]){const[x,y]=inReach(f,f.in.ax,f.in.ay);k.spot={x,y}}
   /* a fist that comes at a hand ring is read with it */
@@ -16,7 +17,7 @@ P.kit('parallax',{
  think(S,f,o){const k=f.pk=f.pk||{};
   const r1=P.up(S,f,B.a1);if(r1&&k.spot){P.done(f,B.a1);if(can(f)){const{x,y}=k.spot,e=outOf(S,f,o,x,y,r1.ax,r1.ay);ev(S,{e:'call',i:f.i,ab:0,soft:1,x,y});X.ring(S,f,x,y,e[0],e[1],e[0],e[1],'deflect',X.RR)}k.spot=null;return true}
   if(P.fresh(S,f,B.a2)&&ready(f,'ringshot')&&ready(f,'throw')&&f.energy>=18){const b=P.grabbable(S,f);P.use(f,B.a2);if(b&&b.br<=.8){begin(S,f,'pshot',{b});return true}}
-  if(P.fresh(S,f,B.a3)&&ready(f,'divert')&&can(f)&&f.energy>=16&&o&&len(o.x-f.sx,o.y-f.sy)<X.R+1){P.use(f,B.a3);f.cd.divert=200;const v=len(o.vx,o.vy),n=v>.5?norm(o.vx,o.vy):norm(o.x-f.x,o.y-f.y),q=.2,[x,y]=inReach(f,o.x+o.vx*q,o.y+o.vy*q),e=norm(f.in.ax-x,f.in.ay-y);X.ring(S,f,x,y,n[0],n[1],e[0],e[1],'divert');return true}
+  if(P.fresh(S,f,B.a3)&&ready(f,'divert')&&can(f)&&f.energy>=16&&o&&len(o.x-f.sx,o.y-f.sy)<X.R+1){P.use(f,B.a3);f.cd.divert=200;const v=len(o.vx,o.vy),n=v>.5?norm(o.vx,o.vy):norm(o.x-f.x,o.y-f.y),q=Math.max(.08,Math.min(.16,1.1/Math.max(v,1))),[x,y]=inReach(f,o.x+o.vx*q,o.y+o.vy*q),e=norm(f.in.ax-x,f.in.ay-y);X.ring(S,f,x,y,n[0],n[1],e[0],e[1],'divert',X.DIV);return true}
   if(P.fresh(S,f,B.a4)&&can(f)){P.use(f,B.a4);const d=norm(f.in.ax-f.x,f.in.ay-f.y),x=f.x+d[0]*1.15,y=f.y+d[1]*1.15,r=X.ring(S,f,x,y,-d[0],-d[1],d[0],d[1],'fist',X.HAND*1.4);if(r&&o&&o.act&&o.act.n==='punch'&&!o.act._ring)o.act._ring=r;return true}},
  acts:{
   /* lifted while the key is held; thrown where the aim is, through a ring that turns it at the foe */

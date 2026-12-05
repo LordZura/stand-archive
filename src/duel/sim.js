@@ -230,7 +230,8 @@ function hurt(S,f,dmg,info){
   const a=info.by>=0?S.F[info.by]:null;info.raw=dmg;if(f.out||f.phantom||a&&a!==f&&a.side===f.side)return 0;
   /* a quick user is sometimes simply not there any more */
   if(a&&a!==f&&f.stun<=0&&f.bound<=0&&f.hang<=0&&!f.act&&/^(punch|hammer|medium|longarm|spike|orb|weapon|object|ora|finger|touch)$/.test(info.kind)&&!f.kit.catches?.(f)&&S.rand()<f.evade){bump(f,'evade');f.vx-=(info.dy||0)*5*(S.rand()<.5?1:-1);f.vy-=2;ev(S,{e:'dodge',i:f.i,x:f.x,y:f.y});return 0}
-  if(a&&a!==f&&a.dealK!==1){dmg*=a.dealK;if(info.extra)info.extra*=a.dealK}if(f.takeK!==1){dmg*=f.takeK;if(info.extra)info.extra*=f.takeK}
+  /* dk: whose strength is in this blow (a fist sent back through a ring carries its own thrower's, not the ring's) */
+  {const dk=info.dk??(a&&a!==f?a.dealK:1);if(dk!==1){dmg*=dk;if(info.extra)info.extra*=dk}}if(f.takeK!==1){dmg*=f.takeK;if(info.extra)info.extra*=f.takeK}
   info.front=abs(info.dx||0)>.12&&info.dx*f.face<0;info.stun=info.stun||0;info.launch=info.launch||0;
   if(S.fury!==1){dmg*=S.fury;if(info.extra)info.extra*=S.fury}if(S.heat>1)dmg*=S.heat;let ex=(info.extra||0)*(S.heat>1?S.heat:1);
   if(f.guard>0&&info.front&&!info.through){if(!f.kit.ownGuard){dmg=(dmg-ex)*.35+ex*.6;ex*=.6}info.stun=floor(info.stun*.3);info.launch*=.3;info.blocked=true;bump(f,'blocked')}
@@ -367,7 +368,9 @@ function threat(S,f){let best=null;for(const b of S.obs){if(b.dead||stat(b)||b.s
     const d=v*sqrt(b.m)*(1+b.sharp);if(!best||d>best.d)best={b,t,d,v}}return best}
 /* blows land on whatever is in the way as well: things, and what the other one has built */
 function smash(S,f,x,y,r,dx,dy,p){for(const o of foes(S,f))o.kit.dent?.(S,o,f,x,y,r,p*1.5,true);for(const b of S.obs){if(b.dead||b.held>=0)continue;if(len(b.x-x,b.y-y)>r+b.br)continue;if(b.rope&&p>14)b.rope.hp!==undefined&&harm(S,b,0,f.i,x,y);wake(b);if(b.stuck>0&&p>10)b.stuck=0;if(!b.fix){const k=p/(1.2+b.m);b.vx+=dx*k;b.vy+=dy*k-.3*k;b.w+=(S.rand()-.5)*k;b.owner=f.i;b.ownT=S.t-10;b.fly=0}harm(S,b,p*.9/(b.hard+.35)*.5,f.i,x,y,dx,dy)}}
-function strike(S,f,o,{dmg,kind='punch',stun=10,launch:la=0,force=.4,x,y,through,crit=true,extra=0}){
+function strike(S,f,o,{dmg,kind='punch',stun=10,launch:la=0,force=.4,x,y,through,crit=true,extra=0,kept=0}){
+  /* force CLAYMORE kept simply makes this blow heavier: it is base damage now, and everything that acts on a blow acts on it */
+  if(kept){dmg+=kept;extra=max(0,extra-kept)}
   const d=norm(o.x-f.x,o.y-f.y);let c=false;if(crit&&S.rand()<f.crit){dmg*=1.6;c=true;stun+=6}
   const X=x??o.x-d[0]*o.r*.7,Y=y??o.y-d[1]*o.r*.7;o.lastBy=f.i;
   return hurt(S,o,dmg*(f.awake>0?f.awakeK:1)+extra,{extra,by:f.i,kind,x:X,y:Y,dx:d[0],dy:d[1]-(la?.18:0),stun,launch:la,force,through,crit:c})}
@@ -380,10 +383,10 @@ const ACTS={
    if(a.t<a.w+2&&gapTo(f,o)>.5){f.vx+=d[0]*.42;f.vy+=d[1]*.36}
    if(a.t<a.w){f.tx=f.x-d[0]*1.3;f.ty=f.y-d[1]*1.1-.3;f.sk=260}
    else{const k=min(gapTo(f,o)-.2,a.reach);f.tx=f.x+d[0]*max(.6,k);f.ty=f.y+d[1]*max(.6,k);f.sk=1500}
-   if(a.t===a.w+2){ev(S,{e:'swing',i:f.i,kind:a.kind||'punch',x:f.sx,y:f.sy,dx:d[0],dy:d[1]});
+   if(a.t===a.w+2){ev(S,{e:'swing',i:f.i,kind:a.kind||'punch',x:f.sx,y:f.sy,dx:d[0],dy:d[1]});f.kit.swing?.(S,f,a,o,d);
     if(gapTo(f,o)<=a.reach+.55){
      if(o.kit.parry&&o.kit.parry(S,o,f,a)){learn(S,f,a.kind||'punch',false)}
-     else{const extra=o.inv>0?0:f.kit.release?.(S,f,a)||0,h=strike(S,f,o,{dmg:a.dmg,kind:a.kind||'punch',stun:(a.stun??11)+(o.front<.3?2:0)+floor(min(12,extra/9)),launch:a.launch?a.launch+min(7,extra/14):extra>34&&!a.hold?5+min(8,extra/15):0,through:a.through,force:a.force??(.35+min(.5,extra/120)),extra});if(extra)f.kit.landed?.(S,f,h>0);bump(f,'punchHit');learn(S,f,a.kind||'punch',h>a.dmg*.4);a.hit?.(S,f,o,h);if(!a.launch&&!a.hold&&h>0){o.vx+=d[0]*4.2*f.pw;o.vy+=d[1]*3.4}}}
+     else{const extra=o.inv>0?0:f.kit.release?.(S,f,a)||0,h=strike(S,f,o,{dmg:a.dmg,kind:a.kind||'punch',stun:(a.stun??11)+(o.front<.3?2:0)+floor(min(12,extra/9)),launch:a.launch?a.launch+min(7,extra/14):extra>34&&!a.hold?5+min(8,extra/15):0,through:a.through,force:a.force??(.35+min(.5,extra/120)),extra,kept:extra});if(extra)f.kit.landed?.(S,f,h>0);bump(f,'punchHit');learn(S,f,a.kind||'punch',h>a.dmg*.4);a.hit?.(S,f,o,h);if(!a.launch&&!a.hold&&h>0){o.vx+=d[0]*4.2*f.pw;o.vy+=d[1]*3.4}}}
     else{learn(S,f,a.kind||'punch',false);ev(S,{e:'whiff',i:f.i,x:f.x+d[0]*a.reach,y:f.y+d[1]*a.reach})}
     smash(S,f,f.x+d[0]*a.reach*.8,f.y+d[1]*a.reach*.8,.6,d[0],d[1],16*f.pw)}
    return a.t>a.w+12}},
@@ -411,7 +414,7 @@ const ACTS={
     if(a.p>=a.len){a.ph=2;a.p=0;ev(S,{e:'windfin',i:f.i})}}
    else{a.p++;f.tx=f.x-d[0]*.9;f.ty=f.y-d[1]*.9-.5;if(a.p<12){if(a.hits>3&&g<f.reach+1.4)o.hang=3}
     else{f.tx=f.x+d[0]*(g+.3);f.ty=f.y+d[1]*(g+.3);f.sk=2200}
-    if(a.p===14){if(g<f.reach+1.4&&!o.inv&&!(!a.sure&&o.kit.parry&&o.kit.parry(S,o,f,{n:'barrage',kind:'finish',dmg:30*f.pw,stun:16,launch:13,hard:.6}))){const ex=f.kit.release?.(S,f,a)||0;o.calm=0;const h=strike(S,f,o,{dmg:30*f.pw,extra:ex,kind:'finish',stun:16,launch:14.5*(.85+f.pw*.18)+min(5,ex/18),force:1});if(ex)f.kit.landed?.(S,f,h>0);bump(f,'finish');learn(S,f,'barrage',true);smash(S,f,o.x+d[0],o.y+d[1],1,d[0],d[1],30*f.pw)}else ev(S,{e:'whiff',i:f.i,x:f.sx,y:f.sy})}
+    if(a.p===14){if(g<f.reach+1.4&&!o.inv&&!(!a.sure&&o.kit.parry&&o.kit.parry(S,o,f,{n:'barrage',kind:'finish',dmg:30*f.pw,stun:16,launch:13,hard:.6}))){const ex=f.kit.release?.(S,f,a)||0;o.calm=0;const h=strike(S,f,o,{dmg:30*f.pw,extra:ex,kept:ex,kind:'finish',stun:16,launch:14.5*(.85+f.pw*.18)+min(5,ex/18),force:1});if(ex)f.kit.landed?.(S,f,h>0);bump(f,'finish');learn(S,f,'barrage',true);smash(S,f,o.x+d[0],o.y+d[1],1,d[0],d[1],30*f.pw)}else ev(S,{e:'whiff',i:f.i,x:f.sx,y:f.sy})}
     if(a.p>24)return true}
    return false}},
  clash:{step(S,f,a){f.hang=3;f.inv=2;const o=foe(S,f),d=norm(o.x-f.x,o.y-f.y),c=S.clash;if(!c)return true;f.tx=c.x-d[0]*1.15;f.ty=c.y-d[1]*1.15;f.sk=900;return false},end(S,f){if(S.clash)S.clash=null}},
@@ -444,7 +447,7 @@ function stepClash(S){
   c.x=(f.x+o.x)/2+c.dx*c.m*1.1;c.y=(f.y+o.y)/2+c.dy*c.m*1.1;
   if(c.t%3===0)ev(S,{e:'fists',x:c.x+(S.rand()-.5)*.7,y:c.y+(S.rand()-.5)*1.2,k:c.t/c.len});
   if(c.t>=c.len||abs(c.m)>=1){const w=c.m>=0?f:o,l=w===f?o:f,s=w===f?1:-1;S.clash=null;f.act=o.act=null;f.hang=o.hang=0;f.inv=o.inv=0;l.calm=0;
-    ev(S,{e:'clashEnd',i:w.i,x:c.x,y:c.y});bump(w,'clashWon');strike(S,w,l,{dmg:58*w.pw,extra:w.kit.release?.(S,w,{n:'clash',kind:'clash'})||0,kind:'clash',stun:20,launch:16,force:1,through:true,x:c.x+c.dx*s,y:c.y+c.dy*s,crit:false});w.vx=-c.dx*s*2;w.vy=-c.dy*s*2;w.kit.landed?.(S,w,true);w.cd.barrage=max(w.cd.barrage,300)}}
+    ev(S,{e:'clashEnd',i:w.i,x:c.x,y:c.y});bump(w,'clashWon');{const ex=w.kit.release?.(S,w,{n:'clash',kind:'clash'})||0;strike(S,w,l,{dmg:58*w.pw,extra:ex,kept:ex,kind:'clash',stun:20,launch:16,force:1,through:true,x:c.x+c.dx*s,y:c.y+c.dy*s,crit:false})};w.vx=-c.dx*s*2;w.vy=-c.dy*s*2;w.kit.landed?.(S,w,true);w.cd.barrage=max(w.cd.barrage,300)}}
 
 /* ---------- instincts: if this, then that ---------- */
 const COMMON=[

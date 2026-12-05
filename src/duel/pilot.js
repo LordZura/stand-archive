@@ -90,10 +90,10 @@ const ACT={
   step(S,f,a){const o=foe(S,f);if(a.t<=a.w){const z=aimAt(S,f,o,a.reach);a.dx=z.dx;a.dy=z.dy;a.l=z.l}const dx=a.dx,dy=a.dy;
    if(a.t<a.w){f.tx=f.x-dx*1.3;f.ty=f.y-dy*1.1-.3;f.sk=260;if(a.tier===2){f.vx+=dx*.22;f.vy+=dy*.18}}
    else{const k=clamp(a.l,.6,a.reach);f.tx=f.x+dx*k;f.ty=f.y+dy*k;f.sk=1500}
-   if(a.t===a.w+2){ev(S,{e:'swing',i:f.i,kind:a.kind,x:f.sx,y:f.sy,dx,dy});
+   if(a.t===a.w+2){ev(S,{e:'swing',i:f.i,kind:a.kind,x:f.sx,y:f.sy,dx,dy});f.kit.swing?.(S,f,a,o,[dx,dy]);
     if(o&&!o.out&&along(f.x,f.y,dx,dy,a.reach+.2,o)<o.r+.5){
      if(o.kit.parry&&o.kit.parry(S,o,f,a))learn(S,f,a.kind,false);
-     else{const extra=o.inv>0?0:f.kit.release?.(S,f,a)||0,h=strike(S,f,o,{dmg:a.dmg,kind:a.kind,stun:a.st+(o.front<.3?2:0)+Math.floor(Math.min(12,extra/9)),launch:a.la?a.la+Math.min(7,extra/14):extra>34&&!a.hold?5+Math.min(8,extra/15):0,through:a.through,force:a.force??(.35+(a.tier===2?.3:0)+Math.min(.5,extra/120)),extra});
+     else{const extra=o.inv>0?0:f.kit.release?.(S,f,a)||0,h=strike(S,f,o,{dmg:a.dmg,kind:a.kind,stun:a.st+(o.front<.3?2:0)+Math.floor(Math.min(12,extra/9)),launch:a.la?a.la+Math.min(7,extra/14):extra>34&&!a.hold?5+Math.min(8,extra/15):0,through:a.through,force:a.force??(.35+(a.tier===2?.3:0)+Math.min(.5,extra/120)),extra,kept:extra});
       if(extra)f.kit.landed?.(S,f,h>0);bump(f,'punchHit');a.hit=h>0;a.onHit?.(S,f,o,h,a);if(!a.la&&!a.hold&&h>0){const d=norm(o.x-f.x,o.y-f.y);o.vx+=d[0]*4.2*f.pw;o.vy+=d[1]*3.4}}}
     else{ev(S,{e:'whiff',i:f.i,x:f.x+dx*a.reach,y:f.y+dy*a.reach});a.onMiss?.(S,f)}
     smash(S,f,f.x+dx*a.reach*.8,f.y+dy*a.reach*.8,.6,dx,dy,16*f.pw*(a.tier===2?1.4:1))}
@@ -119,7 +119,7 @@ const ACT={
     /* letting go of the button ends it with the last blow */
     if(a.p>=a.len||!down(f,B.hit)&&!down(f,B.rush)&&a.p>=12){a.ph=2;a.p=0;ev(S,{e:'windfin',i:f.i})}}
    else{a.p++;f.tx=f.x-z.dx*.9;f.ty=f.y-z.dy*.9-.5;if(a.p<12){if(a.hits>3&&inZ(1.4))o.hang=3}else{f.tx=X+z.dx*.3;f.ty=Y+z.dy*.3;f.sk=2200}
-    if(a.p===14){if(inZ(1.3)&&!o.inv&&!(o.kit.parry&&o.kit.parry(S,o,f,{n:'barrage',kind:'finish',dmg:30*f.pw,stun:16,launch:13,hard:.6}))){const ex=f.kit.release?.(S,f,a)||0;o.calm=0;const h=strike(S,f,o,{dmg:30*f.pw,extra:ex,kind:'finish',stun:16,launch:14.5*(.85+f.pw*.18)+Math.min(5,ex/18),force:1});if(ex)f.kit.landed?.(S,f,h>0);bump(f,'finish');learn(S,f,'barrage',true);smash(S,f,o.x+z.dx,o.y+z.dy,1,z.dx,z.dy,30*f.pw)}else ev(S,{e:'whiff',i:f.i,x:f.sx,y:f.sy})}
+    if(a.p===14){if(inZ(1.3)&&!o.inv&&!(o.kit.parry&&o.kit.parry(S,o,f,{n:'barrage',kind:'finish',dmg:30*f.pw,stun:16,launch:13,hard:.6}))){const ex=f.kit.release?.(S,f,a)||0;o.calm=0;const h=strike(S,f,o,{dmg:30*f.pw,extra:ex,kept:ex,kind:'finish',stun:16,launch:14.5*(.85+f.pw*.18)+Math.min(5,ex/18),force:1});if(ex)f.kit.landed?.(S,f,h>0);bump(f,'finish');learn(S,f,'barrage',true);smash(S,f,o.x+z.dx,o.y+z.dy,1,z.dx,z.dy,30*f.pw)}else ev(S,{e:'whiff',i:f.i,x:f.sx,y:f.sy})}
     if(a.p>24)return true}
    return false}},
  /* held for as long as the button is, while there is breath for it */

@@ -63,7 +63,8 @@ function create(S,f,n,ps){const hard=ps.reduce((s,b)=>s+b.hard,0)/ps.length,m=ps
  if(n==='barricade'){const b=D.mk(S,'wall',c.x,c.y);b.hp=b.maxhp=dur;b.hard=hard;c.wall=b;c.last=dur}
  if(n==='wings')c.ev0=f.n.evade||0;
  bump(f,'made');bump(f,'made:'+n);f.k.last=n;return c}
-const o_=(S,f)=>D.foe(S,f);
+/* whoever it is meant for: a person at the controls may point somewhere else (f.k.at) */
+const o_=(S,f)=>f.k.at||D.foe(S,f);
 function fall(S,f,why){const c=f.k.made;if(!c)return;f.k.made=null;f.k.free=S.t;if(!c.evolved)f.k.log[c.n]=(f.k.log[c.n]||0)-1;f.cruise=f.k.cr0;f.evade=f.k.ev0;if(c.wall&&!c.wall.dead){c.wall.dead=true}ev(S,{e:'apart',i:f.i,why,n:c.n,x:c.x,y:c.y});
  for(const p of c.parts){p.b.held=-1;p.b.part=0;if(why==='worn'||why==='broken')p.b.hp=Math.min(p.b.hp,p.b.maxhp*.35);if(S.obs.length>26&&p.b.m<1)continue;const b=p.b;b.x=c.x+(S.rand()-.5);b.y=c.y+(S.rand()-.5)*.6;b.vx=(S.rand()-.5)*5;b.vy=-S.rand()*4;b.w=(S.rand()-.5)*8;b.owner=f.i;b.ownT=S.t;b.dead=false;b.sleep=false;b.idle=0;D.confine(S,b);S.obs.push(b)}}
 function grow(S,f){const c=f.k.made;if(!c||c.evolved)return;c.evolved=true;c.evAt=c.t;c.used++;f.k.log[c.n]=(f.k.log[c.n]||0)+1;bump(f,'evolved');bump(f,'ev:'+c.n);check(S,c.used===1,'evolved twice');ev(S,{e:'evolve',i:f.i,n:c.n,x:c.x,y:c.y})}
@@ -217,7 +218,7 @@ D.kit('evolution',{id:'evolution',temper:-.12,
   /* anything flying at it is only a collection of pieces */
   {id:'unmake',reflex:1,p:.6,w(S,f){if(!ready(f,'unmake')||f.energy<10)return 0;const t=D.threat(S,f);f._u=t&&t.b;return t&&t.b.type!=='gas'&&t.t<.5&&len(t.b.x-f.sx,t.b.y-f.sy)<=R?5.4:0},do(S,f){const b=f._u;f.cd.unmake=185;spend(f,9);bump(f,'unmake');ev(S,{e:'unmake',i:f.i,x:b.x,y:b.y,type:b.type});b.vx*=.12;b.vy=b.vy*.12-1;b.owner=f.i;b.ownT=S.t;if((D.T[b.type].f||[]).length)D.shatter(S,b,f.i,b.x,b.y,0,0);else if(D.T[b.type].tmp)b.dead=true}}]});
 function ammo(S,f){let best=null;for(const b of S.obs){if(b.dead||b.fix||b.rope||b.held>=0||b.m>6.5||D.T[b.type].tmp)continue;const d=len(b.x-f.sx,b.y-f.sy);if(d>R)continue;const s=Math.sqrt(b.m)*(1+b.sharp)-d*.1;if(!best||s>best.s)best={b,s}}return best&&best.b}
-D.evo={DEF,seg,RECIPE};
+D.evo={DEF,seg,RECIPE,/* for a person at the controls (pilots/evolution.js) */NAMES,R,plans,power,wear,grow,fall,ammo,free,used,create};
 })(DuelSim);
 /*SHOW*/
 const evZig=(x,ln,K,a,b)=>{const l=[];for(let j=0;j<=9;j++)l.push([a+(b-a)*j/9,j%2?.08:-.1]);ln(l,.09,K,'#e4edf8')},evRing=(x,br,X,Y)=>{for(const d of[-.22,.12])br([[X+d,Y-.36],[X+d+.1,Y-.36],[X+d+.1,Y+.36],[X+d,Y+.36]],.035,.03)};

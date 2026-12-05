@@ -1,0 +1,47 @@
+/* fighting another person: the front door, the room, and what shows during the fight */
+.ol{max-width:860px;margin:18px auto 40px;padding:22px 24px 40px;color:var(--paper);background:rgba(18,10,24,.9);border:3px solid var(--paper);box-shadow:8px 8px 0 rgba(0,0,0,.35)}
+.ol .ol-guide{background:rgba(255,255,255,.06)}
+.ol-top{margin-bottom:14px}
+.ol h1{font:400 clamp(40px,7vw,68px)/1 "Dela Gothic One",sans-serif;margin:8px 0 10px}
+.ol h2{font:400 26px/1.1 "League Gothic",sans-serif;letter-spacing:.04em;margin:26px 0 10px}
+.ol-code{color:var(--gold,#ffc21a);letter-spacing:.12em}
+.ol-lead{font:600 17px/1.4 system-ui,sans-serif;opacity:.9;max-width:52ch}
+.ol-small{font:500 14px/1.4 system-ui,sans-serif;opacity:.75}
+.ol-why{font:700 17px/1.4 system-ui,sans-serif;color:var(--gold,#ffc21a)}
+.ol-door{display:flex;flex-wrap:wrap;align-items:end;gap:18px;margin:18px 0}
+.ol-door form{display:flex;align-items:end;gap:8px;flex-wrap:wrap}
+.ol-door label{display:block;width:100%;font:600 13px system-ui,sans-serif;opacity:.8}
+.ol input{font:700 20px/1 system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;width:6.2em;padding:9px 10px;background:rgba(0,0,0,.35);color:var(--paper);border:2px solid var(--paper);border-radius:2px}
+.ol-share{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:6px 0 18px;font:600 14px system-ui,sans-serif}
+.ol-share input{flex:1;min-width:220px;width:auto;letter-spacing:0;text-transform:none;font:500 14px/1 ui-monospace,monospace}
+.ol-seats{display:flex;align-items:stretch;gap:12px;flex-wrap:wrap}
+.ol-seats em{align-self:center;font:400 24px "Dela Gothic One",sans-serif;color:var(--gold,#ffc21a);font-style:normal}
+.ol-seat{flex:1;min-width:200px;display:grid;gap:4px;padding:12px 14px;border:2px solid var(--paper);background:rgba(18,10,24,.6)}
+.ol-seat span{font:600 13px system-ui,sans-serif;opacity:.75}
+.ol-seat b{font:400 30px/1 "League Gothic",sans-serif;letter-spacing:.03em}
+.ol-seat i{font:800 13px system-ui,sans-serif;font-style:normal;color:var(--gold,#ffc21a);min-height:1em}
+.ol-seat.ready{border-color:var(--gold,#ffc21a)}
+.ol-seat.empty{opacity:.6;border-style:dashed}
+.ol-picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
+.ol-pick{display:grid;gap:3px;text-align:left;padding:10px 12px;background:rgba(18,10,24,.6);color:var(--paper);border:2px solid rgba(255,255,255,.35);border-radius:2px;cursor:pointer}
+.ol-pick b{font:400 24px/1 "League Gothic",sans-serif;letter-spacing:.03em}
+.ol-pick span{font:500 13px system-ui,sans-serif;opacity:.75}
+.ol-pick:hover,.ol-pick:focus-visible{border-color:var(--paper)}
+.ol-pick.on{border-color:var(--gold,#ffc21a);background:rgba(255,194,26,.16)}
+.ol-go{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:20px 0}
+.ol-guide{margin:22px 0;padding:12px 16px;border-left:4px solid var(--gold,#ffc21a);background:rgba(18,10,24,.55);font:500 15px/1.45 system-ui,sans-serif}
+.ol-guide summary{font:400 22px "League Gothic",sans-serif;letter-spacing:.04em;cursor:pointer}
+.ol-guide ol{margin:8px 0 0;padding-left:20px;display:grid;gap:4px}
+.ol-board table{width:100%;border-collapse:collapse;font:600 15px system-ui,sans-serif}
+.ol-board th{text-align:left;font:400 18px "League Gothic",sans-serif;letter-spacing:.05em;opacity:.8;padding:6px 8px;border-bottom:2px solid var(--paper)}
+.ol-board td{padding:7px 8px;border-bottom:1px solid rgba(255,255,255,.15)}
+.ol-board td+td,.ol-board th+th{text-align:right}
+/* during the fight */
+.vs.net .vs-ctl [data-c=pause],.vs.net .vs-ctl [data-c=speed]{display:none}
+.ol-wait{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);z-index:30;display:grid;gap:8px;justify-items:center;padding:16px 22px;background:rgba(18,10,24,.9);border:2px solid var(--gold,#ffc21a);color:var(--paper);font:600 14px system-ui,sans-serif;text-align:center}
+.ol-wait b{font:400 26px "League Gothic",sans-serif;letter-spacing:.04em}
+.ol-over{position:absolute;inset:0;z-index:35;display:grid;place-content:center;justify-items:center;gap:10px;padding:24px;background:rgba(18,10,24,.86);color:var(--paper);text-align:center}
+.ol-over h2{font:400 clamp(32px,6vw,54px)/1 "Dela Gothic One",sans-serif;color:var(--gold,#ffc21a);margin:0}
+.ol-over p{font:600 16px/1.4 system-ui,sans-serif;max-width:46ch;margin:0}
+.ol-over p:last-child{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+.ol-re{font:600 14px system-ui,sans-serif;color:var(--gold,#ffc21a);align-self:center}

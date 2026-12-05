@@ -1,0 +1,38 @@
+/* playing it yourself: the cursor is the aim drawn in the room */
+.vs.play,.vs.play #vsc{cursor:none}
+.vs.play .vs-ctl,.vs.play .vs-ctl *,.vs.play .vs-end,.vs.play .vs-end *,.vs.play .vs-keys button,.vs.play.paused,.vs.play.paused #vsc{cursor:auto}
+.vs.play .vs-ctl [data-c=speed]{display:none}
+.vs-keys{position:absolute;left:12px;bottom:64px;z-index:6;font:600 12px/1.25 var(--sans,system-ui);color:var(--paper);pointer-events:none;max-width:min(420px,46vw)}
+.vs-keys button{pointer-events:auto;font:inherit;font-weight:700;letter-spacing:.04em;text-transform:uppercase;background:var(--ink);color:var(--paper);border:2px solid var(--paper);padding:3px 9px;border-radius:2px;cursor:pointer}
+.vs-keys kbd{font:inherit;opacity:.65;margin-left:4px}
+.vs-keys dl{margin:6px 0 0;padding:8px 10px;background:rgba(18,10,24,.78);border-left:4px solid var(--gold,#ffc21a);display:grid;gap:3px}
+.vs-keys dl div{display:grid;grid-template-columns:minmax(96px,auto) 1fr;gap:10px}
+.vs-keys dt{color:var(--gold,#ffc21a);font-weight:800;white-space:nowrap}
+.vs-keys dd{margin:0;opacity:.92}
+.vs.ended .vs-keys{display:none}
+#vplay{white-space:nowrap}
+.vs-slots{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:6;display:flex;gap:6px;pointer-events:none}
+.vs-slot{position:relative;overflow:hidden;min-width:74px;padding:4px 10px 5px;background:rgba(18,10,24,.82);border:2px solid var(--paper);border-radius:2px;color:var(--paper);display:grid;justify-items:center;gap:1px;transition:opacity .15s,border-color .15s}
+.vs-slot kbd{font:800 13px/1 system-ui,sans-serif;color:var(--gold,#ffc21a)}
+.vs-slot b{font:400 15px/1 "League Gothic",sans-serif;letter-spacing:.05em}
+.vs-slot i{position:absolute;inset:0;background:rgba(255,255,255,.28);transform-origin:bottom;transform:scaleY(0)}
+.vs-slot.no{opacity:.45}
+.vs-slot.on{border-color:var(--gold,#ffc21a);box-shadow:0 0 0 2px var(--gold,#ffc21a)}
+.vs.ended .vs-slots{display:none}
+/* on a phone */
+.vs.play.touch .vs-slots,.vs.play.touch .vs-keys{display:none}
+.vs-tb button{position:absolute;z-index:7;width:calc(60px*var(--s));height:calc(60px*var(--s));margin:calc(-30px*var(--s)) 0 0 calc(-30px*var(--s));border-radius:50%;border:3px solid var(--paper);background:rgba(18,10,24,.72);color:var(--paper);overflow:hidden;padding:0;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.vs-tb button.big{width:calc(78px*var(--s));height:calc(78px*var(--s));margin:calc(-39px*var(--s)) 0 0 calc(-39px*var(--s))}
+.vs-tb button b{position:relative;z-index:1;font:400 calc(12px*var(--s))/1 "League Gothic",sans-serif;letter-spacing:.03em;display:block;padding:0 3px;overflow-wrap:anywhere}
+.vs-tb button i{position:absolute;inset:0;background:rgba(255,255,255,.3);transform-origin:bottom;transform:scaleY(0)}
+.vs-tb button.no{opacity:.45}
+.vs-tb button.on{border-color:var(--gold,#ffc21a);background:rgba(255,194,26,.35)}
+.vs.play.touch{touch-action:none}
+.vs.play.touch .vs-ctl{top:92px;bottom:auto;right:6px;left:auto;transform:scale(.62);transform-origin:top right}
+.vs.ended .vs-tb,.vs.ended .vs-tip{display:none}
+.vs-turn{display:none}
+@media (orientation:portrait){.vs.play.touch .vs-turn{display:grid;position:fixed;inset:0;z-index:40;place-content:center;gap:10px;text-align:center;background:var(--ink);color:var(--paper);padding:24px}
+ .vs-turn b{font:400 34px/1.05 "Dela Gothic One",sans-serif;color:var(--gold,#ffc21a)}.vs-turn span{font:600 15px/1.3 system-ui,sans-serif;opacity:.85}}
+.vs-tip{position:absolute;left:50%;top:112px;transform:translateX(-50%);z-index:8;display:grid;gap:4px;padding:10px 14px;background:rgba(18,10,24,.85);border-left:4px solid var(--gold,#ffc21a);color:var(--paper);font:600 13px/1.3 system-ui,sans-serif;pointer-events:none;transition:opacity .6s;max-width:min(560px,80vw)}
+.vs-tip b{color:var(--gold,#ffc21a)}
+.vs-tip.off{opacity:0}

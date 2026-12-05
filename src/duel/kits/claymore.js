@@ -67,6 +67,8 @@ D.kit('claymore',{id:'claymore',temper:.35,ownCover:true,ownGuard:true,
   {id:'brace',w(S,f,o){return ready(f,'brace')&&ready(f,'guard')&&f.energy>14&&f.k.ch.length<3&&f.k.crack<=0&&gapTo(f,o)<4&&(o.act||!ready(f,'barrage'))?2.3:0},do(S,f){f.cd.brace=170;begin(S,f,'guard',{len:38})}},
   {id:'pound',w(S,f,o){return ready(f,'pound')&&f.energy>18&&f.k.ch.length>0&&gapTo(f,o)<f.reach+.4&&(!ready(f,'punch')||S.force)?3.2:0},do:(S,f)=>begin(S,f,'pound')}],
  train:[['Give it a blow (30)',(S,f)=>{f.k.took+=30;store(S,f,30,f.sx,f.sy)}],['Give it a heavy blow (60)',(S,f)=>{f.k.took+=60;store(S,f,60,f.sx,f.sy)}]]});
+/* for a person at the controls (pilots/claymore.js) */
+D.clay={take,landed,mold,room,store,CAP};
 })(DuelSim);
 /*SHOW*/
 (globalThis.DuelLook=globalThis.DuelLook||{}).claymore={text:'1lggb9m',faces:1,face:[.45,.085,.13],calls:['Pressure Storage','Molding'],kj:['蓄圧','成形'],frames:['slab','split','strip'],fist:['#c8623a','#e07d4e'],

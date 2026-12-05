@@ -72,6 +72,8 @@ D.kit('parallax',{id:'parallax',temper:.05,
     /* at the nastiest thing near, else straight into the floor */
     let ex=n[0]*.25,ey=1;let best=0;for(const b of S.obs){if(b.dead||b.held>=0)continue;const s=(b.sharp*2+Math.abs(b.heat)*1.5+(b.fix?1:0)+(b.m>8?1:0))/(1+len(b.x-x,b.y-y)*.3);if(s>best&&len(b.x-x,b.y-y)<6){best=s;ex=b.x-x;ey=b.y-y}}
     const e=norm(ex,ey);ring(S,f,x,y,n[0],n[1],e[0],e[1],'divert')}}]});
+/* for a person at the controls (pilots/parallax.js) */
+D.plx={ring,pop,toward,R,RR,HAND,FIT};
 })(DuelSim);
 /*SHOW*/
 (globalThis.DuelLook=globalThis.DuelLook||{}).parallax={text:'yy1whh',orbit:true,faces:1,face:[.557,.095,.19],calls:['Refraction','Afterline'],kj:['屈折','残線'],frames:['lens','split','strip'],fist:['#fbf1d8','#e9d9ad'],hint:{x:0,y:0,w:311,h:596},

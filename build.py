@@ -9,10 +9,13 @@ def duel():
     d, o = R / "src/duel", [read("src/duel/sim.js")]
     for k in ("kits", "users", "places"):
         o += [f.read_text(encoding="utf-8") for f in sorted((d / k).glob("*.js"))]
-    o += [read("src/duel/" + f) for f in ("modes.js", "draw.js", "scenes.js")]
+    o += [read("src/duel/modes.js"), read("src/duel/pilot.js")] + [f.read_text(encoding="utf-8") for f in sorted((d / "pilots").glob("*.js"))] + [read("src/duel/net.js")]
+    # both screens of an online fight must run the very same fight code: this names it
+    o += ["const DUEL_V='%s';" % __import__("hashlib").sha1("".join(o).encode()).hexdigest()[:12]]
+    o += [read("src/duel/" + f) for f in ("draw.js", "scenes.js")]
     o += [f.read_text(encoding="utf-8") for f in sorted((d / "stages").glob("*.js"))]
     o += [read("src/duel/" + f) for f in ("fx.js", "duel-snd.js")]
-    return "".join(o) + read("src/duel/show.js").replace("/*LEGENDS*/", read("src/duel/legends.js")).replace("/*PICK*/", read("src/duel/pick.js") + read("src/duel/road.js") + read("src/duel/tools.js") + read("src/duel/file.js")).replace("/*REEL*/", read("src/duel/reel.js")).replace("/*WORLD*/", read("src/duel/world.js")).replace("/*MATCH*/", read("src/duel/match.js")).replace("/*EXTRA*/", read("src/duel/extra.js") + read("src/duel/announce.js") + read("src/duel/royale.js"))
+    return "".join(o) + read("src/duel/show.js").replace("/*LEGENDS*/", read("src/duel/legends.js")).replace("/*PICK*/", read("src/duel/pick.js") + read("src/duel/road.js") + read("src/duel/tools.js") + read("src/duel/file.js")).replace("/*REEL*/", read("src/duel/reel.js")).replace("/*WORLD*/", read("src/duel/world.js")).replace("/*MATCH*/", read("src/duel/match.js")).replace("/*EXTRA*/", read("src/duel/extra.js") + read("src/duel/announce.js") + read("src/duel/royale.js") + read("src/duel/pad.js") + read("src/duel/online.js"))
 
 import re
 PH_WIDE = "(min-width:701px) and (max-width:900px) and (min-height:521px)"
@@ -32,7 +35,7 @@ data = json.dumps(json.loads(read("site/data/archive.json")), ensure_ascii=False
 FONTS = ("https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700;800&family=Bodoni+Moda:ital,opsz,wght@0,6..96,500..900;1,6..96,500..900"
          "&family=Dela+Gothic+One&family=Grenze+Gotisch:wght@600..900&family=League+Gothic&family=Limelight&family=New+Rocker&family=Rubik+Glitch"
          "&family=Saira+Stencil+One&family=Shrikhand&display=swap")
-CSS = phoneq("".join(read(f) for f in ("src/style.css", "src/phone.css", "src/duel/duel.css", "src/duel/modes.css", "src/duel/more.css", "src/more.css", "src/frame.css", "src/story.css", "src/menu.css", "src/polish.css")))
+CSS = phoneq("".join(read(f) for f in ("src/style.css", "src/phone.css", "src/duel/duel.css", "src/duel/modes.css", "src/duel/more.css", "src/duel/play.css", "src/duel/online.css", "src/more.css", "src/frame.css", "src/story.css", "src/menu.css", "src/polish.css")))
 body = f"""<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="{FONTS}">
 <style>

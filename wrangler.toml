@@ -13,6 +13,15 @@ binding = "DB"
 database_name = "stand-archive"
 database_id = "343ea246-15db-4826-8fe7-b14a5f45ba81"
 
+# rooms for two people fighting online: one per room code
+[[durable_objects.bindings]]
+name = "ROOM"
+class_name = "Room"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Room"]
+
 # secrets, set with `wrangler secret put`, never in this file:
 #   TURNSTILE_SECRET  the quiet check's secret half
 #   PASS_KEY          signs passes and fingerprints senders

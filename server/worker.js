@@ -3,9 +3,11 @@ import * as pass from './api/pass.js';
 import * as post from './api/post.js';
 import * as line from './api/line.js';
 import * as take from './api/take.js';
+import * as board from './api/board.js';
+export { Room } from './room.js';
 import { json, cors, fromHere } from './_lib.js';
 
-const ROUTES = { '/api/pass': pass, '/api/post': post, '/api/line': line, '/api/take': take };
+const ROUTES = { '/api/pass': pass, '/api/post': post, '/api/line': line, '/api/take': take, '/api/board': board };
 
 export default {
   async fetch(request, env, ctx) {
@@ -17,6 +19,13 @@ export default {
       const h = r['onRequest' + m[0] + m.slice(1).toLowerCase()];
       if (!h) return json({ error: 'Not like that' }, 405);
       try { return cors(request, await h({ request, env, ctx })) } catch (e) { console.log('tripped', u.pathname, String(e)); return cors(request, json({ error: 'The archive tripped. Try again.' }, 500)) }
+    }
+    /* a room for two: /api/room/ABCD, joined with a websocket */
+    const room = u.pathname.match(/^\/api\/room\/([A-Za-z]{4})$/);
+    if (room) {
+      if (request.headers.get('upgrade') !== 'websocket') return json({ error: 'Join it from the page' }, 426);
+      const o = request.headers.get('origin'); if (o && o !== u.origin) return new Response(null, { status: 403 }); /* only this site's pages */
+      return env.ROOM.get(env.ROOM.idFromName(room[1].toUpperCase())).fetch(request);
     }
     if (u.pathname.startsWith('/api/')) return json({ error: 'Nothing here' }, 404);
     return env.ASSETS.fetch(request);

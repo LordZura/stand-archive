@@ -138,6 +138,8 @@ D.kit('crossfade',{id:'crossfade',fists:false,ownCover:false,temper:-.3,skip:['b
   {id:'intercept',reflex:1,p:.75,w(S,f){if(!ready(f,'block')||f.energy<6)return 0;const t=threat(S,f);if(!t||t.t<.05)return 0;const q=f.k.orbs.filter(q=>!q.job&&q.dazed<=0&&len(q.x-t.b.x,q.y-t.b.y)<REACH(f)*.6);f._t=t;f._q=q[0];return q.length?6:0},do(S,f){f.cd.block=64;spend(f,7);send(f,f._q,'block',{id:f._t.b.id})}},
   {id:'spin',reflex:1,p:.5,w(S,f,o){return ready(f,'spin')&&f.energy>=14&&gapTo(f,o)<2.1&&(o.act||gapTo(f,o)<1.2)?5:0},do(S,f){f.cd.spin=270;spend(f,14);callOff(S,f);f.k.spin=34;f.k.hitSpin=false;ev(S,{e:'spin',i:f.i,x:f.x,y:f.y})}}],
  train:[['Sharpen the floor',(S,f)=>{const b=stretch(S,D.foe(S,f).x,D.H,0,-1);b.sharp=1;b.by=f.i;b.at=S.t;if(!S.patch.includes(b))S.patch.push(b)}],['Heat the nearest wall',(S,f)=>{const o=D.foe(S,f),l=o.x<(S.L+S.R)/2,b=stretch(S,l?S.L:S.R,o.y,l?1:-1,0);b.heat=.95;b.by=f.i;b.at=S.t;if(!S.patch.includes(b))S.patch.push(b)}],['Make the floor springy',(S,f)=>{const b=stretch(S,D.foe(S,f).x,D.H,0,-1);b.rest=.95;b.by=f.i;b.at=S.t;if(!S.patch.includes(b))S.patch.push(b)}],['Drop it some things',(S,f)=>{for(const t of['anvil','knife','pebble','pot','crate','ice'])if(S.obs.length<24)D.mk(S,t,D.clamp(f.x+(S.rand()-.5)*7,1.2,16.8),1.4)}]]});
+/* for a person at the controls (pilots/crossfade.js) */
+D.cf={JOBS,PROPS,REACH,FAR,find,stretch,hold,mark,exchange,send,idle,callOff,loose,hurtOf,launchAt,orb};
 })(DuelSim);
 /*SHOW*/
 (globalThis.DuelLook=globalThis.DuelLook||{}).crossfade={faces:1,cut:0,parts:2,text:'eid52k',face:[.71,.36,.62],calls:['Property Exchange','Property Perception'],kj:['交換','知覚'],frames:['lens','strip','split'],fist:['#f1e8dc','#6a2fb8'],hint:{x:0,y:0,w:1327,h:945},

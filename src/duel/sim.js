@@ -1,5 +1,7 @@
 /* ===== DUEL, THE FIGHT: pure numbers. No page, no clock, no browser maths: the same seed is the same fight everywhere. ===== */
 const DuelSim=(()=>{
+/* a person at the controls (pilot.js): only ever asked about fighters marked `ctl`, so nobody else fights any differently */
+let PILOT=null;
 const RULES=6,DT=1/60,SUB=2,W=18,H=8.4,UR=.92,G=15,UG=3.2,PI=3.141592653589793;
 const{sqrt,abs,floor,min,max,imul}=Math;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,len=(x,y)=>sqrt(x*x+y*y);
@@ -7,7 +9,8 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v,len=(x,y)=>sqrt(x*x+y*y);
 function sin(x){x-=2*PI*floor((x+PI)/(2*PI));if(x>PI/2)x=PI-x;else if(x<-PI/2)x=-PI-x;const q=x*x;return x*(1+q*(-1/6+q*(1/120+q*(-1/5040+q*(1/362880-q/39916800)))))}
 const cos=x=>sin(x+PI/2);
 const atan=(y,x)=>{const a=abs(x),b=abs(y);if(!a&&!b)return 0;const m=min(a,b)/max(a,b),s=m*m;let r=((-.0464964749*s+.15931422)*s-.327622764)*s*m+m;if(b>a)r=1.57079637-r;if(x<0)r=PI-r;return y<0?-r:r};
-const mul=seed=>{let s=seed|0;return()=>{s=s+0x6D2B79F5|0;let t=imul(s^s>>>15,1|s);t=t+imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
+/* the state sits on the function (r.st) so a fight can be copied and gone back to (online) */
+const mul=seed=>{const st={s:seed|0},r=()=>{const s=st.s=st.s+0x6D2B79F5|0;let t=imul(s^s>>>15,1|s);t=t+imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};r.st=st;return r};
 const norm=(x,y)=>{const l=len(x,y)||1;return[x/l,y/l]};
 const turn=(x,y,a)=>{const c=cos(a),s=sin(a);return[x*c-y*s,x*s+y*c]};
 /* a grade picks a number out of five; the infinite goes one step past A, the unknown counts as C */
@@ -199,6 +202,7 @@ function wallsUser(S,f){
   else if(hit>2)ev(S,{e:'bounce',i:f.i,x:f.x-nx*f.r,y:f.y-ny*f.r,nx,ny,v:hit});
   if(ny<0)f.vy=-max(hit*.94,3.4+S.rand()*2.6);else if(ny>0)f.vy=max(hit*.9,1.2);else f.vx=nx*max(hit*.97,2.2);
   /* a bounce leans a little toward the other one, so they keep meeting */
+  if(f.ctl){PILOT.wall(S,f,nx,ny,hit);return}
   if(!f.stun&&!f.launched){const o=f.o,d=norm(o.x-f.x,o.y-f.y),k=(.18+S.rand()*.34)*(f.want>0?.65+.6*f.want:max(-.35,.65+f.want*1.15)),s=len(f.vx,f.vy);let vx=f.vx*(1-k)+d[0]*s*k,vy=f.vy*(1-k)+d[1]*s*k;const r=turn(vx,vy,(S.rand()-.5)*.5);vx=r[0];vy=r[1];
     if(nx&&vx*nx<.8)vx=nx*(.8+S.rand()*1.5);if(ny&&vy*ny<.8)vy=ny*(1+S.rand()*2);f.vx=vx;f.vy=vy}}
 /* parts of the walls, floor and ceiling that are no longer what they were. They do not care who steps on them */
@@ -263,7 +267,7 @@ const nature=f=>{const c=f.spec.user?.corner||f.quirk.corner;if(CORNER[c])return
 function corner(S,f){const n=nature(f),c=CORNER[n],w={deal:f.dealK,take:f.takeK,react:f.react,evade:f.evade,cruise:f.cruise,dodgeCd:f.dodgeCd,pace:f.pace,feint:f.quirk.feint};f.last={n,t:600,w};
  f.dealK*=c.deal||1;f.takeK*=c.take||1;f.react=max(4,f.react+(c.react||0));f.evade+=c.evade||0;f.cruise*=c.cruise||1;f.dodgeCd*=c.dodge||1;f.pace*=c.pace||1;if(c.feint)f.quirk={...f.quirk,feint:max(c.feint,f.quirk.feint||0)};f.wantT=0;bump(f,'cornered');ev(S,{e:'cornered',i:f.i,n,x:f.x,y:f.y})}
 function uncorner(S,f){const l=f.last,w=l.w,c=CORNER[l.n];l.t=0;f.dealK/=c.deal||1;f.takeK/=c.take||1;f.react=w.react;f.evade-=c.evade||0;f.cruise/=c.cruise||1;f.dodgeCd/=c.dodge||1;f.pace/=c.pace||1;if(c.feint)f.quirk={...f.quirk,feint:w.feint}}
-function cancel(S,f){const a=f.act;f.act=null;f.hang=0;f.guard=0;if(a){ACTS[a.n]?.end?.(S,f,a);f.kit.acts?.[a.n]?.end?.(S,f,a)}}
+function cancel(S,f){const a=f.act;f.act=null;f.hang=0;f.guard=0;if(a){const P=f.ctl&&PILOT.act(f,a.n);if(P)P.end?.(S,f,a);else{ACTS[a.n]?.end?.(S,f,a);f.kit.acts?.[a.n]?.end?.(S,f,a)}}}
 function drop(S,f){if(f.act)cancel(S,f);for(const b of S.obs)if(b.held===f.i&&!b.part){b.held=-1;b.owner=f.i;b.ownT=S.t;b.vx=f.vx*.4;b.vy=f.vy*.4;verts(b)}}
 /* thrown into something */
 function slam(S,f,v,nx,ny,b,pt){
@@ -345,7 +349,7 @@ function fighter(S,i,spec,kit,quirk,side=i,rank=0){
 const melee=(S,f)=>f.hand*(.8+.2*f.energy/100)*(f.awake>0?f.awakeK:1)*(f.chill>0?.92:1)*(f.kit.edge?f.kit.edge(S,f):1);
 const dist=(f,o)=>len(o.x-f.x,o.y-f.y),gapTo=(f,o)=>dist(f,o)-o.r;
 const busy=f=>f.act||f.stun>0||f.bound>0;
-function begin(S,f,n,o={}){f.act={n,t:0,...o};bump(f,'a:'+n);const A=ACTS[n]||f.kit.acts?.[n];A.start?.(S,f,f.act);return f.act}
+function begin(S,f,n,o={}){f.act={n,t:0,...o};bump(f,'a:'+n);const A=f.ctl&&PILOT.act(f,n)||ACTS[n]||f.kit.acts?.[n];A.start?.(S,f,f.act);return f.act}
 /* what they want right now: above 0 closes in, below 0 keeps away. Read from the grades, the state of things and the Stand's own temper; a sharper user reads it better. */
 function mood(S,f){const o=foe(S,f),r=melee(S,f)/melee(S,o);let w=f.temper+(r-1)*1.5+(f.hp/f.maxhp-o.hp/o.maxhp)*.45+(humanoid(f)?(ready(f,'barrage')&&f.energy>=32?.16:-.2):0)+(humanoid(o)&&!ready(o,'barrage')?.12:0)+(f.awake>0?.35:0);
   if(o.stun>0||o.bound>0)w+=.4;if(f.kit.mood)w+=f.kit.mood(S,f,o);if(f.quirk.mood)w+=f.quirk.mood(S,f,o);if(f.last&&f.last.t>0)w+=CORNER[f.last.n].want;w+=(S.rand()-.5)*1.5*(1.05-f.smart);f.want=clamp(w,-1,1);f.wantT=14+f.react*2+floor(S.rand()*16);if(S.mode?.mood)f.want=clamp(f.want+S.mode.mood(S,f,o),-1,1)}
@@ -390,7 +394,7 @@ const ACTS={
    if(a.ph===0){ // the dart
     if(g>f.reach+1.4&&a.t>6){learn(S,f,'barrage',false);f.cd.barrage=150;ev(S,{e:'whiff',i:f.i,x:f.sx,y:f.sy});return true}
     if(a.t>=11){
-     const free=!S.clash&&!f.phantom&&!o.phantom,mutual=free&&o.act&&o.act.n==='barrage'&&o.act.ph<=1&&o.o===f,answer=free&&!mutual&&(o.o===f||!o.act)&&humanoid(o)&&!o.stun&&!(o.act&&o.act.n==='clash')&&ready(o,'barrage')&&o.energy>=28&&S.rand()<.12+.3*(o.smart-.3);
+     const free=!S.clash&&!f.phantom&&!o.phantom,mutual=free&&o.act&&o.act.n==='barrage'&&o.act.ph<=1&&o.o===f,answer=free&&!mutual&&!o.ctl&&(o.o===f||!o.act)&&humanoid(o)&&!o.stun&&!(o.act&&o.act.n==='clash')&&ready(o,'barrage')&&o.energy>=28&&S.rand()<.12+.3*(o.smart-.3);
      if(mutual||answer){if(answer){if(o.act)cancel(S,o);o.o=f;begin(S,o,'barrage')}clash(S,f,o);return false}
      a.ph=1;a.p=0}}
    else if(a.ph===1){a.p++;
@@ -477,24 +481,25 @@ function stepFighter(S,f){
   if(f.void){f.void++;f.inv=max(f.inv,2);f.stun=f.bound=f.launched=0;f.kit.voided(S,f);follow(S,f);return}
   if(f.last&&f.last.t>0&&--f.last.t===0){f.last.t=1;uncorner(S,f);f.last.t=0}
   if(S.U.length>2&&(S.t+f.i*17)%70===0)face(S,f);
-  const o=foe(S,f);for(const k in f.cd)if(f.cd[k]>0)f.cd[k]-=f.pace;
+  const o=foe(S,f);if(f.ctl)PILOT.read(S,f,o);for(const k in f.cd)if(f.cd[k]>0)f.cd[k]-=f.pace;
   for(const k of['inv','calm','hang','chill','bound','launched','awake','guard'])if(f[k]>0)f[k]--;
   f.energy=min(100,f.energy+f.regen*(f.awake>0?1.5:1));
   if(f.stun>0){f.stun--;if(++f.stunT>110){f.stun=0;f.calm=60}}else if(f.bound<=0)f.stunT=0;
   if(f.launched>0&&len(f.vx,f.vy)<7.5)f.launched=0;
-  const dx=o.x-f.x;if(abs(dx)>.5)f.face=dx>0?1:-1;
+  const dx=o.x-f.x;if(f.ctl)PILOT.face(S,f,o);else if(abs(dx)>.5)f.face=dx>0?1:-1;
   f.quirk.step?.(S,f,o);f.kit.step?.(S,f,o);
-  if(--f.wantT<=0)mood(S,f);
+  if(!f.ctl&&--f.wantT<=0)mood(S,f);
   /* a little outside striking distance the Stand already steps in front: sooner for the sharp, quicker for the fast */
   const near=gapTo(f,o)<f.reach+.7+1.5*f.smart+(f.spd-1)*2&&f.stun<=0&&!S.over;f.front=near?min(1,f.front+.04*f.spd*f.spd):max(0,f.front-.025);
   const fr=f.front*f.front*(3-2*f.front);f.tx=f.x+f.face*(-1.25+2.2*fr);f.ty=f.y-.62+.4*fr;f.sk=110*f.spd;
-  if(f.act){const a=f.act,A=ACTS[a.n]||f.kit.acts[a.n];if(under(S,a.cause,()=>A.step(S,f,a))){if(f.act===a){A.end?.(S,f,a);f.act=null;f.think=max(f.think,6)}}else a.t++}
+  if(f.act){const a=f.act,A=f.ctl&&PILOT.act(f,a.n)||ACTS[a.n]||f.kit.acts[a.n];if(under(S,a.cause,()=>A.step(S,f,a))){if(f.act===a){A.end?.(S,f,a);f.act=null;f.think=max(f.think,6)}}else a.t++}
   else if(!S.over&&!S.lull&&f.stun<=0&&f.bound<=0){
-    if(f.launched<=0&&S.t>50){if(S.hush!==f.i&&(S.t+(S.coin?S.F.length-1-f.i:f.i))%3===0)decide(S,f,true);
+    if(f.ctl){if(f.launched<=0&&S.t>50)PILOT.think(S,f,o)}
+    else{if(f.launched<=0&&S.t>50){if(S.hush!==f.i&&(S.t+(S.coin?S.F.length-1-f.i:f.i))%3===0)decide(S,f,true);
     if(!f.act&&S.force&&S.force.i===f.i){const q=f.rules.find(z=>z.id===S.force.id);f.energy=100;for(const k in f.cd)f.cd[k]=0;f.avoid={};if(!q||--S.force.t<=0)S.force=null;else if(q.w(S,f,o)>0){S.force=null;S.forced=S.t;const cz=S.cz={id:q.id,i:f.i};under(S,cz,()=>q.do(S,f,o));if(f.act&&!f.act.cause)f.act.cause=cz}}
-    if(S.hush!==f.i&&!f.act&&--f.think<=0){f.think=floor(f.react*.6+S.rand()*9)+3;decide(S,f,false)}}}
+    if(S.hush!==f.i&&!f.act&&--f.think<=0){f.think=floor(f.react*.6+S.rand()*9)+3;decide(S,f,false)}}}}
   /* the Stand follows on a spring */
-  follow(S,f);if(f.pass){passing(S,f);return}cruise(S,f);if(S.danger.length&&f.stun<=0&&f.bound<=0&&!(f.act&&f.act.solid))beware(S,f)}
+  follow(S,f);if(f.pass){passing(S,f);return}if(f.ctl)PILOT.steer(S,f,o);else cruise(S,f);if(S.danger.length&&!f.ctl&&f.stun<=0&&f.bound<=0&&!(f.act&&f.act.solid))beware(S,f)}
 
 /* ---------- the fight ---------- */
 /* no inherited names: a place or Stand called "constructor" is simply not there */
@@ -509,6 +514,7 @@ function start(cfg){
    S.F=L.map((q,i)=>arm(S,i,q.spec,q.side,q.rank));living(S);for(const f of S.F)f.o=S.F.filter(q=>q.side!==f.side)[f.rank%S.F.filter(q=>q.side!==f.side).length]}
   S.train=S.F.some(f=>f.kit.dummy);S.force=null;
   for(const f of S.F){const o=foe(S,f);f.think=26+o.charm+floor(rand()*8);f.vx=f.face*(2.5+rand()*2);f.vy=-3-rand()*3}
+  if(cfg.ctl&&PILOT)for(const i of cfg.ctl)if(S.F[i])PILOT.arm(S,S.F[i]);
   S.place.setup(S);S.mode?.start?.(S);return S}
 function arm(S,i,spec,side=i,rank=0){const f=fighter(S,i,spec,kits[spec.stand.id]||DEFAULT,quirks[spec.user.id],side,rank);f.rules=[...COMMON.filter(r=>!(f.kit.skip||[]).includes(r.id)),...(f.kit.rules||[])];if(f.kit.only)f.rules=f.rules.filter(r=>f.kit.only(f).includes(r.id));return f}
 /* everything a fighter is in the middle of, let go of cleanly */
@@ -547,7 +553,7 @@ const harmed=(S,f,d,o)=>hurt(S,f,d,{by:f.launched>0&&f.lastBy!==f.i?f.lastBy:-1,
 function layPatch(S,x,y,nx,ny,o){S.patch=S.patch.filter(p=>!(p.own&&p.nx===nx&&p.ny===ny&&abs(nx?p.y-y:p.x-x)<1.2));const p={id:++S.nid,surf:true,own:true,type:ny<0?'floor':ny>0?'ceiling':'wall',x,y,nx,ny,w:1.5,br:.6,r:.6,m:7,hard:1,sharp:0,heat:0,rest:.5,clear:0,hp:900,maxhp:900,fix:true,dead:false,held:-1,bw:0,bh:0,hitT:HT(),by:-1,born:S.t,at:S.t,vx:0,vy:0,...o};S.patch.push(p);if(S.patch.length>6)S.patch.shift();return p}
 const SUD=75*60,END=108*60;
 function step(S){
-  S.t++;S.old=S.ev;S.ev=[];S.hits.clear();if(S.stop){stopped(S);return S}if(S.lull>0)S.lull--;
+  S.t++;S.old=S.ev;S.ev=[];S.hits.clear();if(S.ctl)PILOT.feed(S);if(S.stop){stopped(S);return S}if(S.lull>0)S.lull--;
   /* whoever is first to move takes turns, so no side is favoured */
   if(S.F.length===2){const first=(S.t+S.coin)&1;stepFighter(S,S.F[first]);stepFighter(S,S.F[1-first])}else{const n=S.F.length,k=(S.t+S.coin)%n;for(let q=0;q<n;q++){const f=S.F[(k+q)%n];if(!f.out)stepFighter(S,f)}}stepClash(S);if(S.danger.length){for(const z of S.danger)z.t--;S.danger=S.danger.filter(z=>z.t>0)}if(S.clouds.length)clouds(S);S.place.step?.(S);S.mode?.step?.(S);
   const clk=S.t-S.t0;if(!S.over&&!S.train&&!S.noSud&&!S.lull){if(clk>=SUD&&!S.sudden){S.sudden=true;ev(S,{e:'sudden'})}
@@ -598,7 +604,7 @@ function* trial(cfg,c){const S=start(cfg),P=c.kind==='do'?PROOF[c.id]||'hit':'an
  const F=S.forced;r.pre=pl.filter(q=>q[0]>=F-70).reduce((a,q)=>a+q[1],0);return{...r,ok:!!F&&r.proof>0&&!S.bad.length,good:!!F&&r.proof>0&&r.pre===0,at:F,from:F?Math.max(0,F-70):0,to:S.t,P}}
 const demo={PROOF,FOE,drive,trial};
 
-return{under,demo,/* the places anybody knows about */open:()=>Object.keys(places).filter(k=>!places[k].secret&&!places[k].home),homes:()=>Object.keys(places).filter(k=>places[k].home),atan,blast,CORNER,nature,phantom,drift,modes,mode:(id,m)=>{modes[id]=m},arm,settle,enter,join,fall,face,foes,mates,living,HT,move,through,GAP,mul,RULES,DT,W,H,UR,G,UG,T,SUD,END,start,step,kits,places,quirks,DEFAULT,
+return{pilot:p=>{PILOT=p},mul,ACTS,clash,humanoid,follow,under,demo,/* the places anybody knows about */open:()=>Object.keys(places).filter(k=>!places[k].secret&&!places[k].home),homes:()=>Object.keys(places).filter(k=>places[k].home),atan,blast,CORNER,nature,phantom,drift,modes,mode:(id,m)=>{modes[id]=m},arm,settle,enter,join,fall,face,foes,mates,living,HT,move,through,GAP,mul,RULES,DT,W,H,UR,G,UG,T,SUD,END,start,step,kits,places,quirks,DEFAULT,
  kit:(id,k)=>{kits[id]=k},place:(id,p)=>{places[id]=p},quirk:(id,q)=>{quirks[id]=q},
  sin,cos,len,norm,turn,clamp,grade,has,mk,verts,wake,stat,ev,foe,bump,check,hurt,harm,cut,shatter,explode,confine,cancel,begin,ready,spend,learn,aim,launch,throwSpeed,threat,smash,strike,dist,gapTo,busy,melee,rouse,pickThrow,slam,held,verts,ACTS,warn,harmed,layPatch}
 })();

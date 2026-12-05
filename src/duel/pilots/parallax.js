@@ -1,0 +1,30 @@
+/* ===== PARALLAX at the controls. Three rings at most, each within five metres of the Stand; whatever goes through one comes out the way it was set.
+   1 Ring: press where it goes, drag the way things should come out, let go (a quick press sends them at the foe). 2 Ring shot: lift something, let go to throw it where you aim; a ring on the way turns it at the foe.
+   3 Divert: a ring in the foe's path that sends them where you aim. 4 Hand ring: just in front of you, toward the aim: a fist that goes in comes back out. Reading fists and rushes stays the Stand's own. ===== */
+(D=>{const P=DuelPilot,B=P.B,{ready,begin,spend,len,norm,ev,bump}=D,X=D.plx;
+const can=f=>ready(f,'ring')&&f.k.rings.length<3&&f.energy>=9;
+/* where a ring may stand: within reach of the Stand */
+const inReach=(f,x,y)=>{const d=len(x-f.sx,y-f.sy);return d>X.R?[f.sx+(x-f.sx)*X.R/d*.999,f.sy+(y-f.sy)*X.R/d*.999]:[x,y]};
+/* which way out, from a press and a let-go: a short drag means "at them" */
+function outOf(S,f,o,x,y,ax,ay){const l=len(ax-x,ay-y);return l<.7?X.toward(S,f,x,y,o,12):norm(ax-x,ay-y)}
+P.kit('parallax',{
+ keys:[['1 (hold, drag)','Ring: where you press; drag the way things come out'],['2 (hold)','Ring shot: lift, aim, let go'],['3','Divert: send the foe where you aim'],['4','Hand ring: a fist that goes in comes back']],
+ slots:f=>[['1','RING','ring',()=>f.k.rings.length<3],['2','RING SHOT','ringshot'],['3','DIVERT','divert'],['4','HAND RING','ring',()=>f.k.rings.length<3]],
+ read(S,f,o){const k=f.pk=f.pk||{};if(S.t===f.prs[B.a1]){const[x,y]=inReach(f,f.in.ax,f.in.ay);k.spot={x,y}}
+  /* a fist that comes at a hand ring is read with it */
+  const a=o&&o.act;if(a&&a.n==='punch'&&!a._ring){const r=f.k.rings.find(r=>r.why==='fist'&&len(r.x-f.x,r.y-f.y)<2.2);if(r)a._ring=r}},
+ think(S,f,o){const k=f.pk=f.pk||{};
+  const r1=P.up(S,f,B.a1);if(r1&&k.spot){P.done(f,B.a1);if(can(f)){const{x,y}=k.spot,e=outOf(S,f,o,x,y,r1.ax,r1.ay);ev(S,{e:'call',i:f.i,ab:0,soft:1,x,y});X.ring(S,f,x,y,e[0],e[1],e[0],e[1],'deflect',X.RR)}k.spot=null;return true}
+  if(P.fresh(S,f,B.a2)&&ready(f,'ringshot')&&ready(f,'throw')&&f.energy>=18){const b=P.grabbable(S,f);P.use(f,B.a2);if(b&&b.br<=.8){begin(S,f,'pshot',{b});return true}}
+  if(P.fresh(S,f,B.a3)&&ready(f,'divert')&&can(f)&&f.energy>=16&&o&&len(o.x-f.sx,o.y-f.sy)<X.R+1){P.use(f,B.a3);f.cd.divert=200;const v=len(o.vx,o.vy),n=v>.5?norm(o.vx,o.vy):norm(o.x-f.x,o.y-f.y),q=.2,[x,y]=inReach(f,o.x+o.vx*q,o.y+o.vy*q),e=norm(f.in.ax-x,f.in.ay-y);X.ring(S,f,x,y,n[0],n[1],e[0],e[1],'divert');return true}
+  if(P.fresh(S,f,B.a4)&&can(f)){P.use(f,B.a4);const d=norm(f.in.ax-f.x,f.in.ay-f.y),x=f.x+d[0]*1.15,y=f.y+d[1]*1.15,r=X.ring(S,f,x,y,-d[0],-d[1],d[0],d[1],'fist',X.HAND*1.4);if(r&&o&&o.act&&o.act.n==='punch'&&!o.act._ring)o.act._ring=r;return true}},
+ acts:{
+  /* lifted while the key is held; thrown where the aim is, through a ring that turns it at the foe */
+  pshot:{start(S,f,a){P.ACT.throw.start(S,f,a);f.cd.ringshot=230},
+   step(S,f,a){const was=a.go,r=P.ACT.throw.step(S,f,a);if(!was&&a.go){const b=a.b,o=D.foe(S,f);if(can(f)){/* on its own path, a little way along: where it will be, heading the way it will be heading */const sp=len(b.vx,b.vy),t=D.clamp(len(f.in.ax-b.x,f.in.ay-b.y)*.7,2,3.6)/sp,[x,y]=inReach(f,b.x+b.vx*t,b.y+b.vy*t+.5*S.gy*t*t),d=norm(b.vx,b.vy+S.gy*t),e=X.toward(S,f,x,y,o,sp);ev(S,{e:'call',i:f.i,ab:0,x:f.sx,y:f.sy});X.ring(S,f,x,y,d[0],d[1],e[0],e[1],'shot',X.FIT(b.br))}}return r},
+   end(S,f,a){P.ACT.throw.end(S,f,a)}}},
+ guide(g,x,f,w,t){const k=f.pk;if(!k?.spot&&!(f.hd?.[B.a3]>0))return;x.save();x.globalAlpha=.25;x.strokeStyle='#fff';x.lineWidth=.03;x.setLineDash([.12,.16]);x.beginPath();x.arc(f.sx,f.sy,X.R,0,Math.PI*2);x.stroke();x.setLineDash([]);
+  if(k?.spot){const{x:sx,y:sy}=k.spot,l=Math.hypot(w.x-sx,w.y-sy);x.globalAlpha=.9;x.strokeStyle='#ffc21a';x.lineWidth=.07;x.beginPath();x.ellipse(sx,sy,X.RR,.3,Math.atan2(w.y-sy,w.x-sx)+Math.PI/2,0,Math.PI*2);x.stroke();
+   if(l>=.7){const a=Math.atan2(w.y-sy,w.x-sx);x.beginPath();x.moveTo(sx,sy);x.lineTo(sx+Math.cos(a)*Math.min(l,2.6),sy+Math.sin(a)*Math.min(l,2.6));x.stroke();x.beginPath();x.moveTo(sx+Math.cos(a)*Math.min(l,2.6),sy+Math.sin(a)*Math.min(l,2.6));x.lineTo(sx+Math.cos(a-2.6)*.4+Math.cos(a)*Math.min(l,2.6),sy+Math.sin(a-2.6)*.4+Math.sin(a)*Math.min(l,2.6));x.lineTo(sx+Math.cos(a+2.6)*.4+Math.cos(a)*Math.min(l,2.6),sy+Math.sin(a+2.6)*.4+Math.sin(a)*Math.min(l,2.6));x.closePath();x.fillStyle='#ffc21a';x.fill()}}
+  x.restore()}});
+})(DuelSim);

@@ -92,6 +92,13 @@ EVOLUTION: one entry in `DEF` per creation (`c` near/far/set/wear, `bp` what the
 
 `RLV` in `road.js`: each finished road opens the next (`ROAD.best().lv`). A level raises `cfg.hard`, sends rivals home (`roadPlace`), and from level 8 brings a second boss.
 
+## Playing it yourself
+`pilot.js` lets a person steer a fighter (`cfg.ctl` lists them). Hands go on a tape, `cfg.tape[i][t] = {mx,my,ax,ay,b,sel}` (rounded), read once per step, so a played fight replays exactly like any other. A human fighter's acts use the same names as the AI's (punch, barrage, guard, throw, clash) so the AI reads them as usual. Every hook in `sim.js` is behind `f.ctl`, `S.ctl` or `PILOT`: AI fights never change (check with `.work/duel/hs.js`).
+Each Stand's own controls are `pilots/<id>.js` (keys, slot bar, wheels, guides). Legends, the dummy, creatures and mode-only fighters are not playable (`canPlay`). Screen side: `pad.js` (keys, mouse, phone thumbs, guides), `play.css`. Practice: `#duel/play/<me>/<foe>/<place>/<seed>`. Played fights never go into Records.
+
+## Online
+Two screens, one fight: both run the same seed, only hands travel (`online.js`), through one Durable Object per room code (`server/room.js`, `/api/room/ABCD`). Each screen guesses the other's hands and goes back when they turn out different (`net.js`: `DuelNet.copy`, `DuelNet.sum`). Anything that changes during a fight must live in the fight state (no closures over fight objects kept in it; random numbers only from `S.rand`), or the two screens drift apart. `DUEL_V` (made by build.py from the fight code) must match for two people to share a room. Results go only to the per-Stand board (`/api/board`, table `pvp`).
+
 ## Links
 
 `#duel/<stand>~<user>/<stand>~<user>/<place>/<seed>.<stamp>`. The stamp covers the rules number and both fighters' grades, so an old link says it is old instead of showing a different fight. Raise `RULES` in `sim.js` whenever a change would make fights go differently.

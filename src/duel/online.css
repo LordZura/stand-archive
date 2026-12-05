@@ -45,3 +45,9 @@
 .ol-over p{font:600 16px/1.4 system-ui,sans-serif;max-width:46ch;margin:0}
 .ol-over p:last-child{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:8px}
 .ol-re{font:600 14px system-ui,sans-serif;color:var(--gold,#ffc21a);align-self:center}
+/* the ping: green, yellow, red */
+.ol-ping{display:block;font:700 12px/1.2 system-ui,sans-serif;font-style:normal;color:#8fffc8}
+.ol-ping[data-q=meh]{color:#ffc21a}.ol-ping[data-q=bad]{color:#ff5a6e}
+.ol-pingf{position:absolute;z-index:9;left:50%;top:88px;transform:translateX(-50%);padding:3px 8px;background:rgba(18,10,24,.75);border-radius:2px;pointer-events:none}
+.vs.touch .ol-pingf{top:auto;bottom:6px}
+.ol-seat .ol-ping{font-size:13px;margin-top:2px}

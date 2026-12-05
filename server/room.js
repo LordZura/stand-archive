@@ -4,7 +4,7 @@
    A seat's socket carries its own facts (attachment), so the room may sleep between fights and wake up knowing them. ===== */
 const PICK = /^[a-z0-9~-]{1,80}$/, SIDES = [0, 1];
 const DELAY = 3;          // steps between pressing and the fight using it: fewer goings-back
-const RELAY = new Set(['in', 'ping', 'pong']);
+const RELAY = new Set(['in', 'ping', 'pong', 'rtc']); // rtc: the two browsers introducing themselves for a direct line
 
 export class Room {
   /* the room's own facts live in memory, read once when it wakes; every change is made at once, before anything is awaited, so two messages can never both start a fight */

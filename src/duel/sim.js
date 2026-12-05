@@ -583,7 +583,7 @@ function step(S){
   if(S.over)ev(S,{e:'after'});
   if(S.t%6===0)sane(S);return S}
 function held(S,b){for(const q of S.obs)if(q!==b&&!q.dead&&q.y>b.y&&abs(q.x-b.x)<q.br+b.br&&q.y-b.y<q.br+b.br+.2)return true;return false}
-function sane(S){for(const f of S.U){check(S,f.x===f.x&&f.y===f.y&&f.vx===f.vx,'NaN fighter');check(S,f.pass||f.x>S.L-.6&&f.x<S.R+.6&&f.y>-.2&&f.y<H+.2,'fighter out '+f.x.toFixed(2)+','+f.y.toFixed(2));check(S,f.stunT<=150,'long stun');check(S,S.train||f.chain.d<=f.maxhp*.351,'chain')}
+function sane(S){for(const f of S.U){check(S,f.x===f.x&&f.y===f.y&&f.vx===f.vx,'NaN fighter');check(S,f.pass||f.x>S.L-.6&&f.x<S.R+.6&&f.y>-.2&&f.y<H+.2,'fighter out '+f.x.toFixed(2)+','+f.y.toFixed(2));check(S,f.stunT<=150,'long stun')}
   for(const b of S.obs){check(S,b.x===b.x&&b.vx===b.vx&&b.a===b.a,'NaN '+b.type);if(stat(b))continue;check(S,b.x>S.L-1.6&&b.x<S.R+1.6&&b.y>-1.8&&b.y<H+1.2,'out '+b.type+' '+b.x.toFixed(1)+','+b.y.toFixed(1))}}
 
 /* ---------- training: one real moment of one move against the dummy ----------

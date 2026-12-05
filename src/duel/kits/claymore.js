@@ -12,8 +12,14 @@ const room=k=>k.ch.length+(k.flow>0?1:0)<CAP;
 /* wrapped in clay (Clay wrap) it keeps all of it: nothing gets through */
 function keep(S,f,d,x,y,small){const k=f.k,q=d*(k.armor>0?1:KEEP),run=small||q<LEAST;if(run?!(k.flow>0||room(k)):!room(k))return 0;k.took+=q;bump(f,'soak');if(run){k.flow+=q;k.flowT=36;if(k.flow>=40)flow(S,f)}else store(S,f,q,x,y);return q}
 /* always one stored blow, whatever the attack: the rest stay for the next ones. Spent only if it really lands */
-function take(S,f,a){const k=f.k,n=k.ch.length;if(!n)return 0;/* a heavy attack spends the biggest, anything else the one that would fade first */const c=n>=3||/^(hammer|finish|pound)$/.test(a.kind)||a.n==='barrage'?k.ch.reduce((p,q)=>q.e>p.e?q:p):k.ch[0];k.ch=k.ch.filter(q=>q!==c);k.out={c,n,kind:a.kind};k.gave+=c.e;return c.e}
-function landed(S,f,ok){const k=f.k,q=k.out;if(!q)return;k.out=null;if(!ok){k.gave-=q.c.e;k.ch.unshift(q.c);if(k.ch.length>CAP){const w=k.ch.reduce((a,b)=>b.e<a.e?b:a);k.lost+=w.e;k.ch=k.ch.filter(c=>c!==w)}return}
+function take(S,f,a){const k=f.k,n=k.ch.length;if(!n)return 0;
+ /* the ultimate: every stored blow in this one, never more than was taken */
+ if(k.all>S.t){let e=0,t=0;for(const c of k.ch){e+=c.e;t=Math.max(t,c.t)}const c={e,t};k.ch=[];k.all=0;k.out={c,n,kind:a.kind,all:true};k.gave+=e;return e}
+/* a heavy attack spends the biggest, anything else the one that would fade first */const c=n>=3||/^(hammer|finish|pound)$/.test(a.kind)||a.n==='barrage'?k.ch.reduce((p,q)=>q.e>p.e?q:p):k.ch[0];k.ch=k.ch.filter(q=>q!==c);k.out={c,n,kind:a.kind};k.gave+=c.e;return c.e}
+function landed(S,f,ok){const k=f.k,q=k.out;if(!q)return;k.out=null;
+ /* that much force through its own body splits the clay */
+ if(q.all&&ok){k.crack=Math.max(k.crack,360);bump(f,'allOut');ev(S,{e:'overload',i:f.i,x:f.sx,y:f.sy})}
+if(!ok){k.gave-=q.c.e;k.ch.unshift(q.c);if(k.ch.length>CAP){const w=k.ch.reduce((a,b)=>b.e<a.e?b:a);k.lost+=w.e;k.ch=k.ch.filter(c=>c!==w)}return}
  if(k.ch.length)f.cd.punch=Math.min(f.cd.punch||0,24*f.cad);/* with more waiting, the next one follows sooner */
  bump(f,'release');bump(f,'release'+q.n);ev(S,{e:'release',i:f.i,n:q.n,left:k.ch.length,used:1,d:q.c.e,kind:q.kind,x:f.sx,y:f.sy})}
 const mold=(S,f,form,t)=>{f.k.form=form;f.k.formT=t;bump(f,'mold');bump(f,'mold:'+form);ev(S,{e:'mold',i:f.i,form})};
@@ -30,6 +36,8 @@ D.kit('claymore',{id:'claymore',temper:.35,ownCover:true,ownGuard:true,
  /* the clay catches whatever hits it, from any side, while it has room; only the floor's heat and pressure, and a cracked body, get past */
  struck(S,f,d,info){const k=f.k,w=k.armor>0?WRAP:1;if(info.kind==='pressure'||info.kind==='burn'||info.kind==='slam')return d*w;
   if(k.crack>0)return d*1.12*w;
+  /* Fortress: whoever hits it gets a stored blow straight back */
+  if(f.act&&f.act.n==='fortress'&&info.by>=0&&info.by!==f.i)k.cq=info.by;
   /* every blow, from any side, of any kind, is caught while there is room: the archive says so, and the user wants it exactly so */
   const barr=info.kind==='barrage';
   if(k.form==='shell'&&info.blocked){k.counter=40;f.think=1;f.cd.punch=0;bump(f,'counter')}
@@ -50,6 +58,11 @@ D.kit('claymore',{id:'claymore',temper:.35,ownCover:true,ownGuard:true,
      D.foe(S,f).kit.dent?.(S,D.foe(S,f),f,f.x,f.y,R,30+e*.6,false);
      for(const b of S.obs){const dx=b.x-f.x,dy=b.y-f.y,l=len(dx,dy);if(b.fix||l>R+.6||!l)continue;D.wake(b);b.stuck=0;b.owner=f.i;b.ownT=S.t-10;const v=Math.min(13,(4+e*.09)/Math.sqrt(.5+b.m*.4));b.vx+=dx/l*v;b.vy+=dy/l*v-2;b.w+=(S.rand()-.5)*10}}
     return a.t>34}},
+  /* the ultimate, held: every layer it has, rooted where it stands; each blow it catches goes straight back. After, it is stuck open */
+  fortress:{start(S,f,a){a.solid=true;f.k.armor=Math.max(f.k.armor,250);f.k.cq=null;mold(S,f,'armor',250);ev(S,{e:'call',i:f.i,ab:1,x:f.sx,y:f.sy})},
+   step(S,f,a){const k=f.k;f.vx*=.5;f.vy=Math.min(f.vy,0)*.5;f.tx=f.x+f.face*.6;f.ty=f.y-.2;f.sk=400;
+    if(k.cq!=null){const o=S.F[k.cq];k.cq=null;if(o&&!o.out&&gapTo(f,o)<f.reach+.8&&k.ch.length&&k.crack<=0){const e=take(S,f,{kind:'counter'}),h=D.strike(S,f,o,{dmg:24*f.pw,extra:e,kept:e,kind:'counter',stun:14,launch:7,force:.7});landed(S,f,h>0);bump(f,'fortressHit')}}
+    return a.t>=240},end(S,f){f.k.cq=null;f.k.armor=0;f.stun=Math.max(f.stun,45)}},
   harden:{start(S,f){f.cd.harden=520;spend(f,12);f.k.armor=170;mold(S,f,'armor',24)},step(S,f,a){f.tx=f.x+f.face*.7;f.ty=f.y-.2;f.sk=300;return a.t>14}}},
  rules:[
   /* two stored: a middling blow that keeps them close, so more can follow */

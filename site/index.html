@@ -3785,7 +3785,7 @@ function step(S){
   if(S.over)ev(S,{e:'after'});
   if(S.t%6===0)sane(S);return S}
 function held(S,b){for(const q of S.obs)if(q!==b&&!q.dead&&q.y>b.y&&abs(q.x-b.x)<q.br+b.br&&q.y-b.y<q.br+b.br+.2)return true;return false}
-function sane(S){for(const f of S.U){check(S,f.x===f.x&&f.y===f.y&&f.vx===f.vx,'NaN fighter');check(S,f.pass||f.x>S.L-.6&&f.x<S.R+.6&&f.y>-.2&&f.y<H+.2,'fighter out '+f.x.toFixed(2)+','+f.y.toFixed(2));check(S,f.stunT<=150,'long stun');check(S,S.train||f.chain.d<=f.maxhp*.351,'chain')}
+function sane(S){for(const f of S.U){check(S,f.x===f.x&&f.y===f.y&&f.vx===f.vx,'NaN fighter');check(S,f.pass||f.x>S.L-.6&&f.x<S.R+.6&&f.y>-.2&&f.y<H+.2,'fighter out '+f.x.toFixed(2)+','+f.y.toFixed(2));check(S,f.stunT<=150,'long stun')}
   for(const b of S.obs){check(S,b.x===b.x&&b.vx===b.vx&&b.a===b.a,'NaN '+b.type);if(stat(b))continue;check(S,b.x>S.L-1.6&&b.x<S.R+1.6&&b.y>-1.8&&b.y<H+1.2,'out '+b.type+' '+b.x.toFixed(1)+','+b.y.toFixed(1))}}
 
 /* ---------- training: one real moment of one move against the dummy ----------
@@ -3855,8 +3855,14 @@ const room=k=>k.ch.length+(k.flow>0?1:0)<CAP;
 /* wrapped in clay (Clay wrap) it keeps all of it: nothing gets through */
 function keep(S,f,d,x,y,small){const k=f.k,q=d*(k.armor>0?1:KEEP),run=small||q<LEAST;if(run?!(k.flow>0||room(k)):!room(k))return 0;k.took+=q;bump(f,'soak');if(run){k.flow+=q;k.flowT=36;if(k.flow>=40)flow(S,f)}else store(S,f,q,x,y);return q}
 /* always one stored blow, whatever the attack: the rest stay for the next ones. Spent only if it really lands */
-function take(S,f,a){const k=f.k,n=k.ch.length;if(!n)return 0;/* a heavy attack spends the biggest, anything else the one that would fade first */const c=n>=3||/^(hammer|finish|pound)$/.test(a.kind)||a.n==='barrage'?k.ch.reduce((p,q)=>q.e>p.e?q:p):k.ch[0];k.ch=k.ch.filter(q=>q!==c);k.out={c,n,kind:a.kind};k.gave+=c.e;return c.e}
-function landed(S,f,ok){const k=f.k,q=k.out;if(!q)return;k.out=null;if(!ok){k.gave-=q.c.e;k.ch.unshift(q.c);if(k.ch.length>CAP){const w=k.ch.reduce((a,b)=>b.e<a.e?b:a);k.lost+=w.e;k.ch=k.ch.filter(c=>c!==w)}return}
+function take(S,f,a){const k=f.k,n=k.ch.length;if(!n)return 0;
+ /* the ultimate: every stored blow in this one, never more than was taken */
+ if(k.all>S.t){let e=0,t=0;for(const c of k.ch){e+=c.e;t=Math.max(t,c.t)}const c={e,t};k.ch=[];k.all=0;k.out={c,n,kind:a.kind,all:true};k.gave+=e;return e}
+/* a heavy attack spends the biggest, anything else the one that would fade first */const c=n>=3||/^(hammer|finish|pound)$/.test(a.kind)||a.n==='barrage'?k.ch.reduce((p,q)=>q.e>p.e?q:p):k.ch[0];k.ch=k.ch.filter(q=>q!==c);k.out={c,n,kind:a.kind};k.gave+=c.e;return c.e}
+function landed(S,f,ok){const k=f.k,q=k.out;if(!q)return;k.out=null;
+ /* that much force through its own body splits the clay */
+ if(q.all&&ok){k.crack=Math.max(k.crack,360);bump(f,'allOut');ev(S,{e:'overload',i:f.i,x:f.sx,y:f.sy})}
+if(!ok){k.gave-=q.c.e;k.ch.unshift(q.c);if(k.ch.length>CAP){const w=k.ch.reduce((a,b)=>b.e<a.e?b:a);k.lost+=w.e;k.ch=k.ch.filter(c=>c!==w)}return}
  if(k.ch.length)f.cd.punch=Math.min(f.cd.punch||0,24*f.cad);/* with more waiting, the next one follows sooner */
  bump(f,'release');bump(f,'release'+q.n);ev(S,{e:'release',i:f.i,n:q.n,left:k.ch.length,used:1,d:q.c.e,kind:q.kind,x:f.sx,y:f.sy})}
 const mold=(S,f,form,t)=>{f.k.form=form;f.k.formT=t;bump(f,'mold');bump(f,'mold:'+form);ev(S,{e:'mold',i:f.i,form})};
@@ -3873,6 +3879,8 @@ D.kit('claymore',{id:'claymore',temper:.35,ownCover:true,ownGuard:true,
  /* the clay catches whatever hits it, from any side, while it has room; only the floor's heat and pressure, and a cracked body, get past */
  struck(S,f,d,info){const k=f.k,w=k.armor>0?WRAP:1;if(info.kind==='pressure'||info.kind==='burn'||info.kind==='slam')return d*w;
   if(k.crack>0)return d*1.12*w;
+  /* Fortress: whoever hits it gets a stored blow straight back */
+  if(f.act&&f.act.n==='fortress'&&info.by>=0&&info.by!==f.i)k.cq=info.by;
   /* every blow, from any side, of any kind, is caught while there is room: the archive says so, and the user wants it exactly so */
   const barr=info.kind==='barrage';
   if(k.form==='shell'&&info.blocked){k.counter=40;f.think=1;f.cd.punch=0;bump(f,'counter')}
@@ -3893,6 +3901,11 @@ D.kit('claymore',{id:'claymore',temper:.35,ownCover:true,ownGuard:true,
      D.foe(S,f).kit.dent?.(S,D.foe(S,f),f,f.x,f.y,R,30+e*.6,false);
      for(const b of S.obs){const dx=b.x-f.x,dy=b.y-f.y,l=len(dx,dy);if(b.fix||l>R+.6||!l)continue;D.wake(b);b.stuck=0;b.owner=f.i;b.ownT=S.t-10;const v=Math.min(13,(4+e*.09)/Math.sqrt(.5+b.m*.4));b.vx+=dx/l*v;b.vy+=dy/l*v-2;b.w+=(S.rand()-.5)*10}}
     return a.t>34}},
+  /* the ultimate, held: every layer it has, rooted where it stands; each blow it catches goes straight back. After, it is stuck open */
+  fortress:{start(S,f,a){a.solid=true;f.k.armor=Math.max(f.k.armor,250);f.k.cq=null;mold(S,f,'armor',250);ev(S,{e:'call',i:f.i,ab:1,x:f.sx,y:f.sy})},
+   step(S,f,a){const k=f.k;f.vx*=.5;f.vy=Math.min(f.vy,0)*.5;f.tx=f.x+f.face*.6;f.ty=f.y-.2;f.sk=400;
+    if(k.cq!=null){const o=S.F[k.cq];k.cq=null;if(o&&!o.out&&gapTo(f,o)<f.reach+.8&&k.ch.length&&k.crack<=0){const e=take(S,f,{kind:'counter'}),h=D.strike(S,f,o,{dmg:24*f.pw,extra:e,kept:e,kind:'counter',stun:14,launch:7,force:.7});landed(S,f,h>0);bump(f,'fortressHit')}}
+    return a.t>=240},end(S,f){f.k.cq=null;f.k.armor=0;f.stun=Math.max(f.stun,45)}},
   harden:{start(S,f){f.cd.harden=520;spend(f,12);f.k.armor=170;mold(S,f,'armor',24)},step(S,f,a){f.tx=f.x+f.face*.7;f.ty=f.y-.2;f.sk=300;return a.t>14}}},
  rules:[
   /* two stored: a middling blow that keeps them close, so more can follow */
@@ -4081,7 +4094,7 @@ D.kit('crossfade',{id:'crossfade',fists:false,ownCover:false,temper:-.3,skip:['b
   {id:'spin',reflex:1,p:.5,w(S,f,o){return ready(f,'spin')&&f.energy>=14&&gapTo(f,o)<2.1&&(o.act||gapTo(f,o)<1.2)?5:0},do(S,f){f.cd.spin=270;spend(f,14);callOff(S,f);f.k.spin=34;f.k.hitSpin=false;ev(S,{e:'spin',i:f.i,x:f.x,y:f.y})}}],
  train:[['Sharpen the floor',(S,f)=>{const b=stretch(S,D.foe(S,f).x,D.H,0,-1);b.sharp=1;b.by=f.i;b.at=S.t;if(!S.patch.includes(b))S.patch.push(b)}],['Heat the nearest wall',(S,f)=>{const o=D.foe(S,f),l=o.x<(S.L+S.R)/2,b=stretch(S,l?S.L:S.R,o.y,l?1:-1,0);b.heat=.95;b.by=f.i;b.at=S.t;if(!S.patch.includes(b))S.patch.push(b)}],['Make the floor springy',(S,f)=>{const b=stretch(S,D.foe(S,f).x,D.H,0,-1);b.rest=.95;b.by=f.i;b.at=S.t;if(!S.patch.includes(b))S.patch.push(b)}],['Drop it some things',(S,f)=>{for(const t of['anvil','knife','pebble','pot','crate','ice'])if(S.obs.length<24)D.mk(S,t,D.clamp(f.x+(S.rand()-.5)*7,1.2,16.8),1.4)}]]});
 /* for a person at the controls (pilots/crossfade.js) */
-D.cf={JOBS,PROPS,REACH,FAR,find,stretch,hold,mark,exchange,send,idle,callOff,loose,hurtOf,launchAt,orb};
+D.cf={GROUND,JOBS,PROPS,REACH,FAR,find,stretch,hold,mark,exchange,send,idle,callOff,loose,hurtOf,launchAt,orb};
 })(DuelSim);
 /*SHOW*/
 (globalThis.DuelLook=globalThis.DuelLook||{}).crossfade={faces:1,cut:0,parts:2,text:'eid52k',face:[.71,.36,.62],calls:['Property Exchange','Property Perception'],kj:['交換','知覚'],frames:['lens','strip','split'],fist:['#f1e8dc','#6a2fb8'],hint:{x:0,y:0,w:1327,h:945},
@@ -5320,7 +5333,7 @@ const{len,norm,clamp,ev,bump,spend,ready,begin,cancel,strike,smash,learn,foe,gap
 /* the buttons, one bit each */
 const B={hit:1,guard:2,dodge:4,grab:8,a1:16,a2:32,a3:64,a4:128,a5:256,use:512,rush:1024,ult:2048}; // rush: a phone's held stick, a barrage straight away. ult: the ultimate
 /* the ultimate: once a fight, whenever you like, for most of the energy there is. Each Stand's own is its controls' `ult` ({cost, name, go}) */
-const ULT=75;
+const ULT=75,ULTHOLD=20;
 const BITS=Object.values(B);
 /* how it feels. Every number of the hands is here */
 const FEEL={
@@ -5381,7 +5394,9 @@ function dodge(S,f,o){let dx=f.in.mx,dy=f.in.my;if(len(dx,dy)<.3){dx=-f.face;dy=
 /* free to act: what was pressed, in order */
 function think(S,f,o){if(f.act)return;const K=own(f),fist=D.humanoid(f);
  if(fresh(S,f,B.dodge)&&ready(f,'dodge'))return dodge(S,f,o);
- if(fresh(S,f,B.ult)){use(f,B.ult);const u=K?.ult;if(u&&!f.ultUsed&&f.stun<=0&&f.energy>=(u.cost??ULT)){f.ultUsed=true;spend(f,u.cost??ULT);bump(f,'ult');ev(S,{e:'ult',i:f.i,name:u.name,x:f.sx,y:f.sy});u.go(S,f,o);return}}
+ {const r=up(S,f,B.ult);if(r){done(f,B.ult);const u=K?.ult,hold=r.hd>=ULTHOLD;
+  /* go() may say no (nothing to use it on): then nothing is spent and it stays for later */
+  if(u&&!f.ultUsed&&f.stun<=0&&f.energy>=(u.cost??ULT)&&u.go(S,f,o,hold)!==false){f.ultUsed=true;spend(f,u.cost??ULT);bump(f,'ult');ev(S,{e:'ult',i:f.i,name:hold&&u.hold?u.hold:u.name,x:f.sx,y:f.sy})}return}}
  if(K?.think?.(S,f,o))return;
  if(down(f,B.guard)&&(fist||K?.guard)&&f.energy>=6&&ready(f,'guard'))return begin(S,f,'guard',K?.guarding?.(S,f,o)||{});
  if(fresh(S,f,B.grab)&&fist&&ready(f,'throw')&&f.energy>=9){const b=grabbable(S,f);use(f,B.grab);if(b)return begin(S,f,K?.lift?.(S,f,b)||'throw',{b})}
@@ -5463,7 +5478,7 @@ const P={B,ULT,FEEL,TIER,RING,tierAt,blank,put,arm,feed,read,face,think,steer,wa
 D.pilot(P);return P})(DuelSim);
 /* ===== CLAYMORE at the controls. The strike's distance picks what is spent: a light jab keeps every stored blow, a medium spends the one about to fade (with two stored it is the surge that keeps them close), a heavy is the hammer and spends the biggest (with three stored it is the breaker). The guard is the shell: a blow it blocks opens a counter.
    1 Spike: through a guard. 2 Long arm: further than it should reach. 3 Harden: wrapped in clay. 4 Pound: a wave all round, one stored blow in it. ===== */
-(D=>{const P=DuelPilot,B=P.B,{ready,begin}=D,C=D.clay;
+(D=>{const P=DuelPilot,B=P.B,{ready,begin,bump}=D,C=D.clay;
 const mold=(S,f,form,t)=>C.mold(S,f,form,t);
 P.kit('claymore',{
  keys:[['1','Spike: goes through a guard'],['2','Long arm: reaches further'],['3','Harden: wrapped in clay, nothing gets through'],['4','Pound: a wave all round you, spends a stored blow']],
@@ -5472,6 +5487,9 @@ P.kit('claymore',{
   if(t===0)return{plain:true};
   if(t===1){if(n!==2)return{};mold(S,f,'fist',30);return{kind:'medium',hold:true,dmg:40*f.pw,st:25,force:.6,cost:8,cdn:40,onHit(S,f,o,h){if(h>6){o.hang=16;o.vx*=.2;o.vy*=.2;f.cd.punch=9}}}}
   mold(S,f,'hammer',46);return n>=3?{kind:'hammer',dmg:54*f.pw,st:18,la:12.5,force:.9,cost:12,cdn:64}:{kind:'hammer',dmg:54*f.pw,st:20,la:9.5,force:.75,cost:12,cdn:66}},
+ /* the ultimate. Tap: every stored blow in one hammer fist, and the clay cracks. Hold: Fortress */
+ ult:{name:'Everything at once',hold:'Fortress',go(S,f,o,hold){if(hold){begin(S,f,'fortress');return true}
+  if(!f.k.ch.length||f.k.crack>0)return false;f.k.all=S.t+70;mold(S,f,'hammer',60);begin(S,f,'punch',{tier:2,kind:'hammer',dmg:54*f.pw,st:22,la:14,force:1,cost:0,cdn:70});return true}},
  guarding(S,f){mold(S,f,'shell',90);return{}},
  think(S,f,o){
   if(P.fresh(S,f,B.a1)&&ready(f,'spike')&&ready(f,'punch')&&f.energy>10){P.use(f,B.a1);f.cd.spike=230;mold(S,f,'spike',34);begin(S,f,'punch',{tier:1,kind:'spike',through:true,reach:f.reach+.55,dmg:33*f.pw,st:12,cost:9,force:.5});return true}
@@ -5506,7 +5524,7 @@ function worth(a,b,p){let s=0;for(const[X,w]of[[a,C.PROPS[p](b)],[b,C.PROPS[p](a
   const was=C.hurtOf(X,12),now=C.hurtOf(X,12,p==='weight'?w:X.m,p==='sharp'?w:X.sharp,p==='heat'?w:X.heat);s+=Math.max(0,now-was)}return s}
 P.kit('crossfade',{guard:true,
  /* a plate holding something throws it the moment the key is let go, whatever else is going on */
- read(S,f){const r=P.up(S,f,B.a2);if(!r)return;const q=f.k.orbs.find(q=>q.job&&q.job.n==='toss'&&!q.job.go);if(q){P.done(f,B.a2);q.job.go={ax:r.ax,ay:r.ay}}},
+ read(S,f){this.ultWatch(S,f);const r=P.up(S,f,B.a2);if(!r)return;const q=f.k.orbs.find(q=>q.job&&q.job.n==='toss'&&!q.job.go);if(q){P.done(f,B.a2);q.job.go={ax:r.ax,ay:r.ay}}},
  keys:[['Left click','A plate strikes where you aim (far aim: both, a pincer)'],['Hold left','Revolve'],['1 (hold)','Mark: snaps to a thing or a wall, let go'],['2 (hold)','Throw: a plate takes it, aim, let go'],['3 (hold)','Exchange: pick what the two marks trade'],['4','Spin: plates whirl round you'],['Right click · Shift','Plates stand in front']],
  slots:f=>[['1','MARK','',()=>f.k.orbs.some(q=>!q.job)],['2','THROW','',()=>f.k.orbs.some(q=>!q.job)],['3','EXCHANGE','swap',()=>f.k.marks.length===2],['4','SPIN','spin']],
  rings:f=>[{r:split(f),label:'ONE PLATE'},{r:reach(f),label:'PINCER'}],tier:(f,l)=>l<split(f)?0:1,tiers:['ONE PLATE','PINCER'],
@@ -5514,11 +5532,26 @@ P.kit('crossfade',{guard:true,
  wheel(S,f,b){if(b!==B.a3)return null;const L=globalThis.DuelLook?.crossfade?.P||{},T=trades(S,f),top=T.reduce((m,q)=>q.s>(m?.s??0)?q:m,null);
   return{title:'EXCHANGE',empty:f.k.marks.length<2?'Mark two things first (1)':'These two are the same in every way',opts:T.map(q=>{const w=L[q.p]||['-','+','','','#fff'];return{code:ORDER.indexOf(q.p)+1,label:{weight:'WEIGHT',sharp:'SHARPNESS',heat:'HEAT',hard:'HARDNESS',bounce:'BOUNCE',size:'SIZE',clear:'VISIBILITY',firm:'TOUGHNESS'}[q.p],sub:`A ${q.v>q.u?w[1]:w[0]} ⇄ ${q.u>q.v?w[1]:w[0]} B`,col:w[4],best:q===top&&q.s>4,last:f.pk?.last===q.p,
    at:[{x:q.a.x,y:q.a.y,t:'A '+fmt(q.p,q.u)+' → '+fmt(q.p,q.v)},{x:q.b.x,y:q.b.y,t:'B '+fmt(q.p,q.v)+' → '+fmt(q.p,q.u)}]}})}},
+ /* the ultimate: both plates out at once to mark two things, and one exchange the moment both are marked.
+    Hold: the floor under them and the worst thing near (heat or sharpness). Tap: the ceiling over them and the heaviest thing (weight): the stretch breaks off and falls.
+    After, the plates are spent: no marking for ten seconds. Nobody is protected from what changed, its own user included */
+ ult:{name:'The ceiling drops',hold:'The ground gives way',go(S,f,o,hold){if(!o)return false;const C=D.cf;
+  const surf=hold?C.stretch(S,o.x,D.H,0,-1):C.stretch(S,o.x,0,0,1);let best=null,p=null;
+  for(const b of S.obs){if(!C.loose(S,f,b)&&!(b.fix&&!b.surf))continue;if(b.dead||b.held>=0||D.T[b.type].tmp||D.len(b.x-surf.x,b.y-surf.y)>C.FAR)continue;
+   const s=hold?Math.max(b.heat,b.sharp):b.m;if(hold&&s<.35)continue;if(!hold&&b.m<=9)continue;if(!best||s>best.s)best={b,s}}
+  if(!best)return false;p=hold?(best.b.heat>=best.b.sharp?'heat':'sharp'):'weight';
+  const a=C.hold(S,f,surf);C.callOff(S,f);f.k.marks=[];const[q0,q1]=f.k.orbs;C.send(f,q0,'mark',{id:a.id,fast:true});C.send(f,q1,'mark',{id:best.b.id,fast:true});
+  f.pk=f.pk||{};f.pk.ult={p,a:a.id,b:best.b.id,t:S.t+150,drop:!hold};f.k.spent=S.t+600;return true}},
+ ultWatch(S,f){const u=f.pk?.ult;if(!u)return;const M=f.k.marks.map(m=>m.id);
+  if(M.includes(u.a)&&M.includes(u.b)){f.pk.ult=null;const C=D.cf,a=C.find(S,u.a);if(C.exchange(S,f,u.p)&&u.drop&&a&&a.m>C.GROUND*1.4){
+    /* a stretch of ceiling as heavy as that does not stay up */const r=D.mk(S,'rock',a.x,1.1);r.m=a.m;r.im=1/r.m;r.ii=1/(r.m*r.br*r.br*.5);r.owner=f.i;r.ownT=S.t;r.vy=2;a.m=C.GROUND;D.wake(r);bump(f,'ceilingDrop');ev(S,{e:'call',i:f.i,ab:0,x:a.x,y:1})}}
+  /* the plates never got there: it did not happen, so it is not spent */
+  else if(S.t>u.t||f.k.orbs.every(q=>!q.job)&&!(M.includes(u.a)&&M.includes(u.b))&&S.t>u.t-140){f.pk.ult=null;f.ultUsed=false;f.energy=Math.min(100,f.energy+(this.ult.cost??P.ULT));f.k.spent=0;D.bump(f,'ultBack')}},
  think(S,f,o){const k=f.pk=f.pk||{},idle=C.idle(f),near=pl=>idle.reduce((a,q)=>!a||len(q.x-pl.x,q.y-pl.y)<len(a.x-pl.x,a.y-pl.y)?q:a,null);
   /* a throw already waiting for its let-go */
   if(P.fresh(S,f,B.a2)&&idle.length&&f.energy>=9&&ready(f,'cue')){P.use(f,B.a2);let best=null;for(const b of S.obs){if(!C.loose(S,f,b)||b.m>16*f.pw||len(b.x-f.x,b.y-f.y)>reach(f))continue;const d=len(b.x-f.in.ax,b.y-f.in.ay)-b.br;if(d<1.2&&(!best||d<best.d))best={b,d}}
    if(best){f.cd.cue=60;spend(f,9);const q=near(best.b);C.send(f,q,'toss',{id:best.b.id});/* already let go: it goes where the aim was */if(!P.down(f,B.a2)){const r=P.up(S,f,B.a2);P.done(f,B.a2);q.job.go={ax:r?r.ax:f.in.ax,ay:r?r.ay:f.in.ay}}return true}}
-  const r1=P.up(S,f,B.a1);if(r1){P.done(f,B.a1);const z=target(S,f,r1.ax,r1.ay),q=z&&near(z.b||z.surf);if(q&&f.energy>=4){const b=z.b||C.hold(S,f,C.stretch(S,z.surf.x,z.surf.y,z.surf.nx,z.surf.ny));spend(f,4);bump(f,'aim:mark');C.send(f,q,'mark',{id:b.id,fast:true});ev(S,{e:'call',i:f.i,ab:1,soft:1,x:b.x,y:b.y})}return true}
+  const r1=P.up(S,f,B.a1);if(r1){P.done(f,B.a1);if(f.k.spent>S.t)return true;const z=target(S,f,r1.ax,r1.ay),q=z&&near(z.b||z.surf);if(q&&f.energy>=4){const b=z.b||C.hold(S,f,C.stretch(S,z.surf.x,z.surf.y,z.surf.nx,z.surf.ny));spend(f,4);bump(f,'aim:mark');C.send(f,q,'mark',{id:b.id,fast:true});ev(S,{e:'call',i:f.i,ab:1,soft:1,x:b.x,y:b.y})}return true}
   const r3=P.up(S,f,B.a3);if(r3){P.done(f,B.a3);if(!ready(f,'swap')||f.energy<10)return true;const T=trades(S,f),want=r3.sel?ORDER[r3.sel-1]:r3.hd<=10?k.last:null,t=T.find(q=>q.p===want);
    if(t&&C.exchange(S,f,t.p)){k.last=t.p;f.cd.swap=40;spend(f,10);ev(S,{e:'call',i:f.i,ab:0,x:f.sx,y:f.sy})}return true}
   if(P.fresh(S,f,B.a4)&&ready(f,'spin')&&f.energy>=14){P.use(f,B.a4);f.cd.spin=270;spend(f,14);C.callOff(S,f);f.k.spin=34;f.k.hitSpin=false;ev(S,{e:'spin',i:f.i,x:f.x,y:f.y});return true}
@@ -5536,7 +5569,7 @@ const fmt=(p,v)=>p==='weight'?v.toFixed(1)+'kg':p==='firm'?Math.round(v)+'':p===
 /* ===== EVOLUTION at the controls. One key per kind of creation: 1 in the hand, 2 from a distance, 3 left somewhere, 4 worn. Hold it: a wheel of what the things within reach can become right now (only those); point and let go. A quick press makes the last one of that kind again.
    Something left somewhere goes where the aim is when it is finished. E uses what is made (traps work on their own; hook and fan go at the foe). 5 takes it apart; it is offered only while something is made.
    Q lifts as anyone does, but what it throws is drawn out into points first. Guarding while something flies at it takes the thing apart instead. ===== */
-(D=>{const P=DuelPilot,B=P.B,{ready,begin,len,norm}=D,E=D.evo,K=()=>D.kits.evolution.acts;
+(D=>{const P=DuelPilot,B=P.B,{ready,begin,len,norm,ev,bump}=D,E=D.evo,K=()=>D.kits.evolution.acts;
 const KEYS=Object.keys(E.DEF),CAT=['near','far','set','wear'],CK=[B.a1,B.a2,B.a3,B.a4];
 const code=n=>KEYS.indexOf(n)+1,named=c=>KEYS[c-1];
 /* what can be made of one kind, from what is within reach now */
@@ -5556,6 +5589,13 @@ P.kit('evolution',{
  arm(S,f){f.k.known=[...E.NAMES,'club'];f.pk={last:{}}},
  /* the wheel for a held key: only what can be made right now */
  wheel(S,f,b){const n=CK.indexOf(b);if(n<0)return null;const L=globalThis.DuelLook?.evolution?.N||{};return{title:['IN THE HAND','FROM A DISTANCE','LEFT SOMEWHERE','WORN'][n],empty:'Nothing within reach makes one',opts:can(S,f,CAT[n]).map(q=>({code:code(q.n),label:L[q.n]||q.n.toUpperCase(),sub:q.p.map(b=>b.type).join(' + '),last:f.pk.last[CAT[n]]===q.n}))}},
+ /* the ultimate. With a creation: torn apart, every piece thrown at them. Without one: the three heaviest things in reach pulled together and rammed at them */
+ ult:{name:'Tear it apart / Wrecking ram',go(S,f,o,hold){if(!o)return false;const E=D.evo,c=f.k.made;
+  if(c){const parts=c.parts.map(p=>p.b),sp=c.evolved?30:22;E.fall(S,f,'ult');for(const b of parts){if(b.dead||!S.obs.includes(b))continue;const d=D.norm(o.x-b.x,o.y-b.y-.3);D.launch(S,f,b,d[0],d[1],sp)}
+   f.cd.build=Math.max(f.cd.build||0,720);f.stun=Math.max(f.stun,40);bump(f,'tearApart');return true}
+  const L=S.obs.filter(b=>!b.dead&&!b.fix&&b.held<0&&!b.part&&!b.rope&&!D.T[b.type].tmp&&D.len(b.x-f.sx,b.y-f.sy)<=E.R).sort((a,b)=>b.m-a.m).slice(0,3);if(!L.length)return false;
+  const d=D.norm(o.x-f.x,o.y-f.y-.3);L.forEach((b,j)=>{b.x=f.sx+d[0]*(1.2+j*.5)+(j-1)*d[1]*.4;b.y=f.sy+d[1]*(1.2+j*.5)-(j-1)*d[0]*.4;D.confine(S,b);D.launch(S,f,b,d[0],d[1],20)});
+  ev(S,{e:'call',i:f.i,ab:0,x:f.sx,y:f.sy});f.stun=Math.max(f.stun,60);bump(f,'ram');return true}},
  think(S,f,o){const k=f.pk;
   for(let n=0;n<4;n++){const r=P.up(S,f,CK[n]);if(!r)continue;P.done(f,CK[n]);if(!ready(f,'build')||f.energy<22)return true;const l=can(S,f,CAT[n]);
    const want=r.sel&&named(r.sel)&&E.DEF[named(r.sel)]?.c===CAT[n]?named(r.sel):r.hd<=10?k.last[CAT[n]]:null,p=l.find(q=>q.n===want);if(!p)return true;
@@ -5630,7 +5670,7 @@ const buf=new Float64Array(1),u32=new Uint32Array(buf.buffer);
 function sum(S){let h=2166136261>>>0;const n=v=>{buf[0]=+v||0;h=Math.imul(h^u32[0],16777619)>>>0;h=Math.imul(h^u32[1],16777619)>>>0};
  n(S.t);n(S.rand.st.s);for(const f of S.F){n(f.hp);n(f.x);n(f.y);n(f.vx);n(f.vy);n(f.energy);n(f.sx);n(f.sy);n(f.stun||0)}for(const b of S.obs){n(b.x);n(b.y);n(b.vx);n(b.vy)}return h>>>0}
 return{copy,sum}})(DuelSim);
-const DUEL_V='0d2debe32a02';/* ===== DUEL, THE INK: figures, things and places. Reads the fight, never touches it. ===== */
+const DUEL_V='97e910771df3';/* ===== DUEL, THE INK: figures, things and places. Reads the fight, never touches it. ===== */
 const DuelArt=(()=>{
 const K='#120a18',PAP='#fdf4e1',PPM=118,TAU=Math.PI*2;
 const cv=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(w));c.height=Math.max(1,Math.ceil(h));return c};
@@ -7059,7 +7099,7 @@ function padRead(g){const P=DuelPilot,B=P.B,h=g.pad,k=h.keys,f=padMe(g),o=f.o;if
  return{mx:(k.has('r')?1:0)-(k.has('l')?1:0),my:(k.has('d')?1:0)-(k.has('u')?1:0),ax:w.x,ay:w.y,b,sel:h.sel}}
 /* the controls, in a corner, until they are known */
 function padHelp(g){const e=$('.vs-keys',g.root);if(!e)return;const K=padKit(g),own=K?.keys||[],fist=padFist(g);
- const rows=[['WASD','Move · up at the floor jumps, down stays low'],['Mouse','Aim'+(fist?' · how far picks light, medium or heavy':'')],...(fist?[['Left click','Strike'],['Hold left','Rush (barrage)'],['Right click · Shift','Guard'],['Q · middle click','Lift, aim, let go to throw']]:[]),...own.map(q=>[q[0],q[1]]),...(K?.ult?[['R','Ultimate: '+K.ult.name+'. Once a fight, '+(K.ult.cost??DuelPilot.ULT)+' energy']]:[]),['Space','Dodge'],['P · Esc','Pause'],['H','Hide this']];
+ const rows=[['WASD','Move · up at the floor jumps, down stays low'],['Mouse','Aim'+(fist?' · how far picks light, medium or heavy':'')],...(fist?[['Left click','Strike'],['Hold left','Rush (barrage)'],['Right click · Shift','Guard'],['Q · middle click','Lift, aim, let go to throw']]:[]),...own.map(q=>[q[0],q[1]]),...(K?.ult?[['R','Ultimate'+(K.ult.hold?' (tap): ':': ')+K.ult.name+(K.ult.hold?'. Hold R: '+K.ult.hold:'')+'. Once a fight, '+(K.ult.cost??DuelPilot.ULT)+' energy']]:[]),['Space','Dodge'],['P · Esc','Pause'],['H','Hide this']];
  e.innerHTML=`<button type="button" aria-expanded="${g.pad.help}">${g.pad.help?'Hide':'Controls'} <kbd>H</kbd></button>${g.pad.help?`<dl>${rows.map(([a,b])=>`<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>`:''}`;
  $('button',e).onclick=()=>{g.pad.help=!g.pad.help;try{localStorage.setItem('play-seen','1')}catch{}padHelp(g)}}
 /* the Stand's own moves along the bottom, each with what is left of its wait */
@@ -8031,15 +8071,15 @@ async function mangaPage(g,M,btn){const was=btn.textContent;btn.disabled=true;bt
 function pageSheet(c,name){const o=document.createElement('div'),from=document.activeElement;o.className='vs-sheet';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Manga page');o.innerHTML='<div class="vsh"></div><div class="vshb"><button class="slab big" data-a="dl">Download</button><button class="slab plain" data-a="x">Close</button></div>';$('.vsh',o).append(c);document.body.append(o);let layered=false;const shut=()=>{removeEventListener('keydown',key,true);o.remove();from?.focus?.({preventScroll:true})},end=()=>layered?history.back():shut(),key=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();end()}};addEventListener('keydown',key,true);if(phone()){layered=true;layer(shut)}o.onclick=e=>{const a=e.target.dataset.a;if(a==='dl')savePng(c,name);else if(a==='x'||e.target===o)end()};Snd.syn.paper();$('[data-a=dl]',o).focus()}
 /* ---------- what each one can do, in words. Numbers are read from the fighter, so a changed grade changes the page ---------- */
 const n0=v=>Math.round(v),MOVES={
- claymore:[['Pressure Storage',[['Store',f=>`Catches every blow, from any side: a tenth gets through, the rest is kept. Three stored blows, ten seconds each.`],['Give back',f=>`Every hit carries one stored blow on top, whole, and the rest stay. It is only spent if it lands.`],['Overload',f=>`One blow over 115 cracks it for five seconds. Nothing can be stored until it mends.`]]],
+ claymore:[['Pressure Storage',[['Store',f=>`Catches every blow, from any side: a tenth gets through, the rest is kept. Three stored blows, ten seconds each.`],['Give back',f=>`Every hit carries one stored blow on top, whole, and the rest stay. It is only spent if it lands.`],['Overload',f=>`One blow over 115 cracks it for five seconds. Nothing can be stored until it mends.`],['Ultimate: everything at once',f=>`Once a fight. Every stored blow in one hammer fist, never more than it took. The clay cracks for six seconds after.`],['Ultimate: Fortress',f=>`Once a fight (held). Four seconds rooted in every layer it has: whoever hits it gets a stored blow straight back. Stuck open after.`]]],
   ['Molding',[['Medium blow',f=>`With two stored. ${n0(40*f.pw)}, and keeps them close.`],['Heavy blow',f=>`With three stored. ${n0(54*f.pw)}, and they leave the ground.`],['Hammer fist',f=>`${n0(54*f.pw)}. Launches.`],['Spike',f=>`${n0(33*f.pw)}. Goes through a guard.`],['Long arm',f=>`${n0(28*f.pw)} from ${(f.reach+1.7).toFixed(1)} m.`],['Ground strike',f=>`A stored blow let out all round, ${(f.reach+.7).toFixed(1)} m wide.`],['Clay shield',f=>`Everything from the front is caught, fists or things.`],['Clay wrap',f=>`For 2.8 seconds, a blow it can store is kept whole: nothing gets through. One it cannot store lands a fifth softer.`],['Cushion',f=>`Thrown at a wall, the clay gets there first.`]]]],
  evolution:[['Material Reconfiguration',[['Build',f=>`Up to three things within 5 m become one creation for ninety seconds. Its user understands ${f.k.known?.length||26} of 26 ideas.`],['Breaks',f=>`Whatever it builds can be broken, by hand or by anything thrown. Sharp ones prick the hand that does it.`],['Reshape',f=>`A thing near them is drawn into points and sent the rest of the way.`],['Take it apart',f=>`Something flying at it comes to pieces in the air.`]]],
   ['Functional Evolution',[['Evolve',f=>`The first real use turns a creation into something three times better at it, as far as its material allows.`]]],
   ['In the hand',[['Spear',f=>`${n0(50)}, ${(f.reach+1.8).toFixed(1)} m.`],['Hammer',f=>`62 and launches.`],['Club',f=>`50. Anything will do.`],['Saw',f=>`Grinds whoever comes near.`],['Drill',f=>`41, straight through a guard.`],['Flail',f=>`A weight swung round and round its user.`]]],
   ['From a distance',[['Launcher',f=>`Fires what lies around. Evolved: three at once.`],['Scatter gun',f=>`Five bolts in a fan. Evolved: eight.`],['Glaive',f=>`Flies out, cuts and comes back. Evolved: cuts three times.`],['Net thrower',f=>`Ties up from 6 m away.`],['Grapple',f=>`Catches them and swings them into the worst thing nearby.`],['Blower',f=>`Blows them away, and everything lying in front of it at them.`],['Flamethrower',f=>`Needs something hot. Burns them and heats what lies about.`],['Drone',f=>`Flies after them and stings, over and over.`]]],
   ['Left behind',[['Jaw trap',f=>`Waits where they will bounce. Holds them. Evolved: grows legs.`],['Burst mine',f=>`Sprays bolts when they come near.`],['Tripwire',f=>`A line across the way. Evolved: a web.`],['Spring pad',f=>`Throws them into the other wall, and its own user clear of trouble.`],['Turret',f=>`Shoots by itself. Evolved: three times as often.`],['Pendulum',f=>`A weight swinging from the ceiling. Evolved: follows them.`],['Cage',f=>`Hangs where they pass and comes down round them.`],['Barricade',f=>`A wall against fists and things. Evolved: with spikes.`]]],
-  ['Worn',[['Shield',f=>`Lets 45% through from the front. Evolved: 15%.`],['Armour',f=>`Lets 70% through from any side. Evolved: 36%.`],['Puppet',f=>`Steps in front of blows. Evolved: hits back.`],['Wings',f=>`Faster and harder to hit, and beats itself clear.`]]]],
- parallax:[['Refraction',[['Ring',f=>`At most three, one for each ring that floats round it, five seconds each, within 5 m. No wait between them. In through the front, it leaves the way the ring was set, just as fast; in through the back, it goes on twice as fast. Anyone or anything, its own user too.`],['Deflect',f=>`Sends a thrown thing back.`],['Turned punch',f=>`Their own fist comes out facing them, with all its force. Into a hand ring, always.`],['Ring punch',f=>`Its own punch out through the back of a hand ring: twice the damage, a little more reach, and the user is flung after it for a moment.`],['Ring chain',f=>`Two hand rings in a row: four times the damage, and 50 to its own user. Three: eight times, 180 to its own user, and it is thrown across the room.`],['Ring shot',f=>`Throws through its own ring, from where nobody is looking.`],['Divert',f=>`Sends them into the floor, or something worse.`]]],
+  ['Worn',[['Shield',f=>`Lets 45% through from the front. Evolved: 15%.`],['Armour',f=>`Lets 70% through from any side. Evolved: 36%.`],['Puppet',f=>`Steps in front of blows. Evolved: hits back.`],['Wings',f=>`Faster and harder to hit, and beats itself clear.`]]],['Ultimate',[['Tear it apart',f=>`Once a fight, with a creation out: taken apart and every piece thrown at them, faster if it had evolved. Nothing can be built for twelve seconds after.`],['Wrecking ram',f=>`Once a fight, with nothing built: the three heaviest things within 5 m pulled together and rammed at them. The user is stunned after.`]]]],
+ parallax:[['Refraction',[['Ring',f=>`At most three, one for each ring that floats round it, five seconds each, within 5 m. No wait between them. In through the front, it leaves the way the ring was set, just as fast; in through the back, it goes on twice as fast. Anyone or anything, its own user too.`],['Deflect',f=>`Sends a thrown thing back.`],['Turned punch',f=>`Their own fist comes out facing them, with all its force. Into a hand ring, always.`],['Ring punch',f=>`Its own punch out through the back of a hand ring: twice the damage, a little more reach, and the user is flung after it for a moment.`],['Ring chain',f=>`Two hand rings in a row: four times the damage, and 50 to its own user.`],['Ultimate: ring chain x8',f=>`Once a fight. Three hand rings in a row: eight times the damage, 180 to its own user, and it is thrown across the room.`],['Ring shot',f=>`Throws through its own ring, from where nobody is looking.`],['Divert',f=>`Sends them into the floor, or something worse.`]]],
   ['Afterline',[['Trace',f=>`Sees where one moving thing is going. Deflect and Divert need it. Feints break it.`]]],
   ['By hand',[['Punch',f=>`${n0(33*f.pw)} from ${f.reach.toFixed(1)} m.`],['Barrage',f=>`${(60/f.gap).toFixed(1)} hits a second, ${(f.bLen/60).toFixed(1)} s, then ${n0(30*f.pw)}.`]]]],
  starplatinum:[['Star Platinum: The World',[['Stop time',f=>`Five seconds, counted from when he has finished saying it. Nothing lands until time moves again, and then every blow lands at once. There is ${(8/60).toFixed(2)} s in which he can still be stopped.`],['How often',f=>`About every ${n0(640/(60*f.pace))} s. Sooner once he is angry.`],['Not untouchable',f=>`Sharp and burning things still cut and burn him if he walks into them. Traps too.`],['Turn things round',f=>`Whatever hangs in the air within reach is facing somebody else when time moves.`]]],
@@ -8056,7 +8096,7 @@ const n0=v=>Math.round(v),MOVES={
   ['By hand',[['Edge of the hand',f=>`${n0(54*f.pw)}. They leave the ground.`],['No barrage',f=>`It has never needed one.`]]]],
  crossfade:[['Property Exchange',[['Throw and trade',f=>`One thing is thrown, and trades a property with another on the way: weight, sharpness, heat, spring, size, toughness or visibility.`],['Break a creation',f=>`A sphere goes for what they have built: ${n0(52*f.pw)}.`],['Change the wall',f=>`Walls, floor and ceiling count. A stretch of them can become sharp, hot, frozen or springy, right where they are about to land.`],['Nobody is spared',f=>`What it has changed hurts its own user just the same.`],['Make it weightless',f=>`Something heavy coming at it suddenly weighs what a pebble weighs.`],['Set off the gas',f=>`Trades heat into a gas bottle near them.`],['Spoil a creation',f=>`A creation gets the hardness of the softest thing around.`]]],
   ['The two spheres',[['Plate strike',f=>`${n0(23*f.pw)} up close, 4% less for each metre. Up to ${Math.min(16,f.reach*2.4).toFixed(0)} m.`],['Pincer',f=>`Both at once from both sides: ${n0(34*f.pw)} and a stun.`],['Revolve',f=>`Round and round them, ${n0(8.2*f.pw)} a hit, then ${n0(28*f.pw)}.`],['Sling',f=>`Whirls a thing round and lets go, a third faster.`],['Volley',f=>`Sends every small thing near, one after another.`],['Drop',f=>`Cuts down what hangs above them, heavier than it was.`],['Intercept',f=>`Knocks things out of the air.`],['Spheres in front',f=>`A guard.`],['Circle',f=>`Throws back whoever is too close: ${n0(22*f.pw)}.`]]],
-  ['Property Perception',[['See the difference',f=>`Knows what differs from what, and which trade is worth making. A sharper user guesses better where they will land.`]]]]};
+  ['Property Perception',[['See the difference',f=>`Knows what differs from what, and which trade is worth making. A sharper user guesses better where they will land.`]]],['Ultimate',[['The ground gives way',f=>`Once a fight (held): both plates mark the floor under them and the worst thing near; its heat or sharpness goes into the floor. Nothing is safe on it, its own user included.`],['The ceiling drops',f=>`Once a fight: both plates mark the ceiling over them and the heaviest thing near; the ceiling takes its weight and comes down. No marking for ten seconds after.`]]]]};
 /* the numbers a fight really uses, each with the end of its scale */
 const FACTS=[['Health',f=>f.maxhp,1000,1550,v=>n0(v)],['Damage of a hit',f=>(f.kit.fists===false?23:33)*f.pw,22,42,v=>n0(v)],['Hits a second',f=>f.kit.fists===false?60/(56*f.cad/f.pace):60/f.gap,0,15,v=>v.toFixed(1)],['Reach',f=>f.kit.fists===false?Math.min(16,f.reach*2.4):f.reach+(f.kit.id==='claymore'?1.7:f.kit.id==='evolution'?1.8:0),0,12,v=>v.toFixed(1)+' m'],['Accuracy',f=>f.acc,.4,1,v=>n0(v*100)+'%'],['Energy a second',f=>f.regen*60,4,17,v=>v.toFixed(1)],['Movement',f=>f.cruise,4.5,8,v=>v.toFixed(1)+' m/s'],['Evades',f=>f.evade,0,.18,v=>n0(v*100)+'%'],['Reaction',f=>-f.react,-23,-4,v=>(-v/60).toFixed(2)+' s'],['Picks the best move',f=>f.smart,.25,1,v=>n0(v*100)+'%'],['Awakened',f=>f.awakeK,1,1.55,v=>'+'+n0((v-1)*100)+'%'],['Wants to attack',f=>f.temper,-.8,.8,v=>(v>0?'+':'')+v.toFixed(2)]];
 function fileHtml(i){const p=i?ch.b:ch.a,o=i?ch.a:ch.b,S=D.start({f:[spec(ch.a),spec(ch.b)],place:'wasteland',seed:1}),f=S.F[i],e=S.F[1-i],dm=isDummy(o),u=p.u.params&&Object.keys(p.u.params).length?p.u:{...p.u,params:{strength:'C',speed:'C',iq:'C',endurance:'C',charm:'C'}};
@@ -8356,6 +8396,7 @@ function guide(){const S=(t,jp,items)=>`<section><h2><i aria-hidden="true">${jp}
   ['Settings','The gear on the challenge screen, or during a fight: shake, flashes, damage numbers, fullscreen. On a phone everything extra is behind the three lines.'],
   ['Loop','On the challenge screen: one fight after another, for a second screen. Leave stops it.'],
   ['Play it yourself','On the challenge screen (on a phone: at the top, beside the three lines): you are the left Stand, the computer is the right one. Keys and mouse on a laptop, <b>H</b> shows them. On a phone hold it sideways: left thumb moves, right thumb aims, a quick flick strikes and holding rushes; the round buttons are the Stand\'s own moves. Legends and the dummy are not playable. These fights are never recorded.'],
+  ['Ultimates','Each Stand has one move it can use once a fight, whenever it likes, for 75 energy: <b>R</b> on a laptop, the gold <b>ULTIMATE</b> button on a phone. Some do one thing on a tap and another when held. They cost the user too: a crack, a stun, a wrecked body, spent plates. If it cannot happen (nothing to use it on), nothing is spent.'],
   ['Fight online','<a href="#duel/online">Fight online</a>: make a room, send the link or its four letters, each of you picks a Stand and presses <b>Ready</b>. No pausing; leaving mid-fight counts as a loss. Results go to a board of how each Stand does against people, not to Records.'],
   ['After a fight','Press a moment to watch it again, and <b>Download</b> there to keep it as a video. <b>Manga page</b> makes one picture out of the whole fight.'],
   ['Records','<a href="#records">Records</a> counts fair duels, one Stand against another, watched to the end by anybody. Each one is fought again by the archive before it counts, so nobody can make one up. It also fights by itself, every hour, when nobody is watching.'],

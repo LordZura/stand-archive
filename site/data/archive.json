@@ -1,5 +1,5 @@
 {
- "rev": 1796259132894,
+ "rev": 1796667583029,
  "stands": [
   {
    "id": "claymore",
@@ -365,16 +365,16 @@
     ],
     "vs": {
      "zura-niguriani": "You talk a lot before you move. Keep talking.",
-     "nika-mushkudiani": "You box. So do I. Let's see whose habits show first.",
-     "nika-udesiani": "You'd rather win cleverly than win. That's a pattern.",
-     "jotaro-kujo": "No expression at all. That's an expression too.",
-     "dio": "You look behind you before you stop time. Did you know that?",
-     "yoshikage-kira": "Your hands. You never stop looking at hands.",
+     "nika-mushkudiani": "Left right, Goodnight.",
+     "nika-udesiani": "hmm... steel balls? Ive got bigger.",
+     "jotaro-kujo": "Oh shit! That physique is my dream.",
+     "dio": "You may have Jonathans balls, but you will never have his soul.",
+     "yoshikage-kira": "You mona lisa gooner! good taste.",
      "diavolo": "You watch the future. I'll watch you."
     }
    },
    "corner": "careful",
-   "updated": 1796159892153,
+   "updated": 1796667583029,
    "art": "art/user-luka-japaridze-mx5782pl.webp"
   },
   {
